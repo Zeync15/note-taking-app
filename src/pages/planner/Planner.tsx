@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { startOfToday, MON } from '@/lib/dates';
-import { HORIZONS, HZ, reducedMotion } from '@/lib/assets';
+import { HORIZONS, HZ, TODO_PHOTO, reducedMotion } from '@/lib/assets';
+import { flipTransform, MOVE_EASE, shelfRects } from '@/lib/viewport';
 import type { Horizon } from '@/lib/types';
 import { BackButton, SavedIndicator, TopBar } from '@/components/TopBar';
 import { Popover } from '@/components/SettingsMenu';
@@ -34,6 +35,43 @@ export default function Planner() {
 
   const H = HZ[h];
   const under = underDir ? per(off + underDir) : null;
+
+  // ─── shared-element move from the Library pad, and back ───
+  const location = useLocation();
+  const animateIn = !!(location.state as { animate?: boolean } | null)?.animate && !!shelfRects.pad && !reducedMotion();
+  const [photo, setPhoto] = useState(animateIn); // the signpost top note, crossfading
+  const [leaving, setLeaving] = useState(false);
+  const photoRef = useRef<HTMLImageElement>(null);
+
+  /** Grow the pad from its shelf spot (or shrink it back) while the signpost note fades. */
+  function movePad(toShelf: boolean) {
+    const pad = padRef.current;
+    const shelf = shelfRects.pad;
+    if (!pad || !shelf) return Promise.resolve();
+    const away = { transform: flipTransform(shelf, pad.getBoundingClientRect()) };
+    const home = { transform: 'none' };
+    photoRef.current?.animate([{ opacity: toShelf ? 0 : 1 }, { opacity: toShelf ? 1 : 0 }], { duration: 300, delay: toShelf ? 0 : 150, easing: 'ease', fill: 'both' });
+    return pad
+      .animate(toShelf ? [home, away] : [away, home], { duration: 450, easing: MOVE_EASE, fill: toShelf ? 'forwards' : 'none' })
+      .finished.then(
+        () => undefined,
+        () => undefined,
+      );
+  }
+
+  useLayoutEffect(() => {
+    if (animateIn) void movePad(false).then(() => setPhoto(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const goBack = () => {
+    flushAll();
+    if (leaving) return;
+    if (!shelfRects.pad || reducedMotion()) return navigate('/');
+    setLeaving(true);
+    setPhoto(true);
+    requestAnimationFrame(() => void movePad(true).then(() => navigate('/', { state: { back: 'pad' } })));
+  };
 
   /** Peel the top note off the pad: dir +1 = next period, -1 = previous. */
   function peel(dir: number) {
@@ -158,17 +196,9 @@ export default function Planner() {
     ) : undefined;
 
   return (
-    <div className="app">
+    <div className={'app planner' + (animateIn ? ' enter' : '') + (leaving ? ' leave' : '')}>
       <TopBar
-        back={
-          <BackButton
-            label="Notebooks"
-            onClick={() => {
-              flushAll();
-              navigate('/');
-            }}
-          />
-        }
+        back={<BackButton label="Notebooks" onClick={goBack} />}
         title="Weekly To Do"
         actions={<SavedIndicator />}
       />
@@ -204,6 +234,7 @@ export default function Planner() {
                 focusTitle={!!p.topic && focusTitle === p.topic.id}
               />
             )}
+            {photo && <img ref={photoRef} className="pad-photo" src={TODO_PHOTO} alt="" draggable={false} />}
           </div>
         </div>
       </div>

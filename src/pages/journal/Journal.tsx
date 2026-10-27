@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { DAY0, MONTHS, dayAt, dayIndex, journalToday, parseYmd, ymd } from '@/lib/dates';
 import { reducedMotion } from '@/lib/assets';
 import { flushAll } from '@/lib/save';
+import { shelfRects } from '@/lib/viewport';
 import { BackButton, SavedIndicator, TopBar } from '@/components/TopBar';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
@@ -15,6 +16,17 @@ import { BookScene, type BookGeom } from './BookScene';
 import { inkTools } from './ink';
 
 type Phase = 'closed' | 'open' | 'closing';
+type Layout = { portrait: boolean; pw: number; ph: number };
+
+const MARGIN = 16; // around the book; the 10 px cover boards sit inside it
+
+/** As large as fits: one page upright, a two-page spread sideways, always 530 : 660. */
+function bookLayout(w: number, h: number): Layout {
+  const portrait = w < h;
+  const availW = portrait ? w - 2 * MARGIN : (w - 2 * MARGIN) / 2;
+  const ph = Math.floor(Math.max(300, Math.min(h - 2 * MARGIN, (availW * 660) / 530)));
+  return { portrait, ph, pw: Math.floor((ph * 530) / 660) };
+}
 
 export default function Journal() {
   const navigate = useNavigate();
@@ -33,11 +45,28 @@ export default function Journal() {
   const [phase, setPhase] = useState<Phase>(animateIn ? 'closed' : 'open');
   const [sceneFading, setSceneFading] = useState(false);
   const [cur, setCur] = useState(startIndex);
+  const curRef = useRef(startIndex);
+  curRef.current = cur;
+  const [layout, setLayout] = useState<Layout | null>(null);
   const [geom, setGeom] = useState<BookGeom | null>(null);
   const [pages, setPages] = useState<HTMLElement[]>([]);
+  const stageRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const pfRef = useRef<PageFlip | null>(null);
   const bookRef = useRef<HTMLDivElement | null>(null);
+
+  // Size the book from the space under the top bar, and again whenever the iPad rotates.
+  useLayoutEffect(() => {
+    const stage = stageRef.current!;
+    const update = () => {
+      const next = bookLayout(stage.clientWidth, stage.clientHeight);
+      setLayout((l) => (l && l.portrait === next.portrait && l.pw === next.pw && l.ph === next.ph ? l : next));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
 
   const measure = useCallback(() => {
     const pf = pfRef.current;
@@ -46,12 +75,17 @@ export default function Journal() {
     const br = book.getBoundingClientRect();
     const b = pf.getBoundsRect();
     if (!b.pageWidth) return;
-    setGeom({ gx: br.left + b.left, gy: br.top + b.top, pw: b.pageWidth, ph: b.height, landscape: pf.getOrientation() === 'landscape' });
+    const landscape = pf.getOrientation() === 'landscape';
+    // Upright, the bounds include the hidden left page; the visible page is the right one.
+    setGeom({ gx: br.left + b.left + (landscape ? 0 : b.pageWidth), gy: br.top + b.top, pw: b.pageWidth, ph: b.height, landscape });
   }, []);
 
   // page-flip owns (and on destroy removes) its element, so it gets one made
   // here rather than one React renders. Page contents go in through portals.
+  // Rotating rebuilds the book at the new size, open on the same day.
   useLayoutEffect(() => {
+    if (!layout) return;
+    const { pw, ph } = layout;
     const host = hostRef.current!;
     const book = document.createElement('div');
     book.className = 'book-el';
@@ -62,18 +96,16 @@ export default function Journal() {
       book.appendChild(el);
       return el;
     });
-    // Leave room for the top bar and the ink toolbar under the book.
-    const avail = Math.min(window.innerWidth, window.innerHeight - 70) - 110;
-    const pageH = Math.max(420, Math.min(860, avail));
-    const pageW = Math.round((pageH * 530) / 660);
     const pf = new PageFlip(book, {
-      width: pageW,
-      height: pageH,
+      width: pw,
+      height: ph,
       size: 'stretch',
-      minWidth: 430,
-      maxWidth: Math.max(430, pageW),
-      minHeight: 360,
-      maxHeight: pageH,
+      // The host is one page wide upright and two sideways; this threshold makes
+      // page-flip pick the matching mode (portrait below 2 × minWidth).
+      minWidth: Math.round(pw * 0.6),
+      maxWidth: pw,
+      minHeight: Math.round(ph * 0.6),
+      maxHeight: ph,
       showCover: false,
       usePortrait: true,
       mobileScrollSupport: false,
@@ -81,7 +113,7 @@ export default function Journal() {
       drawShadow: true,
       maxShadowOpacity: 0.45,
       flippingTime: 800,
-      startPage: startIndex,
+      startPage: curRef.current,
       disableFlipByClick: true,
       swipeDistance: 30,
       // No corner curl on hover: it played a stray mini flip at the page corners.
@@ -103,13 +135,7 @@ export default function Journal() {
       bookRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const onResize = () => setTimeout(measure, 150);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [measure]);
+  }, [layout]);
 
   // Arrow keys turn pages on a keyboard.
   useEffect(() => {
@@ -151,7 +177,7 @@ export default function Journal() {
     setPhase('closing');
   };
 
-  const landscape = geom?.landscape ?? true;
+  const landscape = layout ? !layout.portrait : true;
   const spreadLeft = todayIndex - (todayIndex % 2);
   const sceneRight = landscape ? spreadLeft + 1 : todayIndex;
   const sceneLeft = landscape ? spreadLeft : todayIndex - 1;
@@ -170,12 +196,14 @@ export default function Journal() {
     if (a && Math.abs(dayIndex(parseYmd(a)!) - cur) > 2) inkTools.set({ activeDay: null });
   }, [cur]);
 
+  // Ruled lines scale with the page: 48 px pitch on a 660 px page.
+  const scale = { '--k': (layout?.ph ?? 660) / 660 } as CSSProperties;
+
   return (
-    <div className="app">
+    <div className={'app journal' + (landscape ? '' : ' portrait') + (animateIn ? ' enter' : '')} style={scale}>
       <TopBar
         back={<BackButton label="Notebooks" onClick={goBack} />}
         title="Daily journal"
-        subtitle={`${MONTHS[curDay.getMonth()]} ${curDay.getFullYear()}`}
         actions={
           <>
             <SavedIndicator />
@@ -213,24 +241,32 @@ export default function Journal() {
           </>
         }
       />
-      <main className="stage">
-        <div ref={hostRef} className={'book-host' + (phase !== 'open' ? ' closed' : '') + (landscape ? ' landscape' : '')} />
+      <main className="stage" ref={stageRef}>
+        <div
+          ref={hostRef}
+          className={'book-host' + (phase !== 'open' ? ' closed' : '') + (landscape ? ' landscape' : ' portrait')}
+          style={layout ? { width: landscape ? 2 * layout.pw : layout.pw, height: layout.ph } : undefined}
+        >
+          {/* the navy cover boards showing around the open pages */}
+          <div className="boards" aria-hidden="true" />
+        </div>
       </main>
       {pages.map((el, i) =>
         createPortal(<JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live near={Math.abs(i - cur) <= 4} />, el, 'p' + i),
       )}
       {phase === 'open' && <InkToolbar fallbackDay={ymd(curDay)} />}
       {showScene && (
-        <div className={sceneFading ? 'scene-wrap fade' : 'scene-wrap'}>
+        <div className={'scene-wrap' + (sceneFading ? ' fade' : '') + (landscape ? '' : ' portrait')} style={scale}>
           <BookScene
             key={phase === 'closing' ? 'closing' : 'opening'}
             geom={geom}
             start={phase === 'closing' ? 'open' : 'closed'}
             autoPlay={animateIn}
+            shelf={shelfRects.journal}
             leftPage={staticPage(sceneLeft)}
             rightPage={staticPage(sceneRight)}
             onOpened={opened}
-            onClosed={() => navigate('/')}
+            onClosed={() => navigate('/', { state: { back: 'journal' } })}
           />
         </div>
       )}

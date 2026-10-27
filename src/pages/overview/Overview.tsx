@@ -1,10 +1,11 @@
 import { useMemo, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { journal, useStore } from '@/lib/stores';
-import { MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
+import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
 import { MOODS, NOT_LOGGED_COLOR, iconSrc } from '@/lib/assets';
 import { BackButton, TopBar } from '@/components/TopBar';
 import { Check, ChevronLeft, ChevronRight } from '@/components/Icons';
+import { usePortrait } from '@/lib/viewport';
 import { daysIn, habitStats, habitsFor, moodMix, rangeBounds, shiftAnchor, topMood, type DayInfo, type Range } from './stats';
 
 const RANGES: Range[] = ['week', 'month', 'quarter', 'year'];
@@ -20,8 +21,13 @@ export default function Overview() {
   const [search] = useSearchParams();
   const range: Range = RANGES.includes(params.range as Range) ? (params.range as Range) : 'month';
   const today = useMemo(journalToday, []);
-  const anchor = parseYmd(search.get('d')) ?? today;
+  // Periods run from the one holding 1 October 2026 up to the one holding today.
+  const asked = parseYmd(search.get('d')) ?? today;
+  const anchor = asked < DAY0 ? DAY0 : asked > today ? today : asked;
   const [from, to] = rangeBounds(range, anchor);
+  const atStart = from <= DAY0;
+  const atEnd = to >= today;
+  const portrait = usePortrait();
   const days = daysIn(from, to, today);
   const go = (r: Range, d: Date) => navigate(`/journal/overview/${r}?d=${ymd(d)}`, { replace: true });
   const openDay = (d: DayInfo) => d.state === 'past' && navigate(`/journal?day=${d.key}`);
@@ -37,37 +43,44 @@ export default function Overview() {
           ? `Q${Math.floor(from.getMonth() / 3) + 1} ${from.getFullYear()}`
           : String(from.getFullYear());
 
+  const step = (n: number) => {
+    if (n < 0 ? atStart : atEnd) return;
+    go(range, shiftAnchor(range, anchor, n));
+  };
+
   const props = { days, today, openDay, from };
   return (
-    <div className="app">
-      <TopBar back={<BackButton label="Daily journal" onClick={() => navigate(`/journal?day=${ymd(anchor > today ? today : anchor)}`)} />} title="Overview" subtitle="Daily journal" />
-      <nav className="ov-switch" aria-label="Overview period">
-        <div className="tabs-inner" role="tablist">
-          {RANGES.map((r) => (
-            <button key={r} type="button" role="tab" className="tab" aria-selected={r === range} onClick={() => go(r, anchor)}>
-              {RANGE_LABEL[r]}
-            </button>
-          ))}
+    <div className={'app overview' + (portrait ? ' portrait' : '')}>
+      <TopBar back={<BackButton label="Daily journal" onClick={() => navigate(`/journal?day=${ymd(anchor)}`)} />} title="Overview" />
+      <div className="ov-controls">
+        <div className="ov-period">
+          <button className={'icon-btn' + (atStart ? ' off' : '')} type="button" aria-label={'Previous ' + range} aria-disabled={atStart} onClick={() => step(-1)}>
+            <ChevronLeft />
+          </button>
+          <strong>{title}</strong>
+          <button className={'icon-btn' + (atEnd ? ' off' : '')} type="button" aria-label={'Next ' + range} aria-disabled={atEnd} onClick={() => step(1)}>
+            <ChevronRight />
+          </button>
         </div>
-      </nav>
-      <div className="ov-period">
-        <button className="icon-btn" type="button" aria-label={'Previous ' + range} onClick={() => go(range, shiftAnchor(range, anchor, -1))}>
-          <ChevronLeft />
-        </button>
-        <strong>{title}</strong>
-        <button className="icon-btn" type="button" aria-label={'Next ' + range} onClick={() => go(range, shiftAnchor(range, anchor, 1))}>
-          <ChevronRight />
-        </button>
+        <nav className="ov-switch" aria-label="Overview period">
+          <div className="tabs-inner" role="tablist">
+            {RANGES.map((r) => (
+              <button key={r} type="button" role="tab" className="tab" aria-selected={r === range} onClick={() => go(r, anchor)}>
+                {RANGE_LABEL[r]}
+              </button>
+            ))}
+          </div>
+        </nav>
       </div>
       <div className="ov-stage">
         <div className="ov-spread">
-          <Page title="Mood" sub={title}>
+          <Page title="Mood">
             {range === 'week' && <WeekMood {...props} />}
             {range === 'month' && <MonthMood {...props} />}
             {range === 'quarter' && <QuarterMood {...props} />}
             {range === 'year' && <YearMood {...props} />}
           </Page>
-          <Page title="Habits" sub={title}>
+          <Page title="Habits">
             <HabitsPage range={range} {...props} />
           </Page>
         </div>
@@ -78,12 +91,12 @@ export default function Overview() {
 
 type P = { days: DayInfo[]; today: Date; openDay: (d: DayInfo) => void; from: Date };
 
-function Page({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+/** The band stays put; the body scrolls inside the page if a period has more than fits. */
+function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="ov-page" aria-label={title}>
       <div className="band">
         <h2>{title}</h2>
-        <p>{sub}</p>
       </div>
       <div className="ov-body">{children}</div>
     </section>
@@ -143,35 +156,54 @@ function Legend({ mix }: { mix: number[] }) {
 }
 
 // ─── mood pages ───────────────────────────────────────────────────────────────
+/** "x of y days logged", counting only days from the journal start up to today. */
+function Logged({ days }: { days: DayInfo[] }) {
+  const past = days.filter((d) => d.state === 'past');
+  const logged = past.filter((d) => d.entry.mood !== null).length;
+  return (
+    <p className="ov-note">
+      {logged} of {past.length} {past.length === 1 ? 'day' : 'days'} logged
+    </p>
+  );
+}
+
+const isEmptyDay = (d: DayInfo) => d.state === 'past' && !d.isToday && d.entry.mood === null && !d.entry.habits_done.length;
+
 function WeekMood({ days, openDay }: P) {
   const mix = moodMix(days);
-  const empty = days.find((d) => d.state === 'past' && !d.isToday && d.entry.mood === null);
+  const empty = days.find(isEmptyDay);
   return (
     <>
       <div className="week-cols">
         {days.map((d) => (
-          <button key={d.key} type="button" className="week-col" disabled={d.state !== 'past'} onClick={() => openDay(d)} aria-label={d.date.toDateString()}>
+          <button key={d.key} type="button" className={'week-col' + (d.state === 'pre' ? ' pre' : '')} disabled={d.state !== 'past'} onClick={() => openDay(d)} aria-label={d.date.toDateString()}>
             <span>{WEEKDAYS_SHORT[d.date.getDay()]}</span>
             <strong>{d.date.getDate()}</strong>
-            <MoodIcon d={d} />
+            {d.state === 'pre' ? <span className="before">Before</span> : <MoodIcon d={d} />}
             {d.isToday && <span className="tag">Today</span>}
           </button>
         ))}
       </div>
       <h3 className="ov-h">Mood mix</h3>
+      <Logged days={days} />
       <MixList mix={mix} />
-      {empty && (
-        <button type="button" className="fill-btn" onClick={() => openDay(empty)}>
-          {WEEKDAYS[empty.date.getDay()]} {pad(empty.date.getDate())}/{pad(empty.date.getMonth() + 1)} is still empty, fill it in
-        </button>
-      )}
+      {empty && <FillButton d={empty} openDay={openDay} />}
     </>
+  );
+}
+
+function FillButton({ d, openDay }: { d: DayInfo; openDay: (d: DayInfo) => void }) {
+  return (
+    <button type="button" className="fill-btn" onClick={() => openDay(d)}>
+      {WEEKDAYS[d.date.getDay()]} {pad(d.date.getDate())}/{pad(d.date.getMonth() + 1)} is still empty, fill it in
+    </button>
   );
 }
 
 function MonthMood({ days, openDay }: P) {
   const lead = (days[0].date.getDay() + 6) % 7;
   const mix = moodMix(days);
+  const empty = days.find(isEmptyDay);
   return (
     <>
       <div className="month-grid">
@@ -193,8 +225,10 @@ function MonthMood({ days, openDay }: P) {
         })}
       </div>
       <h3 className="ov-h">Mood mix</h3>
+      <Logged days={days} />
       <StackBar mix={mix} />
       <Legend mix={mix} />
+      {empty && <FillButton d={empty} openDay={openDay} />}
     </>
   );
 }
@@ -339,7 +373,7 @@ function HabitsPage({ range, days, openDay }: P & { range: Range }) {
       </div>
 
       {range === 'week' && (
-        <div className="hgrid" style={{ gridTemplateColumns: 'minmax(118px, 1.8fr) repeat(7, 1fr) 40px' }}>
+        <div className="hgrid" style={{ gridTemplateColumns: 'minmax(118px, 1.8fr) repeat(7, minmax(30px, 1fr)) 40px' }}>
           <span />
           {days.map((d) => (
             <span key={d.key} className="text-center text-xs" style={{ color: '#6B5414' }}>
@@ -396,12 +430,12 @@ function HabitWeekRow({ i, HName, days, habitId, done, of, openDay }: { i: numbe
         const on = d.state === 'past' && d.entry.habits_done.includes(habitId);
         return (
           <button key={d.key} type="button" className="border-none bg-transparent p-0" disabled={d.state !== 'past'} onClick={() => openDay(d)} aria-label={d.date.toDateString()} style={{ minHeight: 32 }}>
-            <span className={'tick ' + (on ? 'on' : d.state === 'past' ? 'off' : 'future')}>{on && <Check size={14} />}</span>
+            <span className={'tick ' + (on ? 'on' : d.state === 'past' ? 'off' : d.state)}>{on && <Check size={14} />}</span>
           </button>
         );
       })}
       <span className="cnt">
-        {done}/{of || 7}
+        {done}/{of}
       </span>
     </>
   );

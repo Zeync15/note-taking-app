@@ -4,7 +4,7 @@ import { Check, ChevronLeft } from './Icons';
 
 export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button className="back" type="button" onClick={onClick}>
+    <button className="bar-back" type="button" onClick={onClick}>
       <ChevronLeft />
       {label}
     </button>

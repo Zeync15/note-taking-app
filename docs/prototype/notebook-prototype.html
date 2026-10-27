@@ -70,7 +70,9 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
 .scene.fade { opacity: 0; transition: opacity .2s ease; }
 .group { position: absolute; transition: transform .9s cubic-bezier(.35,.1,.2,1); }
 .group .sheet { position: absolute; top: 0; overflow: hidden; }
-.group .sheet .page { width: 100%; height: 100%; }
+.group .sheet .page, .hinge .face > .page { position: relative; width: 100%; height: 100%; }
+.page-inner { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.page.cover .page-inner { align-items: center; justify-content: center; }
 .block { position: absolute; top: 0; border-radius: 0 6px 6px 0; box-shadow: 2px 2px 0 #EFE3B3, 3px 3px 0 #E2D39A, 5px 5px 0 #EFE3B3, 6px 6px 0 #D9C88A, 0 18px 40px rgba(40,35,25,0.28); background: var(--paper); }
 .hinge { position: absolute; top: 0; transform-origin: left center; transform-style: preserve-3d; transform: perspective(2400px) rotateY(0deg); transition: transform .85s cubic-bezier(.35,.1,.2,1), opacity .2s; }
 .hinge.paper .face { background: #FFF3BE; border-radius: 0 6px 6px 0; background-image: linear-gradient(to right, rgba(60,50,30,0.10), rgba(60,50,30,0) 30%); }
@@ -164,7 +166,7 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
 .del { width: 36px; height: 44px; padding: 0; border: none; background: transparent; color: #8A8270; font-size: 20px; line-height: 1; cursor: pointer; opacity: 0; flex-shrink: 0; }
 .item:hover .del, .item:focus-within .del { opacity: 1; }
 @media (hover: none) { .del { opacity: 0.55; } }
-.add-row { min-height: 44px; display: flex; align-items: center; gap: 14px; padding-left: 36px; color: #6B6656; }
+.add-row { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 0 0 36px; border: none; background: transparent; color: #6B6656; font: 17px/1.3 'Instrument Sans', system-ui, sans-serif; text-align: left; cursor: pointer; }
 .add-row svg { flex-shrink: 0; }
 .add { flex: 1; border: none; background: transparent; font: 17px/1.3 'Instrument Sans', system-ui, sans-serif; color: #1E2B4A; padding: 8px 0; outline: none; user-select: text; -webkit-user-select: text; }
 .add::placeholder { color: #6B6656; opacity: 1; }
@@ -172,6 +174,9 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
 .done-toggle { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 500; color: #6B6656; cursor: pointer; }
 .done-toggle svg { transition: transform .2s; }
 .done-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.sticky input, .sticky input:focus, .sticky input:focus-visible { outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; border-radius: 0; caret-color: var(--ink); }
+.sticky button:focus:not(:focus-visible) { outline: none; }
+.sticky .sep[hidden], .sticky .done-toggle[hidden] { display: none; }
 .plan-tip { text-align: center; font-size: 13px; color: var(--ui-muted); padding: 2px 16px 14px; }
 @media (prefers-reduced-motion: reduce) { .done-toggle svg { transition: none; } }
 
@@ -379,7 +384,7 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
     const page = document.createElement('div');
     if (idx === 0) {
       page.className = 'page cover';
-      page.innerHTML = '<div class="cover-label"><strong>Daily journal</strong><span>From 1 October 2026</span></div>';
+      page.innerHTML = '<div class="page-inner"><div class="cover-label"><strong>Daily journal</strong><span>From 1 October 2026</span></div></div>';
       return page;
     }
     page.className = 'page';
@@ -394,7 +399,10 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
     (e.lines || []).forEach((t) => { const l = document.createElement('div'); l.textContent = t; lines.append(l); });
     wrap.append(lines);
     setupCanvas(wrap, e, live);
-    page.append(band, wrap);
+    // Lay the page out inside its own box: the page-flip library sets its own display/size on .page.
+    const inner = document.createElement('div'); inner.className = 'page-inner';
+    inner.append(band, wrap);
+    page.append(inner);
     return page;
   }
 
@@ -770,13 +778,13 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
     el.innerHTML = '<div class="strip" style="background:' + H.strip + '"></div>' +
       '<div class="sticky-body"><div class="sticky-head"><div class="sticky-titles"><div class="title-row"><input class="sticky-title" aria-label="Note title" enterkeyhint="done"><span class="now-tag" hidden></span></div><span class="sticky-sub"></span></div><span class="progress"></span></div>' +
       '<ul class="items open"></ul>' +
-      '<div class="add-row">' + PLUS + '<input class="add" placeholder="List item" aria-label="Add a list item" enterkeyhint="next"></div>' +
+      '<button type="button" class="add-row">' + PLUS + '<span>List item</span></button>' +
       '<div class="sep"></div><button class="done-toggle" type="button">' + CHEV + '<span></span></button>' +
       '<div class="done"><ul class="items"></ul></div></div>';
     el.setAttribute('aria-label', p.title);
     const titleIn = el.querySelector('.sticky-title'), sub = el.querySelector('.sticky-sub'), tag = el.querySelector('.now-tag');
     const prog = el.querySelector('.progress'), openUl = el.querySelector('.items.open'), doneWrap = el.querySelector('.done'), doneUl = doneWrap.querySelector('.items');
-    const sep = el.querySelector('.sep'), tog = el.querySelector('.done-toggle'), add = el.querySelector('.add');
+    const sep = el.querySelector('.sep'), tog = el.querySelector('.done-toggle'), add = el.querySelector('.add-row');
 
     function head() {
       if (p.topic) { titleIn.value = p.topic.title; sub.textContent = p.sub; }
@@ -828,18 +836,19 @@ body { height: 100%; margin: 0; background: var(--desk); color: var(--ui-ink); f
       const opens = n.items.filter((x) => !x.done), dones = n.items.filter((x) => x.done);
       opens.forEach((it) => openUl.append(row(it, false)));
       if (n.expanded) dones.forEach((it) => doneUl.append(row(it, true)));
-      prog.textContent = n.items.length ? dones.length + ' of ' + n.items.length + ' done' : '';
+      const filled = n.items.filter((x) => x.text.trim());
+      prog.textContent = filled.length ? filled.filter((x) => x.done).length + ' of ' + filled.length + ' done' : '';
       sep.hidden = tog.hidden = dones.length === 0;
       tog.setAttribute('aria-expanded', n.expanded ? 'true' : 'false');
       tog.querySelector('span').textContent = dones.length + ' completed';
     }
     tog.addEventListener('click', () => { n.expanded = !n.expanded; psave(); draw(); });
-    add.addEventListener('input', () => {
-      if (!add.value.trim()) return;
-      const ni = { id: ++uid, text: add.value, done: false };
+    // Tapping "+ List item" straight away adds a real row (handle + checkbox) and puts the cursor in it.
+    add.addEventListener('click', () => {
+      const ni = { id: ++uid, text: '', done: false };
       const lastOpen = n.items.map((x) => x.done).lastIndexOf(false);
       n.items.splice(lastOpen + 1, 0, ni);
-      add.value = ''; psave(); draw(); focusItem(ni.id);
+      draw(); focusItem(ni.id);
     });
 
     function startDrag(ev, li) {

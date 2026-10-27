@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { planner, useStore } from '@/lib/stores';
 import { HZ } from '@/lib/assets';
 import type { Horizon, NoteItem } from '@/lib/types';
@@ -65,10 +66,14 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
     }
   });
 
-  const addFromRow = (text: string) => {
-    if (!text.trim()) return;
-    focusId.current = planner.addItem(h, p.key, text).id;
+  // "+ List item" adds a real, empty row and puts the caret in it straight away
+  // (inside the tap, so iPad Safari raises the keyboard).
+  const addRow = () => {
+    let id = '';
+    flushSync(() => (id = planner.addItem(h, p.key, '').id));
+    bodyRef.current?.querySelector<HTMLInputElement>(`[data-id="${id}"] .text`)?.focus();
   };
+  const filled = items.filter((i) => i.text.trim());
 
   // ─── drag to reorder open items ───
   const [drag, setDrag] = useState<{ id: string; order: string[]; dy: number } | null>(null);
@@ -196,13 +201,13 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
             </div>
             <span className="sticky-sub">{sub}</span>
           </div>
-          <span className="progress">{items.length ? `${done.length} of ${items.length} done` : ''}</span>
+          <span className="progress">{filled.length ? `${filled.filter((i) => i.done).length} of ${filled.length} done` : ''}</span>
         </div>
         <ul className="items open">{openOrder.map((it) => row(it, false))}</ul>
-        <div className="add-row">
+        <button type="button" className="add-row" tabIndex={under ? -1 : undefined} onClick={addRow}>
           <Plus size={18} />
-          <input className="add" placeholder="List item" aria-label="Add a list item" enterKeyHint="next" value="" onChange={(e) => addFromRow(e.target.value)} />
-        </div>
+          <span>List item</span>
+        </button>
         {done.length > 0 && (
           <>
             <div className="sep" />

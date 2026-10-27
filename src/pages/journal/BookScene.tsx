@@ -1,5 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CoverFace } from '@/components/Covers';
+import { reducedMotion } from '@/lib/assets';
+import { flipTransform, MOVE_EASE } from '@/lib/viewport';
 
 export interface BookGeom {
   gx: number; // left of the spread (or single page) on screen
@@ -13,6 +15,8 @@ const FLAT = 'perspective(2400px) rotateY(0deg)';
 const FLIPPED = 'perspective(2400px) rotateY(-180deg)';
 const OPEN_STARTS = [600, 690, 760, 820, 880];
 const CLOSE_STARTS = [600, 660, 720, 780, 860];
+const BOARD = 10; // the cover overhangs the page block by this much
+const MOVE_MS = 450; // shelf to desk
 
 /**
  * The closed journal and its opening and closing sequences (SPEC 5.6, 5.7),
@@ -23,6 +27,7 @@ export function BookScene({
   geom,
   start,
   autoPlay,
+  shelf,
   leftPage,
   rightPage,
   onOpened,
@@ -31,6 +36,7 @@ export function BookScene({
   geom: BookGeom;
   start: 'closed' | 'open';
   autoPlay: boolean;
+  shelf?: DOMRect; // where the cover sat in the Library
   leftPage: ReactNode;
   rightPage: ReactNode;
   onOpened: () => void;
@@ -38,8 +44,11 @@ export function BookScene({
 }) {
   const { pw, ph, landscape } = geom;
   const x0 = landscape ? pw : 0; // where the closed book sits inside the group
+  const cw = pw + BOARD; // cover board
+  const sceneRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const flipRefs = useRef<(HTMLDivElement | null)[]>([]); // cover, 3 leaves, marked page
+  const coverRef = useRef<HTMLButtonElement>(null);
   const strapRef = useRef<HTMLDivElement>(null);
   const ribbonRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
@@ -58,6 +67,22 @@ export function BookScene({
 
   const strapOff = `translateX(${pw * 0.22}px) rotate(7deg)`;
   const ribbonAway = `translate(${pw * 0.35}px, ${-ph * 0.12}px) rotate(-24deg)`;
+
+  /** Move the whole scene between the shelf spot and the desk, keyed on the closed cover. */
+  function moveScene(toShelf: boolean): Promise<void> {
+    const scene = sceneRef.current;
+    const cover = coverRef.current;
+    if (!scene || !cover || !shelf || reducedMotion()) return Promise.resolve();
+    const r = cover.getBoundingClientRect();
+    scene.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+    const away = { transform: flipTransform(shelf, r) };
+    const home = { transform: 'none' };
+    const anim = scene.animate(toShelf ? [home, away] : [away, home], { duration: MOVE_MS, easing: MOVE_EASE, fill: 'forwards' });
+    return anim.finished.then(
+      () => undefined,
+      () => undefined,
+    );
+  }
 
   function open() {
     if (running.current) return;
@@ -84,14 +109,17 @@ export function BookScene({
     later(330, () => (ribbon.style.transform = 'translateY(-16px)'));
     later(520, () => (ribbon.style.transform = 'translateY(-6px)'));
     // 3. the book splits open at the ribbon: cover, three leaves, then the marked page
-    later(600, () => landscape && (group.style.transform = 'translateX(0)'));
+    later(600, () => {
+      group.classList.remove('shut');
+      if (landscape) group.style.transform = 'translateX(0)';
+    });
     flippers.forEach((el, i) => {
       later(OPEN_STARTS[i], () => (el.style.transform = FLIPPED));
       // once past upright, each sheet lands on top of the ones before it
       later(OPEN_STARTS[i] + 330, () => (el.style.zIndex = String(2 + i)));
     });
     later(1560, () => !landscape && flippers.forEach((el) => (el.style.opacity = '0')));
-    // 4. the ribbon is lifted out of the gutter and put aside
+    // 4. the ribbon is lifted off the spine and put aside
     later(1900, () => {
       ribbon.style.transition = 'transform .45s cubic-bezier(.4,0,.6,1), opacity .35s ease .1s';
       ribbon.style.transform = ribbonAway;
@@ -109,12 +137,14 @@ export function BookScene({
     const group = groupRef.current!;
     const finish = () => {
       clear();
-      running.current = false;
       skipTo.current = null;
-      cb.current.onClosed();
+      void moveScene(true).then(() => {
+        running.current = false;
+        cb.current.onClosed();
+      });
     };
     skipTo.current = finish;
-    // 1. lay the ribbon back along today's page
+    // 1. lay the ribbon back along the spine
     later(80, () => {
       ribbon.style.transition = 'transform .45s cubic-bezier(.3,0,.3,1), opacity .2s';
       ribbon.style.transform = 'none';
@@ -128,8 +158,9 @@ export function BookScene({
       later(CLOSE_STARTS[i], () => (el.style.transform = FLAT));
       later(CLOSE_STARTS[i] + 400, () => (el.style.zIndex = String(16 + i)));
     });
-    // 3. the strap goes back on
+    // 3. the strap goes back on; only the cover shows again
     later(1750, () => {
+      group.classList.add('shut');
       strap.style.transition = 'transform .4s cubic-bezier(.2,.7,.3,1), opacity .25s';
       strap.style.transform = 'none';
       strap.style.opacity = '1';
@@ -146,7 +177,9 @@ export function BookScene({
       els.forEach((el) => el && (el.style.transition = ''));
       close();
     } else if (autoPlay) {
-      later(250, open);
+      // Grow from the shelf onto the desk, then open straight away.
+      if (shelf && !reducedMotion()) void moveScene(false).then(() => later(60, open));
+      else later(250, open);
     }
     return () => {
       clear();
@@ -158,17 +191,19 @@ export function BookScene({
   const isOpen = start === 'open';
   const noTransition: CSSProperties = isOpen ? { transition: 'none' } : {};
   const sheet: CSSProperties = { left: x0, width: pw, height: ph };
-  const flipperStyle = (i: number): CSSProperties =>
-    isOpen ? { ...sheet, ...noTransition, transform: FLIPPED, zIndex: 2 + i } : { ...sheet, transform: FLAT, zIndex: 20 - i };
+  const board: CSSProperties = { left: x0, top: -BOARD, width: cw, height: ph + 2 * BOARD };
+  const flipperStyle = (i: number, box: CSSProperties = sheet): CSSProperties =>
+    isOpen ? { ...box, ...noTransition, transform: FLIPPED, zIndex: 2 + i } : { ...box, transform: FLAT, zIndex: 20 - i };
 
   return (
-    <div className="scene" aria-label="Closed journal" onClick={() => running.current && skipTo.current?.()}>
+    <div ref={sceneRef} className="scene" aria-label="Closed journal" onClick={() => running.current && skipTo.current?.()}>
       <div
         ref={groupRef}
-        className="group"
+        className={'group' + (isOpen ? '' : ' shut')}
         style={{ left: geom.gx, top: geom.gy, width: landscape ? 2 * pw : pw, height: ph, transform: landscape && !isOpen ? `translateX(${-pw / 2}px)` : 'none', ...noTransition }}
       >
-        <div className="block" style={{ ...sheet, zIndex: 0 }} />
+        {/* the back board under the page block */}
+        <div className="block" style={{ ...board, zIndex: 0 }} />
         <div className="sheet" style={{ ...sheet, zIndex: 1 }}>
           {rightPage}
         </div>
@@ -180,9 +215,10 @@ export function BookScene({
         {[2, 1, 0].map((n) => (
           <div key={n} ref={(el) => void (flipRefs.current[1 + n] = el)} className="leaf" style={{ ...flipperStyle(1 + n), width: pw - 2, height: ph - 2 }} />
         ))}
-        <div ref={(el) => void (flipRefs.current[0] = el)} className="hinge" style={flipperStyle(0)}>
+        <div ref={(el) => void (flipRefs.current[0] = el)} className="hinge board" style={flipperStyle(0, board)}>
           <div className="face front">
             <button
+              ref={coverRef}
               type="button"
               className="cover"
               aria-label="Open the journal"
@@ -196,11 +232,16 @@ export function BookScene({
           </div>
           <div className="face back inside" />
         </div>
-        <div ref={strapRef} className="strap" style={{ left: x0 + pw * 0.857, width: pw * 0.043, zIndex: 30, ...(isOpen ? { transform: strapOff, opacity: 0, transition: 'none' } : {}) }} />
+        <div
+          ref={strapRef}
+          className="strap"
+          style={{ left: x0 + cw * 0.857, width: cw * 0.043, top: -BOARD - 3, bottom: -BOARD - 3, zIndex: 30, ...(isOpen ? { transform: strapOff, opacity: 0, transition: 'none' } : {}) }}
+        />
+        {/* The ribbon lies on top of the pages along the spine, never in a gap between them. */}
         <div
           ref={ribbonRef}
           className="ribbon"
-          style={{ left: x0 + 4, top: -6, height: ph + 56, transformOrigin: 'top center', zIndex: 2, ...(isOpen ? { transform: ribbonAway, opacity: 0, transition: 'none' } : {}) }}
+          style={{ left: x0 - 4, top: -6, height: ph + 56, transformOrigin: 'top center', zIndex: 15, ...(isOpen ? { transform: ribbonAway, opacity: 0, transition: 'none' } : {}) }}
         />
         {!isOpen && (
           <>
@@ -209,15 +250,17 @@ export function BookScene({
               className="ribbon-btn"
               type="button"
               aria-label="Pull the ribbon to open"
-              style={{ left: x0 + 4 - 18, top: ph - 2, zIndex: 30 }}
+              style={{ left: x0 - 22, top: ph + BOARD - 2, zIndex: 30 }}
               onClick={(e) => {
                 e.stopPropagation();
                 open();
               }}
             />
-            <div ref={hintRef} className="open-hint" style={{ top: ph + 66, left: x0 + pw / 2 }}>
-              Tap to open
-            </div>
+            {!autoPlay && (
+              <div ref={hintRef} className="open-hint" style={{ top: ph + BOARD + 54, left: x0 + pw / 2 }}>
+                Tap to open
+              </div>
+            )}
           </>
         )}
       </div>

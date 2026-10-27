@@ -2,7 +2,7 @@
 
 A personal, single-user note-taking app for iPad, built as a PWA (installed to the iPad home screen from Safari; there is no Mac, so no native build). It has two notebooks: a **Daily journal** that looks and turns like a real book, and a **Weekly To Do** planner made of sticky notes that peel off a pad.
 
-The full product spec is in `docs/SPEC.md`. Read it before starting any milestone. A working single-file prototype of the Library, the journal (page flip, Pencil ink, open and close animations) and the sticky-note planner (peel, lists) is in `docs/prototype/notebook-prototype.html`; port behaviour and timings from it rather than reinventing them.
+The full product spec is in `docs/SPEC.md`. Read it before starting any milestone. Fix lists from iPad testing are in `docs/FIXES-01.md` and `docs/FIXES-02.md`; apply them in order. A working single-file prototype of the Library, the journal (page flip, Pencil ink, open and close animations) and the sticky-note planner (peel, lists) is in `docs/prototype/notebook-prototype.html`; port behaviour and timings from it rather than reinventing them.
 
 ## Stack
 
