@@ -28,6 +28,37 @@ function bookLayout(w: number, h: number): Layout {
   return { portrait, ph, pw: Math.floor((ph * 530) / 660) };
 }
 
+type Point = { x: number; y: number };
+interface FlipController {
+  calc: { getPosition(): Point; getCorner(): 'top' | 'bottom'; getDirection(): 0 | 1 } | null; // 0 forward, 1 back
+  getBoundsRect(): { height: number; pageWidth: number };
+  animateFlippingTo(start: Point, dest: Point, isTurned: boolean): void;
+  stopMove(): void;
+}
+
+/**
+ * page-flip finishes a dragged turn only once the finger crosses the spine.
+ * Upright the spine is the page's left edge, so a slow forward drag nearly
+ * always sprang back and any backward drag turned; there, finish the turn
+ * once the finger passes the middle of the page, either way.
+ */
+function finishPastMiddle(pf: PageFlip) {
+  const flip = (pf as unknown as { flipController: FlipController }).flipController;
+  const stopMove = flip.stopMove.bind(flip);
+  flip.stopMove = () => {
+    if (pf.getOrientation() !== 'portrait' || !flip.calc) return stopMove();
+    // x is measured from the spine: forward it is how far right of the spine the
+    // finger is, backward it is mirrored (negative on the visible page).
+    const pos = flip.calc.getPosition();
+    const rect = flip.getBoundsRect();
+    const y = flip.calc.getCorner() === 'bottom' ? rect.height : 0;
+    const half = rect.pageWidth / 2;
+    const turned = flip.calc.getDirection() === 0 ? pos.x <= half : pos.x <= -half;
+    if (turned) flip.animateFlippingTo(pos, { x: -rect.pageWidth, y }, true);
+    else flip.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
+  };
+}
+
 export default function Journal() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -120,6 +151,7 @@ export default function Journal() {
       showPageCorners: false,
     });
     pf.loadFromHTML(els);
+    finishPastMiddle(pf);
     pf.on('flip', (e) => setCur(e.data));
     pf.on('changeOrientation', () => setTimeout(measure, 0));
     pf.on('init', () => measure());
