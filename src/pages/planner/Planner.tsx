@@ -43,22 +43,34 @@ export default function Planner() {
   const [leaving, setLeaving] = useState(false);
   const photoRef = useRef<HTMLImageElement>(null);
 
-  /** Grow the pad from its shelf spot while the signpost note fades into this period's note. */
-  function growPad() {
+  /**
+   * Opening: the pad grows from its shelf spot with the signpost note on top,
+   * then that cover note is peeled off (the same peel as turning to the next
+   * period) to show this period's note underneath.
+   */
+  async function openPad() {
     const pad = padRef.current;
+    const photo = photoRef.current;
     const shelf = shelfRects.pad;
-    if (!pad || !shelf) return Promise.resolve();
-    photoRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 150, easing: 'ease', fill: 'both' });
-    return pad
-      .animate([{ transform: flipTransform(shelf, pad.getBoundingClientRect()) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE })
-      .finished.then(
-        () => undefined,
-        () => undefined,
-      );
+    if (!pad || !photo || !shelf) return;
+    const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
+    peeling.current = true;
+    await done(pad.animate([{ transform: flipTransform(shelf, pad.getBoundingClientRect()) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
+    photo.style.transformOrigin = 'top center';
+    await done(
+      photo.animate(
+        [
+          { transform: 'rotate(-0.6deg)', opacity: 1, boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
+          { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', opacity: 0, boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
+        ],
+        { duration: PEEL_MS, delay: 80, easing: 'cubic-bezier(.45,0,.8,.3)', fill: 'forwards' },
+      ),
+    );
+    peeling.current = false;
   }
 
   useLayoutEffect(() => {
-    if (animateIn) void growPad().then(() => setPhoto(false));
+    if (animateIn) void openPad().then(() => setPhoto(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
