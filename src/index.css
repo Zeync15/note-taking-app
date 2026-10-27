@@ -131,7 +131,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .lib-head h1 { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
 .shelf { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 7vw, 80px); padding: 0 20px 56px; flex-wrap: wrap; }
 @media (orientation: portrait) { .shelf { align-items: center; flex-wrap: nowrap; padding-bottom: 80px; } }
-.library.enter .lib-head, .library.enter .cap, .library.from-journal .book-pad .holder, .library.from-pad .book-journal .holder { animation: fade-in 0.2s ease both; }
+.library.from-journal, .library.from-pad { animation: fade-in 0.2s ease both; }
 .book { border: none; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 14px; text-align: left; color: inherit; cursor: pointer; }
 .book .holder { display: block; position: relative; width: min(300px, 38vw); aspect-ratio: 3 / 4; }
 .book .cap { display: flex; flex-direction: column; gap: 2px; padding-left: 4px; }
@@ -185,8 +185,10 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 /* page-flip sets display: block on its pages, so the layout lives in an absolute inner box */
 .page-inner { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .page-inner.center { align-items: center; justify-content: center; }
-/* a soft gutter shadow along the spine of the open spread */
-.landscape .page.even::after, .landscape .page.odd::after { content: ''; position: absolute; top: 0; bottom: 0; width: 28px; pointer-events: none; }
+/* a soft gutter shadow along the spine, always there: live book, opening scene, and the single upright page */
+.page.even::after, .page.odd::after { content: ''; position: absolute; top: 0; bottom: 0; width: 14px; pointer-events: none; }
+.page.even::after { right: 0; background: linear-gradient(to left, rgba(90, 70, 20, 0.16), rgba(90, 70, 20, 0)); }
+.page.odd::after, .portrait .page.even::after { left: 0; right: auto; background: linear-gradient(to right, rgba(90, 70, 20, 0.16), rgba(90, 70, 20, 0)); }
 .landscape .page.even::after { right: 0; background: linear-gradient(to left, rgba(90, 70, 20, 0.16), rgba(90, 70, 20, 0)); }
 .landscape .page.odd::after { left: 0; background: linear-gradient(to right, rgba(90, 70, 20, 0.16), rgba(90, 70, 20, 0)); }
 .cover-label { background: #f7f3ea; color: #2a2620; border-radius: 6px; padding: 20px 26px; display: flex; flex-direction: column; gap: 6px; text-align: center; }
@@ -271,7 +273,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 @media (orientation: portrait) { .pad { width: min(620px, calc(100vw - 150px)); height: min(930px, calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); } }
 .pad-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; transform: rotate(-0.6deg); z-index: 5; pointer-events: none; }
 .planner.enter .bar, .planner.enter .tabs, .planner.enter .index-tabs { animation: fade-in 0.25s ease 0.15s both; }
-.planner.leave .bar, .planner.leave .tabs, .planner.leave .index-tabs { opacity: 0; transition: opacity 0.2s; }
+.planner.leave { opacity: 0; transition: opacity 0.2s; }
 .pad .decor { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 6px 16px rgba(60, 50, 20, 0.12); }
 .pad .decor.a { transform: translate(14px, 10px) rotate(2.4deg); }
 .pad .decor.b { transform: translate(-10px, 6px) rotate(-1.6deg); }

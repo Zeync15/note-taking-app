@@ -68,16 +68,14 @@ export function BookScene({
   const strapOff = `translateX(${pw * 0.22}px) rotate(7deg)`;
   const ribbonAway = `translate(${pw * 0.35}px, ${-ph * 0.12}px) rotate(-24deg)`;
 
-  /** Move the whole scene between the shelf spot and the desk, keyed on the closed cover. */
-  function moveScene(toShelf: boolean): Promise<void> {
+  /** Grow the whole scene from the shelf spot onto the desk, keyed on the closed cover. */
+  function growFromShelf(): Promise<void> {
     const scene = sceneRef.current;
     const cover = coverRef.current;
     if (!scene || !cover || !shelf || reducedMotion()) return Promise.resolve();
     const r = cover.getBoundingClientRect();
     scene.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-    const away = { transform: flipTransform(shelf, r) };
-    const home = { transform: 'none' };
-    const anim = scene.animate(toShelf ? [home, away] : [away, home], { duration: MOVE_MS, easing: MOVE_EASE, fill: 'forwards' });
+    const anim = scene.animate([{ transform: flipTransform(shelf, r) }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
     return anim.finished.then(
       () => undefined,
       () => undefined,
@@ -135,13 +133,18 @@ export function BookScene({
     const strap = strapRef.current!;
     const ribbon = ribbonRef.current!;
     const group = groupRef.current!;
+    // The closed book stays its size and fades out where it lies; the Library fades in.
     const finish = () => {
       clear();
       skipTo.current = null;
-      void moveScene(true).then(() => {
-        running.current = false;
-        cb.current.onClosed();
-      });
+      const fade = sceneRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reducedMotion() ? 0 : 200, easing: 'ease', fill: 'forwards' });
+      void (fade?.finished ?? Promise.resolve()).then(
+        () => {
+          running.current = false;
+          cb.current.onClosed();
+        },
+        () => undefined,
+      );
     };
     skipTo.current = finish;
     // 1. lay the ribbon back along the spine
@@ -158,9 +161,9 @@ export function BookScene({
       later(CLOSE_STARTS[i], () => (el.style.transform = FLAT));
       later(CLOSE_STARTS[i] + 400, () => (el.style.zIndex = String(16 + i)));
     });
-    // 3. the strap goes back on; only the cover shows again
+    // 3. the strap goes back on; once the cover has landed (~1710 ms), only it shows again
+    later(2000, () => group.classList.add('shut'));
     later(1750, () => {
-      group.classList.add('shut');
       strap.style.transition = 'transform .4s cubic-bezier(.2,.7,.3,1), opacity .25s';
       strap.style.transform = 'none';
       strap.style.opacity = '1';
@@ -178,7 +181,7 @@ export function BookScene({
       close();
     } else if (autoPlay) {
       // Grow from the shelf onto the desk, then open straight away.
-      if (shelf && !reducedMotion()) void moveScene(false).then(() => later(60, open));
+      if (shelf && !reducedMotion()) void growFromShelf().then(() => later(60, open));
       else later(250, open);
     }
     return () => {

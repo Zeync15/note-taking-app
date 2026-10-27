@@ -43,16 +43,14 @@ export default function Planner() {
   const [leaving, setLeaving] = useState(false);
   const photoRef = useRef<HTMLImageElement>(null);
 
-  /** Grow the pad from its shelf spot (or shrink it back) while the signpost note fades. */
-  function movePad(toShelf: boolean) {
+  /** Grow the pad from its shelf spot while the signpost note fades into this period's note. */
+  function growPad() {
     const pad = padRef.current;
     const shelf = shelfRects.pad;
     if (!pad || !shelf) return Promise.resolve();
-    const away = { transform: flipTransform(shelf, pad.getBoundingClientRect()) };
-    const home = { transform: 'none' };
-    photoRef.current?.animate([{ opacity: toShelf ? 0 : 1 }, { opacity: toShelf ? 1 : 0 }], { duration: 300, delay: toShelf ? 0 : 150, easing: 'ease', fill: 'both' });
+    photoRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 150, easing: 'ease', fill: 'both' });
     return pad
-      .animate(toShelf ? [home, away] : [away, home], { duration: 450, easing: MOVE_EASE, fill: toShelf ? 'forwards' : 'none' })
+      .animate([{ transform: flipTransform(shelf, pad.getBoundingClientRect()) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE })
       .finished.then(
         () => undefined,
         () => undefined,
@@ -60,17 +58,17 @@ export default function Planner() {
   }
 
   useLayoutEffect(() => {
-    if (animateIn) void movePad(false).then(() => setPhoto(false));
+    if (animateIn) void growPad().then(() => setPhoto(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Going back, the note keeps its size and the screen fades out; the Library fades in.
   const goBack = () => {
     flushAll();
     if (leaving) return;
-    if (!shelfRects.pad || reducedMotion()) return navigate('/');
+    if (reducedMotion()) return navigate('/');
     setLeaving(true);
-    setPhoto(true);
-    requestAnimationFrame(() => void movePad(true).then(() => navigate('/', { state: { back: 'pad' } })));
+    setTimeout(() => navigate('/', { state: { back: 'pad' } }), 200);
   };
 
   /** Peel the top note off the pad: dir +1 = next period, -1 = previous. */
