@@ -53,9 +53,9 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
   const paintRef = useRef(paint);
   paintRef.current = paint;
 
-  // The writing area scrolls: the ink layer is as tall as the visible area, or
-  // taller once there is writing past its middle, always leaving half a screen
-  // of room below the lowest ink. Size the canvas to it at device resolution.
+  // The writing area scrolls: the ink layer is two screens tall from the start,
+  // and grows to keep half a screen of room below the lowest ink. Size the
+  // canvas to it at device resolution.
   const strokesRef = useRef(strokes);
   strokesRef.current = strokes;
   const layout = useCallback(() => {
@@ -69,7 +69,7 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
     if (!w || !visible) return;
     let lowest = 0;
     for (const s of strokesRef.current) for (const p of s.points) lowest = Math.max(lowest, p[1]);
-    const ch = Math.ceil(Math.max(visible, lowest * w * INK_BOX + visible / 2));
+    const ch = Math.ceil(Math.max(2 * visible, lowest * w * INK_BOX + visible / 2));
     if (w === size.current.w && ch === size.current.ch) return;
     const dpr = window.devicePixelRatio || 1;
     size.current = { w, h: w * INK_BOX, ch };
