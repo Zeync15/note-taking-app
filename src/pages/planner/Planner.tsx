@@ -63,7 +63,7 @@ export default function Planner() {
           { transform: 'rotate(-0.6deg)', opacity: 1, boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
           { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', opacity: 0, boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
         ],
-        { duration: PEEL_MS, delay: 80, easing: 'cubic-bezier(.45,0,.8,.3)', fill: 'forwards' },
+        { duration: 300, easing: 'cubic-bezier(.45,0,.8,.3)', fill: 'forwards' },
       ),
     );
     peeling.current = false;
