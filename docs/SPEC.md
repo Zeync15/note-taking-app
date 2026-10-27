@@ -1,0 +1,256 @@
+# Ze Yen Notebook: product and build spec
+
+This document compiles every decision made while designing the app. The visual source of truth is the design canvas at https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (one board per screen; the board titles and the coloured sticky notes on the canvas are explanations, not app UI). The behavioural source of truth is the prototype in `docs/prototype/notebook-prototype.html`, also published at https://claude.ai/artifact/GGEXFE7tQaPG4mb41A3pEV.
+
+## 1. What the app is
+
+A self-use iPad app with two notebooks, reached from a Library screen. The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter, year and long-term goals; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
+
+The app is a PWA because the owner has no Mac. It must work offline enough to keep writing when the connection drops (see section 9) and must feel native on iPad Safari when launched from the home screen.
+
+## 2. Screens and navigation
+
+| Screen | Reached from | Canvas board |
+|---|---|---|
+| Library ("Notebooks") | App start | Library |
+| Daily journal (closed book, then open spread) | Tap the Ze Yen cover | Daily journal: one page per day; Turning |
+| Journal overviews: Week, Month, Quarter, Year | "October" pill in the journal top bar | Daily journal: week / month / quarter / year overview |
+| Weekly To Do: Week, Month, Quarter, Year, Long term notes | Tap the sticky-note pad | To do: week / month / quarter / year / long term |
+| Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
+
+Every screen except the Library has a "‹ Notebooks" back control at the top left (the overviews say "‹ Daily journal" instead and return to the book). Only one screen shows at a time, full screen.
+
+## 3. Design tokens
+
+| Token | Value | Use |
+|---|---|---|
+| Desk | `#ECE9E3` | App background behind books and notes |
+| Paper | `#FFF6C7` | Journal page (notepad yellow) |
+| Band | `#FBE591` | Journal page header band |
+| Rule | `#EAD98E` | Ruled lines and dividers on journal paper |
+| Ink | `#1E2B4A` | Primary text and default Pencil ink |
+| Accent | `#2B4C9B` | Links and back buttons |
+| Today tag | `#6B4A1F` background, `#FFF6C7` text | "Today", "This week" and similar tags |
+| Honey | `#FFE07A` fill, `#E3C14F` border, `#C9971C` strong | Done states, progress ring |
+| Journal cover | `#2A2C49` | Navy cover |
+| Cover speckles | `#8FD3E8` (light blue), `#C9A85A` (gold) | ~150 small flecks |
+| Cover strap | `#171829` | Elastic closure band |
+| Ribbon | `#1B1C22` | Bookmark ribbon |
+| Week note | `#FFF3A6`, strip `#F6E486`, ink `#7A5C0E` | Lemon |
+| Month note | `#FFDDC2`, strip `#F7CBA9`, ink `#8A4520` | Peach |
+| Quarter note | `#D4F0DA`, strip `#BFE6C8`, ink `#2E6143` | Mint |
+| Year note | `#D6E8FB`, strip `#C2DBF6`, ink `#24497A` | Sky |
+| Long-term note | `#E6DDF8`, strip `#D7CAF1`, ink `#4E3A82` | Lilac |
+| Mood colours (charts) | happy `#E3B12C`, meh `#B59F5C`, sad `#5B9BD5`, angry `#DE5F3D`, not logged `#D6C27A` | Overviews |
+
+Typography is Instrument Sans (Google Fonts) for all UI text. Caveat appears only as stand-in "handwriting" in mockups; real handwriting is Pencil ink. Minimum touch target is 44 by 44 px everywhere. Support light and dark system appearance for the desk and chrome; the paper, notes and covers keep their colours in dark mode.
+
+## 4. Library
+
+Two items side by side on the desk, bottom-aligned, each with a caption underneath (name in bold, then "Opens to today" or "Opens to this week").
+
+The **Daily journal cover** is a navy book (`#2A2C49`) with rounded corners on the opening edge, a darker spine strip, about 150 speckles in light blue and gold, the owner's yellow signature "Ze Yen" (`public/assets/covers/ze-yen-signature.png`, about 47% of the cover width, near the top), a dark blue elastic strap running vertically near the right edge and overhanging the top and bottom by a few pixels, and a dark ribbon tail. Generate the speckles from a seeded random so they never shift.
+
+The **Weekly To Do** is not a book. It is a square sticky-note pad: four notes in the peach, mint, sky and lilac planner colours sit slightly askew underneath, and the top note is the signpost photo with "Weekly" and "To Do" painted on the arms (`public/assets/covers/weekly-todo-note.jpg`), with a faint adhesive strip along its top and a lifted-corner shadow.
+
+Tapping the journal cover goes straight into the opening animation (section 5.6). Tapping the pad opens the planner on the current week.
+
+## 5. Daily journal
+
+### 5.1 Pages
+
+The journal starts on **1 October 2026**. There is one page per calendar day from that date up to and including today, created automatically even if the owner writes nothing that day, so a missed day can be filled in later by turning back. There are no pages for future days. Opening the journal always lands on today's page. Treat days as virtual: do not insert a database row until something on that day changes.
+
+Index 0 of the book is an inside-cover page (pale `#F4EBC4`, label "Daily journal, from 1 October 2026"), and day N (1 October = 1) sits at index N. This makes the landscape spread pairs come out as in the designs (for example Saturday 24 on the left, Sunday 25 on the right). If the total page count is odd, append a blank back page.
+
+In landscape the book shows a two-page spread and one turn moves two days, exactly like a paper book; in portrait it shows a single page and one turn moves one day.
+
+### 5.2 Page template
+
+Each page has a honey header band and a writing area.
+
+The **band** shows the date on one line in the format `Saturday, 24/10/2026` (weekday, comma, DD/MM/YYYY), in 21 px bold `#3A2E0A`, and a brown "Today" tag beside it on today's page only. Under the date is a single tracker row: the four **mood** buttons, a thin vertical divider (`#D9B94A`), then the **habit** buttons.
+
+Moods are a radio group with no visible radio circles; the emoji themselves are the options. In order: happy (`mood-happy.svg`, Noto U+1F642), meh (`mood-meh.svg`, U+1F611, "-_-"), sad (`mood-sad.svg`, U+1F622, ":'("), angry (`mood-angry.svg`, U+1F621, the red one). When nothing is picked all four are full colour; once one is picked, the others turn grey and 30% opaque. Tapping the picked one again clears it.
+
+Habits are toggles. Default list, in order: exercise (`habit-exercise.svg`, a custom flat dumbbell), water (`habit-water.svg`), enough sleep (`habit-sleep.svg`), read (`habit-read.svg`), chores (`habit-chores.svg`). A done habit sits on a 36 px paper-coloured disc at full colour; a not-done habit is grey and 30% opaque with no disc. The habit list must be editable later (add, rename, reorder, archive), so store habits in their own table rather than hard-coding them; archived habits keep their history.
+
+The **writing area** is lined paper: 36 px line pitch, rule colour `#EAD98E`. Paper style (lined, grid, dotted, blank) is a per-user setting reached from the ⋯ menu.
+
+### 5.3 Pencil ink
+
+Draw on a canvas laid over the writing area. Only `pointerType === 'pen'` draws; on a computer, Shift plus mouse drag also draws (for testing). Use pressure for stroke width (the prototype uses `1.1 + pressure × 2.6` scaled by page width) and `getCoalescedEvents()` for smooth lines; render with `perfect-freehand` in the real app. Store strokes as arrays of `[x, y, pressure]` with x and y normalised to 0 to 1 of the writing area and rounded to 4 decimals, so pages redraw correctly at any size and rotation.
+
+On the canvas, a `touchstart` whose touches include `touchType === 'stylus'` must call `stopPropagation()` and `preventDefault()` so the page-flip library never sees the Pencil and Safari never shows the magnifier. Fingers are not stopped and fall through to the page flip.
+
+Toolbar, floating at the bottom centre: pen, highlighter, eraser, lasso select, then three ink colours (navy `#1E2B4A`, orange `#C2410C`, green `#2F6B4F`), then undo and redo. Pen and navy are the defaults.
+
+### 5.4 Page turning
+
+Use `page-flip` in HTML mode with these settings, which were tuned in the prototype: page ratio 530 by 660, `size: 'stretch'`, `minWidth: 430` (so an iPad held upright drops to single-page portrait), `maxWidth` and `maxHeight` derived from `min(innerWidth, innerHeight) - 110`, `showCover: false`, `usePortrait: true`, `mobileScrollSupport: false`, `drawShadow: true`, `maxShadowOpacity: 0.45`, `flippingTime: 800`, `disableFlipByClick: true`, `swipeDistance: 30`, `startPage` set to today's index. The library ignores touches that start on a `<button>`, so give every image inside a button `pointer-events: none`, otherwise taps on emoji start a page drag.
+
+### 5.5 Top bar
+
+Left: "‹ Notebooks". Centre: "Daily journal" with the month of the current page underneath ("October 2026"). Right: a "Saved" indicator with a check that appears briefly after a save and fades; a honey pill with a bar-chart icon labelled with the current page's month (for example "October") that opens that month's overview; a calendar icon to jump to any date; a ⋯ menu (paper style and future settings). If the repeated "October" reads badly in practice, label the pill "Overview" instead.
+
+### 5.6 Opening animation (closed book to today)
+
+The closed book shows the cover with the strap on and the ribbon's tail hanging out of the bottom edge by the spine. The ribbon marks today. Tapping the cover or the ribbon tail plays this sequence (times from the tap):
+
+| Time | What happens |
+|---|---|
+| 0 to 380 ms | The strap slides off past the right edge (translate right about 22% of page width, rotate 7°, fade out) |
+| 330 to 520 ms | The ribbon gets a small tug upward and settles |
+| 600 ms | In landscape the whole book slides from centred to its spread position (the closed book occupies the right page's slot) |
+| 600, 690, 760, 820, 880 ms | Five hinged sheets rotate from 0° to −180° around the spine, 850 ms each with `cubic-bezier(.35,.1,.2,1)`: the cover first (its back is the plain inside cover), then three blank paper leaves (the riffle), then the marked page last, whose back face is the left page of today's spread |
+| Each sheet's start + 330 ms | That sheet's z-index moves to the left-side stack, above the sheets that landed before it, so the marked page ends on top |
+| Whole time | The ribbon lies along the gutter of today's page, visible as the pages fall away on top of it |
+| 1900 ms | The ribbon lifts out of the gutter and swings away (translate right and up, rotate −24°, fade, 450 ms); it is put aside, not left in the book |
+| 2380 ms | Swap to the live page-flip book on today's spread |
+
+Give each sheet its own `transform: perspective(2400px) rotateY(...)` and use z-index for stacking rather than one shared `preserve-3d` scene; Safari z-fights otherwise. Tapping during the animation skips to the end. With reduced motion, fade straight to the open book.
+
+### 5.7 Closing animation
+
+Going back to the Library from an open journal plays the reverse and then shows the Library: jump to today's spread if elsewhere; at 80 ms the ribbon swings back and lies along today's page (450 ms); from 600 ms the sheets fall back in reverse order (marked page first, cover last) at 600, 660, 720, 780, 860 ms, each moving to the right-side stack 400 ms after it starts; at 640 ms the book slides back to centre; at 1750 ms the strap slides back on (400 ms, ease-out); at 2250 ms the closed book is reset. Skippable by tapping.
+
+## 6. Journal overviews
+
+Four screens with the same two-page layout, sharing a Week · Month · Quarter · Year switcher under the top bar, with previous and next arrows around the period title. The left page is **Mood**, the right page is **Habits**. Everything is derived from the daily entries; there is nothing extra to fill in. Days before 1 October 2026 and days after today are shown as faded or outlined, never as "missed".
+
+**Week** (Monday to Sunday). Mood: seven columns, each with weekday, date and the picked emoji in a white circle; a skipped day is a dashed empty circle; today has a brown ring and tag; then a "Mood mix" list with a bar per mood plus "Not logged", counted in days; then a button for the first empty past day ("Thursday 22/10 is still empty, fill it in") that opens that page. Habits: a progress ring (done check-ins over habits × days so far), a "Best: …" and "Needs love: …" line, and a grid of habits × seven days with honey ticks and a per-row count such as 4/7.
+
+**Month**. Mood: a Monday-first calendar of the month with the emoji in each day cell, dashed cells for skipped days, faint cells for future days, today ringed; then a single stacked mood-mix bar with a legend. Habits: the ring and best and weakest lines, then one row per habit with one small square per day of the month (filled honey `#C9971C` when done, light when missed, outlined when still to come) and a count over days so far.
+
+**Quarter**. Mood: one card per month with the most common mood's emoji, "Mostly happy", a small mood-mix bar and days logged; future months say "Not yet". Habits: the ring and best and weakest lines, then a table of habit × month percentage with a mini bar, plus a total in days.
+
+**Year**. Mood: a "year in pixels", 12 columns (January to December) by 31 rows of 13 px squares coloured by mood, with impossible dates left empty, pre-start days faded and future days outlined; beside it the most common mood so far and a legend with counts. Habits: the ring and best and weakest lines, then per habit twelve small vertical bars whose height is the share of that month's days the habit was done.
+
+Linking: the overview opens on the period of the journal page being viewed. Tapping any day (a week column, a month cell, a year pixel) should return to the journal on that day's page. A pinch-in gesture on the journal to zoom out into the overview (and pinch-out to go back) was proposed but not confirmed; build the pill and tap-a-day links first.
+
+## 7. Weekly To Do planner
+
+### 7.1 Layout
+
+One sticky note at a time, about 600 by 560 px, centred on the desk and rotated −0.5°, with a 34 px darker adhesive strip along the top, a lifted-corner shadow, and two notes of the same horizon peeking out askew behind it. Under the top bar is a horizon switcher: Week, Month, Quarter, Year, Long term, each with a small swatch of its note colour.
+
+A column of index tabs sits on the **left** edge of the note, fully outside it and fully readable (rounded on the outer end). The tab for the current period is the note's own colour; the others alternate between two darker shades of it. A small dot on a tab means that period has items.
+
+| Horizon | Left-edge tabs | Note title | Subtitle |
+|---|---|---|---|
+| Week | A single calendar tab that opens a week picker (weeks are too many for tabs) | `19 – 25 Oct` (or `26 Oct – 1 Nov` across months) | `Week 43, 2026` (ISO week) |
+| Month | Jan to Dec of the note's year | `October 2026` | `1 – 31 Oct` |
+| Quarter | Q1 to Q4 | `Q4 2026` | `Oct – Dec` |
+| Year | Years in **descending** order (for example 2028, 2027, 2026, 2025, 2024) | `2026` | `Jan – Dec 2026` |
+| Long term | One tab per goal topic with a short name (Home, Health, Skills), then a dashed "+ New" tab | Topic title (can be longer, e.g. "Home & coffee") | `Long-term goal, 1 of 3` |
+
+Weeks start on Monday. A brown tag ("This week", "This month", "This quarter", "This year") marks the current period. The title is editable; a custom title (for example the year note called "2026 upgrade") replaces the period name, and the subtitle then shows the period. Tapping the title (it carries a small ▾) opens the picker for that horizon: a small calendar for weeks, a 12-month grid for months, Q1 to Q4 per year for quarters, and a grid of years for years. Pickers show the current period highlighted, a dot on periods with items, and a button to snap back to the current one. There are no side arrows and no strip of chips under the note in the final design.
+
+### 7.2 Lists (Google Keep and Notion style)
+
+Each note is a checklist. Open items come first, each with a six-dot drag handle, a square checkbox in the note's ink colour, and an editable text line; then a "+ List item" row. Typing into "+ List item" immediately creates an item and moves the caret into it. Return creates a new item below and focuses it; Backspace in an empty item deletes it and focuses the previous one; an item left empty on blur is removed; a × appears on hover or focus (faintly always on touch devices) to delete. Dragging the handle reorders open items (pointer capture on the row, swap with a neighbour when crossing its midpoint).
+
+Ticking moves an item into a collapsible "N completed" section under a divider, where it shows a filled checkbox and struck-through grey text; unticking moves it back to the end of the open list. A progress label at the top right reads "3 of 7 done". The note body scrolls when long; style its scrollbar to blend in (transparent track, thin rounded thumb in the note's ink colour at about 30% opacity).
+
+With the Apple Pencil, writing into an item uses the iPad's built-in Scribble to turn handwriting into text, so items are always plain text inputs.
+
+### 7.3 Peel-off swiping
+
+Dragging the note sideways with a finger or mouse (never the Pencil) peels it off the pad. The gesture only starts when horizontal movement exceeds 10 px and is clearly more horizontal than vertical; it must not start on buttons or drag handles, and with a mouse not on text inputs. As soon as the direction is known, render the destination note underneath (drag left = next period, drag right = previous). While dragging, the note hinges on its top edge: `transformOrigin: top center`, translateX by half the drag, lift up to 30 px, `rotateX` up to 40° and `rotateZ` up to 12° in the drag direction, with a growing shadow; if there is no period in that direction the note moves at a quarter of the distance and springs back. Releasing past 110 px, or faster than 0.6 px/ms, completes the peel: 480 ms `cubic-bezier(.45,0,.8,.3)` to `translate(±520px, −160px) rotateX(72deg) rotateZ(∓30deg)` while fading out, then the note underneath becomes the current one. Otherwise it springs back in 300 ms. Index tabs and pickers jump without animation or with a single peel.
+
+## 8. Data model (Supabase)
+
+All tables have `user_id uuid not null default auth.uid() references auth.users` and the RLS policy `using (user_id = auth.uid()) with check (user_id = auth.uid())` for select, insert, update and delete. All timestamps are `timestamptz default now()`.
+
+```sql
+create table habits (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users,
+  name text not null,
+  icon text not null,            -- asset key, e.g. 'habit-water'
+  sort int not null default 0,
+  archived boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table journal_days (
+  user_id uuid not null default auth.uid() references auth.users,
+  day date not null,
+  mood smallint check (mood between 0 and 3),   -- 0 happy, 1 meh, 2 sad, 3 angry, null = not logged
+  habits_done uuid[] not null default '{}',     -- habit ids done that day
+  strokes jsonb not null default '[]',          -- [[ [x,y,p], ... ], ...] normalised 0..1
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+create table user_settings (
+  user_id uuid primary key default auth.uid() references auth.users,
+  paper_style text not null default 'lined' check (paper_style in ('lined','grid','dotted','blank'))
+);
+
+create type horizon as enum ('week','month','quarter','year','long');
+
+create table goal_topics (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users,
+  title text not null,           -- e.g. 'Home & coffee'
+  short_label text not null,     -- tab text, e.g. 'Home'
+  sort int not null default 0
+);
+
+create table notes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users,
+  horizon horizon not null,
+  period_key text not null,      -- 'w-2026-10-19' (Monday), 'm-2026-10', 'q-2026-4', 'y-2026', 'l-<topic id>'
+  title text,                    -- null = use the period name
+  completed_expanded boolean not null default true,
+  updated_at timestamptz not null default now(),
+  unique (user_id, horizon, period_key)
+);
+
+create table note_items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users,
+  note_id uuid not null references notes on delete cascade,
+  text text not null,
+  done boolean not null default false,
+  sort double precision not null,  -- fractional ordering so a move updates one row
+  updated_at timestamptz not null default now()
+);
+```
+
+Seed the five default habits and three goal topics for a new user on first sign-in. Overviews are computed on the client from `journal_days` for the visible range; if that gets slow, add a Postgres view or RPC later.
+
+## 9. Saving and offline
+
+Milestone 1: save to Supabase one to two seconds after the last change (debounced per day or per note) and flash "Saved". Later: make it local-first with Dexie (IndexedDB) as the store the UI reads and writes, with a background push to Supabase when online; resolve conflicts per row by latest `updated_at`, which is enough for a single user. Call `navigator.storage.persist()` on first launch. Settings ⋯ should eventually offer an export of all data as JSON.
+
+## 10. Build order
+
+| Milestone | Scope | Done when |
+|---|---|---|
+| M0 Scaffold | Vite + React + TS + Tailwind 4 + React Router 7 + vite-plugin-pwa; Supabase client and `src/lib/api.ts`; email sign-in; migrations for section 8; Vercel deploy | Installable to the iPad home screen and can sign in |
+| M1 Library and journal pages | Library with both covers; journal with page-flip over the virtual days, opening on today; header band with mood and habits saving | Moods and habits persist across reloads, spreads pair as in section 5.1 |
+| M2 Pencil ink | Canvas per page, Pencil-only drawing with pressure, toolbar, strokes saved and redrawn at any size | Writing never turns a page; a finger never draws |
+| M3 Book animations | Opening and closing sequences of 5.6 and 5.7, skip on tap, reduced motion | Matches the prototype's timing on the iPad |
+| M4 Planner | Notes for all five horizons, lists per 7.2, peel per 7.3, left tabs, pickers | Items persist, peel feels right with a finger |
+| M5 Overviews | Week, Month, Quarter, Year per section 6, links to and from the journal | Numbers match the daily entries |
+| M6 Polish | Local-first cache, editable habits list, export, dark mode for chrome | App is usable offline for a day |
+
+## 11. Known pitfalls from the prototype
+
+The page-flip library starts a drag on any touch that does not begin on a button, which is why images inside buttons need `pointer-events: none`. The library must be initialised while its container is laid out (it can be visually hidden, but not `display: none`), otherwise its size calculations come out as zero. Keep the closed-book scene and the live book aligned by reading `pageFlip.getBoundsRect()` and the container's position. `100vh` misbehaves on iPad Safari; size full-screen layouts with `height: 100%` on `html` and `body` and pad for `env(safe-area-inset-*)`. Use a `viewport-fit=cover` viewport and disable text selection and the long-press callout on the book (`-webkit-user-select: none; -webkit-touch-callout: none`) but not inside text inputs.
+
+## 12. Assets
+
+| File | Source | Licence |
+|---|---|---|
+| `public/assets/emoji/mood-*.svg`, `habit-water.svg`, `habit-sleep.svg`, `habit-read.svg`, `habit-chores.svg` | Google Noto Emoji, 2D SVGs from github.com/googlefonts/noto-emoji (the book icon was cleaned of Illustrator metadata) | Apache 2.0 |
+| `public/assets/emoji/habit-exercise.svg` | Drawn for this app in the Noto flat style | Owner's |
+| `public/assets/covers/ze-yen-signature.png` | Owner's own signature logo, recoloured to `#F3D836` on transparency | Owner's |
+| `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
+
+## 13. Not decided yet
+
+Pinch-to-zoom between the journal and its overviews; the screens for editing the habit list and renaming goal topics; whether the planner's year tabs should show a fixed window around the current year or every year that has notes; and whether the journal's "October" pill should read "Overview" instead.

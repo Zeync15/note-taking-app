@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from 'react';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router';
+import type { Session } from '@supabase/supabase-js';
+import * as api from '@/lib/api';
+import { bootstrap, resetStores } from '@/lib/stores';
+import Library from '@/pages/Library';
+import Login from '@/pages/Login';
+import Journal from '@/pages/journal/Journal';
+import Overview from '@/pages/overview/Overview';
+import Planner from '@/pages/planner/Planner';
+
+/** Signs in (Supabase mode), loads the data once, then shows the screens. */
+function Gate() {
+  const [session, setSession] = useState<Session | null | undefined>(api.isLocalMode ? null : undefined);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const userId = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (api.isLocalMode) return;
+    const apply = (s: Session | null) => {
+      if (userId.current && userId.current !== s?.user.id) {
+        // Signed out or switched user: drop the previous user's data.
+        resetStores();
+        setReady(false);
+      }
+      userId.current = s?.user.id;
+      setSession(s);
+    };
+    void api.getSession().then(apply);
+    return api.onAuthChange(apply);
+  }, []);
+
+  const signedIn = api.isLocalMode || !!session;
+  useEffect(() => {
+    if (!signedIn || ready) return;
+    setError(null);
+    bootstrap()
+      .then(() => setReady(true))
+      .catch((e: Error) => setError(e.message));
+  }, [signedIn, ready]);
+
+  if (session === undefined) return <div className="h-full" />;
+  if (!signedIn) return <Login />;
+  if (error)
+    return (
+      <div className="center-msg">
+        <p>Couldn't load your notebooks: {error}</p>
+        <button className="pill" type="button" onClick={() => setReady(false)}>
+          Try again
+        </button>
+      </div>
+    );
+  if (!ready) return <div className="center-msg muted">Opening…</div>;
+  return <Outlet />;
+}
+
+const router = createBrowserRouter([
+  {
+    element: <Gate />,
+    children: [
+      { path: '/', element: <Library /> },
+      { path: '/journal', element: <Journal /> },
+      { path: '/journal/overview/:range', element: <Overview /> },
+      { path: '/todo/:horizon?', element: <Planner /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]);
+
+export default function App() {
+  return <RouterProvider router={router} />;
+}

@@ -1,0 +1,180 @@
+// Data layer. Pages and stores never touch supabase-js directly; they call these
+// functions. With Supabase configured every call goes to Postgres (RLS scopes rows
+// to the signed-in user, and user_id defaults to auth.uid()). Without it the same
+// calls read and write IndexedDB in this browser ("local mode").
+import type { Session } from '@supabase/supabase-js';
+import { supabase, hasSupabase } from './supabase';
+import * as idb from './idb';
+import type { GoalTopic, Habit, JournalDay, Note, NoteItem, UserSettings } from './types';
+
+function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
+  if (res.error) throw new Error(res.error.message);
+  return res.data as T;
+}
+
+const nowIso = () => new Date().toISOString();
+const sb = () => supabase!;
+
+export const DEFAULT_HABITS: Omit<Habit, 'id'>[] = [
+  { name: 'Exercise', icon: 'habit-exercise', sort: 0, archived: false },
+  { name: 'Water', icon: 'habit-water', sort: 1, archived: false },
+  { name: 'Enough sleep', icon: 'habit-sleep', sort: 2, archived: false },
+  { name: 'Read', icon: 'habit-read', sort: 3, archived: false },
+  { name: 'Chores', icon: 'habit-chores', sort: 4, archived: false },
+];
+
+export const DEFAULT_TOPICS: Omit<GoalTopic, 'id'>[] = [
+  { title: 'Home & coffee', short_label: 'Home', sort: 0 },
+  { title: 'Health', short_label: 'Health', sort: 1 },
+  { title: 'Skills', short_label: 'Skills', sort: 2 },
+];
+
+// ─── auth ─────────────────────────────────────────────────────────────────────
+export const isLocalMode = !hasSupabase;
+
+export async function getSession(): Promise<Session | null> {
+  if (!hasSupabase) return null;
+  return (await sb().auth.getSession()).data.session;
+}
+
+export function onAuthChange(cb: (session: Session | null) => void) {
+  if (!hasSupabase) return () => {};
+  const { data } = sb().auth.onAuthStateChange((_e, s) => cb(s));
+  return () => data.subscription.unsubscribe();
+}
+
+export async function signIn(email: string, password: string) {
+  const { error } = await sb().auth.signInWithPassword({ email, password });
+  if (error) throw new Error(error.message);
+}
+
+export async function signUp(email: string, password: string) {
+  const { data, error } = await sb().auth.signUp({ email, password });
+  if (error) throw new Error(error.message);
+  return { needsConfirmation: !data.session };
+}
+
+export async function signOut() {
+  if (hasSupabase) await sb().auth.signOut();
+}
+
+// ─── habits ───────────────────────────────────────────────────────────────────
+const HABIT_COLS = 'id, name, icon, sort, archived';
+
+export async function listHabits(): Promise<Habit[]> {
+  const rows = hasSupabase
+    ? unwrap(await sb().from('habits').select(HABIT_COLS).order('sort'))
+    : await idb.getAll<Habit>('habits');
+  return rows.sort((a, b) => a.sort - b.sort);
+}
+
+async function createHabits(rows: Omit<Habit, 'id'>[]): Promise<Habit[]> {
+  if (hasSupabase) return unwrap(await sb().from('habits').insert(rows).select(HABIT_COLS));
+  const out = rows.map((r) => ({ ...r, id: crypto.randomUUID() }));
+  await idb.put('habits', ...out);
+  return out;
+}
+
+// ─── journal days ─────────────────────────────────────────────────────────────
+const DAY_COLS = 'day, mood, habits_done, strokes, updated_at';
+
+/** Days in [from, to], inclusive, as YYYY-MM-DD. Days never touched have no row. */
+export async function listJournalDays(from: string, to: string): Promise<JournalDay[]> {
+  if (hasSupabase) {
+    return unwrap(await sb().from('journal_days').select(DAY_COLS).gte('day', from).lte('day', to).order('day'));
+  }
+  return (await idb.getAll<JournalDay>('journal_days')).filter((d) => d.day >= from && d.day <= to);
+}
+
+export async function saveJournalDay(d: JournalDay) {
+  const row = { day: d.day, mood: d.mood, habits_done: d.habits_done, strokes: d.strokes, updated_at: nowIso() };
+  if (hasSupabase) unwrap(await sb().from('journal_days').upsert(row, { onConflict: 'user_id,day' }));
+  else await idb.put('journal_days', row);
+}
+
+// ─── settings ─────────────────────────────────────────────────────────────────
+const DEFAULT_SETTINGS: UserSettings = { paper_style: 'lined' };
+
+export async function getSettings(): Promise<UserSettings> {
+  if (hasSupabase) {
+    const row = unwrap(await sb().from('user_settings').select('paper_style').maybeSingle());
+    return { ...DEFAULT_SETTINGS, ...(row ?? {}) };
+  }
+  const row = await idb.get<UserSettings & { key: string }>('user_settings', 'me');
+  return { ...DEFAULT_SETTINGS, ...(row ? { paper_style: row.paper_style } : {}) };
+}
+
+export async function saveSettings(s: UserSettings) {
+  if (hasSupabase) unwrap(await sb().from('user_settings').upsert(s, { onConflict: 'user_id' }));
+  else await idb.put('user_settings', { key: 'me', ...s });
+}
+
+// ─── goal topics ──────────────────────────────────────────────────────────────
+const TOPIC_COLS = 'id, title, short_label, sort';
+
+export async function listGoalTopics(): Promise<GoalTopic[]> {
+  const rows = hasSupabase
+    ? unwrap(await sb().from('goal_topics').select(TOPIC_COLS).order('sort'))
+    : await idb.getAll<GoalTopic>('goal_topics');
+  return rows.sort((a, b) => a.sort - b.sort);
+}
+
+export async function saveGoalTopic(t: GoalTopic) {
+  if (hasSupabase) unwrap(await sb().from('goal_topics').upsert(t));
+  else await idb.put('goal_topics', t);
+}
+
+// ─── notes and items ──────────────────────────────────────────────────────────
+const NOTE_COLS = 'id, horizon, period_key, title, completed_expanded, updated_at';
+const ITEM_COLS = 'id, note_id, text, done, sort, updated_at';
+
+export async function listNotes(): Promise<Note[]> {
+  if (hasSupabase) return unwrap(await sb().from('notes').select(NOTE_COLS));
+  return idb.getAll<Note>('notes');
+}
+
+export async function saveNote(n: Note) {
+  const row = { ...n, updated_at: nowIso() };
+  if (hasSupabase) unwrap(await sb().from('notes').upsert(row));
+  else await idb.put('notes', row);
+}
+
+export async function listNoteItems(): Promise<NoteItem[]> {
+  if (hasSupabase) return unwrap(await sb().from('note_items').select(ITEM_COLS).order('sort'));
+  return (await idb.getAll<NoteItem>('note_items')).sort((a, b) => a.sort - b.sort);
+}
+
+export async function saveNoteItem(it: NoteItem) {
+  const row = { ...it, updated_at: nowIso() };
+  if (hasSupabase) unwrap(await sb().from('note_items').upsert(row));
+  else await idb.put('note_items', row);
+}
+
+export async function deleteNoteItem(id: string) {
+  if (hasSupabase) unwrap(await sb().from('note_items').delete().eq('id', id));
+  else await idb.del('note_items', id);
+}
+
+// ─── first run and export ─────────────────────────────────────────────────────
+/** Seed the default habits and goal topics for a new user. */
+export async function ensureDefaults(): Promise<{ habits: Habit[]; topics: GoalTopic[] }> {
+  let [habits, topics] = await Promise.all([listHabits(), listGoalTopics()]);
+  if (!habits.length) habits = await createHabits(DEFAULT_HABITS);
+  if (!topics.length) {
+    topics = DEFAULT_TOPICS.map((t) => ({ ...t, id: crypto.randomUUID() }));
+    await Promise.all(topics.map(saveGoalTopic));
+  }
+  return { habits, topics };
+}
+
+export async function exportAll() {
+  const [habits, journal_days, settings, goal_topics, notes, note_items] = await Promise.all([
+    listHabits(),
+    listJournalDays('0001-01-01', '9999-12-31'),
+    getSettings(),
+    listGoalTopics(),
+    listNotes(),
+    listNoteItems(),
+  ]);
+  return { exported_at: nowIso(), habits, journal_days, settings, goal_topics, notes, note_items };
+}
