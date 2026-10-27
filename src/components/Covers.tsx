@@ -58,19 +58,13 @@ export function LibraryJournal() {
   );
 }
 
-/** The Weekly To Do sticky-note pad with the signpost photo on top. */
+/** The Weekly To Do cover: just the signpost photo, sitting on the shelf like the journal. */
 export function LibraryPad() {
   return (
     <span className="holder">
       <span className="note-pad">
-        <span className="pn l1" />
-        <span className="pn l2" />
-        <span className="pn l3" />
-        <span className="pn l4" />
-        <span className="pn-curl" />
         <span className="pn top">
           <img alt="" src={TODO_PHOTO} draggable={false} />
-          <span className="pn-strip" />
         </span>
       </span>
     </span>

@@ -153,15 +153,9 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .strap { position: absolute; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.1), inset -1.5px 0 0 rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3); transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
 
 .note-pad { position: absolute; left: 1.5%; right: 1.5%; bottom: 1.5%; aspect-ratio: 1 / 1; }
-.pn { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 2px 6px rgba(60, 50, 20, 0.12); }
-.pn.l1 { background: #e6ddf8; transform: translate(4%, -3.4%) rotate(4.5deg); }
-.pn.l2 { background: #d6e8fb; transform: translate(-3.4%, -2%) rotate(-3.5deg); }
-.pn.l3 { background: #d4f0da; transform: translate(2.4%, -1%) rotate(2deg); }
-.pn.l4 { background: #ffddc2; transform: translate(-1.4%, -0.3%) rotate(-1.4deg); }
-.pn-curl { position: absolute; right: 5%; bottom: 2%; width: 46%; height: 6%; transform: rotate(3deg); box-shadow: 0 14px 12px rgba(40, 30, 10, 0.26); }
-.pn.top { overflow: hidden; transform: rotate(-0.6deg); box-shadow: 0 1px 2px rgba(60, 50, 20, 0.12), 0 10px 22px rgba(60, 50, 20, 0.18); }
+/* the to-do cover is just the photo, rounded and shadowed like the journal cover */
+.pn.top { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; box-shadow: 0 2px 4px rgba(30, 25, 15, 0.14), 0 20px 40px rgba(30, 25, 15, 0.2); }
 .pn.top img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pn-strip { position: absolute; left: 0; right: 0; top: 0; height: 6%; background: rgba(255, 255, 255, 0.16); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18); }
 
 /* login */
 .login { align-items: center; justify-content: center; }
