@@ -149,7 +149,7 @@ export function BookScene({
     skipTo.current = finish;
     // 1. lay the ribbon back along the spine
     later(80, () => {
-      ribbon.style.transition = 'transform .45s cubic-bezier(.3,0,.3,1), opacity .2s';
+      ribbon.style.transition = 'transform .22s cubic-bezier(.3,0,.3,1), opacity .12s';
       ribbon.style.transform = 'none';
       ribbon.style.opacity = '1';
     });
