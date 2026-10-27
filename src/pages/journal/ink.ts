@@ -5,7 +5,7 @@ import type { InkPoint, Stroke } from '@/lib/types';
 export type InkTool = 'pen' | 'hl' | 'eraser' | 'lasso';
 
 // ─── toolbar state shared by every page ──────────────────────────────────────
-let state = { tool: 'pen' as InkTool, color: '#1E2B4A', activeDay: null as string | null };
+let state = { tool: 'pen' as InkTool, color: '#111111', activeDay: null as string | null };
 const listeners = new Set<() => void>();
 
 export const inkTools = {

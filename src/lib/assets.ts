@@ -13,6 +13,7 @@ export const MOODS: { value: Mood; label: string; icon: string; color: string }[
 export const NOT_LOGGED_COLOR = '#D6C27A';
 
 export const INK_COLORS = [
+  { value: '#111111', label: 'Black' },
   { value: '#1E2B4A', label: 'Navy' },
   { value: '#C2410C', label: 'Orange' },
   { value: '#2F6B4F', label: 'Green' },
