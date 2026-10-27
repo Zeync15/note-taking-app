@@ -98,9 +98,8 @@ export function BookScene({
     skipTo.current = finish;
     if (hintRef.current) hintRef.current.style.opacity = '0';
     if (ribbonBtnRef.current) ribbonBtnRef.current.style.display = 'none';
-    // 1. snap the elastic strap off the edge (quicker than the CSS default)
+    // 1. slip the elastic strap off the edge
     later(0, () => {
-      strap.style.transition = 'transform .18s cubic-bezier(.5,0,.6,1), opacity .18s';
       strap.style.transform = strapOff;
       strap.style.opacity = '0';
     });
@@ -118,13 +117,13 @@ export function BookScene({
       later(OPEN_STARTS[i] + 330, () => (el.style.zIndex = String(2 + i)));
     });
     later(1560, () => !landscape && flippers.forEach((el) => (el.style.opacity = '0')));
-    // 4. the ribbon is lifted off the spine and put aside
+    // 4. the ribbon is whisked off the spine and put aside
     later(1900, () => {
-      ribbon.style.transition = 'transform .45s cubic-bezier(.4,0,.6,1), opacity .35s ease .1s';
+      ribbon.style.transition = 'transform .22s cubic-bezier(.4,0,.6,1), opacity .18s ease .04s';
       ribbon.style.transform = ribbonAway;
       ribbon.style.opacity = '0';
     });
-    later(2380, finish);
+    later(2150, finish);
   }
 
   function close() {
