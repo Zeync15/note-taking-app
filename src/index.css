@@ -87,6 +87,9 @@ button:focus:not(:focus-visible) { outline: none; }
 .pill.primary { background: var(--accent); color: #fff; }
 .pill.honey { background: var(--honey); border: 1px solid var(--honey-border); color: #3a2e0a; box-shadow: none; }
 .pill:disabled { opacity: 0.5; cursor: default; }
+/* the back button, the title and the month pill share one size: 17 px text in a 44 px row */
+.bar-back, .bar-title strong, .bar .pill { height: 44px; font-size: 17px; line-height: 1; }
+.bar-title strong { display: flex; align-items: center; }
 .icon-btn { width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: var(--ui-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .icon-btn:hover { background: color-mix(in srgb, var(--ui-ink) 7%, transparent); }
 .tag { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--brown-ink); background: var(--brown); border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
