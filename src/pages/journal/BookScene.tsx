@@ -98,8 +98,9 @@ export function BookScene({
     skipTo.current = finish;
     if (hintRef.current) hintRef.current.style.opacity = '0';
     if (ribbonBtnRef.current) ribbonBtnRef.current.style.display = 'none';
-    // 1. slip the elastic strap off the edge
+    // 1. snap the elastic strap off the edge (quicker than the CSS default)
     later(0, () => {
+      strap.style.transition = 'transform .18s cubic-bezier(.5,0,.6,1), opacity .18s';
       strap.style.transform = strapOff;
       strap.style.opacity = '0';
     });
