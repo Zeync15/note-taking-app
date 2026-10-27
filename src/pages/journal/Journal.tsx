@@ -196,7 +196,7 @@ export default function Journal() {
     if (a && Math.abs(dayIndex(parseYmd(a)!) - cur) > 2) inkTools.set({ activeDay: null });
   }, [cur]);
 
-  // Ruled lines scale with the page: 48 px pitch on a 660 px page.
+  // Ruled lines scale with the page: 64 px pitch on a 660 px page.
   const scale = { '--k': (layout?.ph ?? 660) / 660 } as CSSProperties;
 
   return (

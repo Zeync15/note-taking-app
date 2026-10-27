@@ -175,6 +175,9 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .book-host { position: relative; flex-shrink: 0; }
 .book-host.closed { visibility: hidden; }
 .book-el { position: relative; z-index: 1; width: 100%; }
+/* a page being turned stays inside the page block: no corner swinging out over the boards, desk or top bar */
+.book-host.landscape .book-el { clip-path: inset(0 round 4px); }
+.book-host.portrait .book-el { clip-path: inset(0 round 0 4px 4px 0); }
 /* navy cover boards behind the open pages: 10 px beyond the top, bottom and outer edges */
 .boards { position: absolute; inset: -10px; border-radius: 14px; background: #2a2c49; box-shadow: 0 18px 40px rgba(40, 35, 25, 0.28); }
 .book-host.portrait .boards { left: 0; border-radius: 4px 14px 14px 4px; }
@@ -217,8 +220,8 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .portrait .habit .disc img { width: 28px; height: 28px; }
 
 .writing { flex: 1; position: relative; min-height: 0; }
-/* 48 px line pitch (32 px grid and dots) on a 660 px page, scaled to the real page by --k */
-.writing { --pitch: calc(48px * var(--k, 1)); --cell: calc(32px * var(--k, 1)); }
+/* 64 px line pitch (40 px grid and dots) on a 660 px page, scaled to the real page by --k */
+.writing { --pitch: calc(64px * var(--k, 1)); --cell: calc(40px * var(--k, 1)); }
 .paper-lined { background-image: linear-gradient(to bottom, transparent calc(var(--pitch) - 1px), var(--rule) 0); background-size: 100% var(--pitch); }
 .paper-grid { background-image: linear-gradient(to bottom, transparent calc(var(--cell) - 1px), var(--rule) 0), linear-gradient(to right, transparent calc(var(--cell) - 1px), var(--rule) 0); background-size: var(--cell) var(--cell); }
 .paper-dotted { background-image: radial-gradient(circle, #d9c477 1.4px, transparent 1.6px); background-size: var(--cell) var(--cell); background-position: calc(var(--cell) / 2) calc(var(--cell) / 2); }
