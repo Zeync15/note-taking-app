@@ -55,17 +55,19 @@ export default function Planner() {
     if (!pad || !photo || !shelf) return;
     const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
     peeling.current = true;
-    await done(pad.animate([{ transform: flipTransform(shelf, pad.getBoundingClientRect()) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
+    const grow = done(pad.animate([{ transform: flipTransform(shelf, pad.getBoundingClientRect()) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
+    // The peel starts while the pad is still settling, so the cover doesn't linger.
     photo.style.transformOrigin = 'top center';
-    await done(
+    const peelOff = done(
       photo.animate(
         [
           { transform: 'rotate(-0.6deg)', opacity: 1, boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
           { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', opacity: 0, boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
         ],
-        { duration: 300, easing: 'cubic-bezier(.45,0,.8,.3)', fill: 'forwards' },
+        { duration: 300, delay: 220, easing: 'cubic-bezier(.45,0,.8,.3)', fill: 'both' },
       ),
     );
+    await Promise.all([grow, peelOff]);
     peeling.current = false;
   }
 
