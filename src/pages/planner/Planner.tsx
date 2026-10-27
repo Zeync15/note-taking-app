@@ -248,7 +248,7 @@ function IndexTabs({ h, p, off, now, onJump, onNewTopic }: { h: Horizon; p: Peri
         ))
       )}
       {h === 'long' && (
-        <button type="button" className="itab new" style={{ color: H.ink }} onClick={onNewTopic}>
+        <button type="button" className="itab new" style={{ background: H.decor[1], color: H.ink }} onClick={onNewTopic}>
           + New
         </button>
       )}

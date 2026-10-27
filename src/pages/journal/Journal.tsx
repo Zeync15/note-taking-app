@@ -84,6 +84,8 @@ export default function Journal() {
       startPage: startIndex,
       disableFlipByClick: true,
       swipeDistance: 30,
+      // No corner curl on hover: it played a stray mini flip at the page corners.
+      showPageCorners: false,
     });
     pf.loadFromHTML(els);
     pf.on('flip', (e) => setCur(e.data));
