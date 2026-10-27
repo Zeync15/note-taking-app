@@ -143,7 +143,8 @@ export default function Journal() {
       maxHeight: ph,
       showCover: false,
       usePortrait: true,
-      mobileScrollSupport: false,
+      // Vertical finger drags scroll the page's writing area; sideways ones turn the page.
+      mobileScrollSupport: true,
       autoSize: true,
       drawShadow: true,
       maxShadowOpacity: 0.45,

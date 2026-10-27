@@ -53,29 +53,43 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
   const paintRef = useRef(paint);
   paintRef.current = paint;
 
-  // Size the canvas to its box at device resolution and redraw.
-  useEffect(() => {
+  // The writing area scrolls: the ink layer is as tall as the visible area, or
+  // taller once there is writing past its middle, always leaving half a screen
+  // of room below the lowest ink. Size the canvas to it at device resolution.
+  const strokesRef = useRef(strokes);
+  strokesRef.current = strokes;
+  const layout = useCallback(() => {
     const wrap = wrapRef.current;
     const cv = cvRef.current;
-    if (!wrap || !cv) return;
-    const resize = () => {
-      // Page-flip scales pages with transforms; use the layout size, not the visual one.
-      const w = wrap.offsetWidth;
-      const ch = wrap.offsetHeight;
-      if (!w || !ch || (w === size.current.w && ch === size.current.ch)) return;
-      const dpr = window.devicePixelRatio || 1;
-      size.current = { w, h: w * INK_BOX, ch };
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(ch * dpr);
-      cv.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      paintRef.current();
-      force((n) => n + 1);
-    };
-    const ro = new ResizeObserver(resize);
-    ro.observe(wrap);
-    resize();
-    return () => ro.disconnect();
+    const area = wrap?.parentElement;
+    if (!wrap || !cv || !area) return;
+    // Page-flip scales pages with transforms; use the layout size, not the visual one.
+    const w = area.clientWidth;
+    const visible = area.clientHeight;
+    if (!w || !visible) return;
+    let lowest = 0;
+    for (const s of strokesRef.current) for (const p of s.points) lowest = Math.max(lowest, p[1]);
+    const ch = Math.ceil(Math.max(visible, lowest * w * INK_BOX + visible / 2));
+    if (w === size.current.w && ch === size.current.ch) return;
+    const dpr = window.devicePixelRatio || 1;
+    size.current = { w, h: w * INK_BOX, ch };
+    wrap.style.height = ch + 'px';
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(ch * dpr);
+    cv.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintRef.current();
+    force((n) => n + 1);
   }, []);
+
+  useEffect(() => {
+    const area = wrapRef.current?.parentElement;
+    if (!area) return;
+    const ro = new ResizeObserver(layout);
+    ro.observe(area);
+    layout();
+    return () => ro.disconnect();
+  }, [layout]);
+  useEffect(layout, [strokes, layout]);
 
   useEffect(paint, [paint]);
 
@@ -89,7 +103,7 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
     });
   }, []);
 
-  // Keep the Pencil away from the page flip and Safari's magnifier; fingers pass.
+  // Keep the Pencil away from the page flip, scrolling and Safari's magnifier; fingers pass.
   useEffect(() => {
     const cv = cvRef.current;
     if (!cv || !live) return;
