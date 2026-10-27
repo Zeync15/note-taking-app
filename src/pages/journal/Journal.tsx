@@ -144,7 +144,7 @@ export default function Journal() {
       autoSize: true,
       drawShadow: true,
       maxShadowOpacity: 0.45,
-      flippingTime: 450, // a page turn, swiped or tapped
+      flippingTime: 300, // a page turn, swiped or tapped
       startPage: curRef.current,
       disableFlipByClick: true,
       swipeDistance: 30,
