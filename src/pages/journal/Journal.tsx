@@ -19,13 +19,19 @@ type Phase = 'closed' | 'open' | 'closing';
 type Layout = { portrait: boolean; pw: number; ph: number };
 
 const MARGIN = 16; // around the book; the 10 px cover boards sit inside it
+const TOOL_COLUMN = 68; // the ink toolbar down the left edge
 
-/** As large as fits: one page upright, a two-page spread sideways, always 530 : 660. */
+/**
+ * One page upright, a two-page spread sideways. Pages fill the width beside the
+ * toolbar; their height is 660 : 530 of that, or less when the screen is short,
+ * so short screens get wider pages rather than empty desk at the sides.
+ */
 function bookLayout(w: number, h: number): Layout {
   const portrait = w < h;
-  const availW = portrait ? w - 2 * MARGIN : (w - 2 * MARGIN) / 2;
-  const ph = Math.floor(Math.max(300, Math.min(h - 2 * MARGIN, (availW * 660) / 530)));
-  return { portrait, ph, pw: Math.floor((ph * 530) / 660) };
+  const availW = w - TOOL_COLUMN - 2 * MARGIN;
+  const maxH = Math.floor(Math.max(300, h - 2 * MARGIN));
+  const pw = Math.min(Math.floor(portrait ? availW : availW / 2), maxH); // never wider than square
+  return { portrait, pw, ph: Math.min(maxH, Math.floor((pw * 660) / 530)) };
 }
 
 type Point = { x: number; y: number };
@@ -228,8 +234,8 @@ export default function Journal() {
     if (a && Math.abs(dayIndex(parseYmd(a)!) - cur) > 2) inkTools.set({ activeDay: null });
   }, [cur]);
 
-  // Ruled lines scale with the page: 64 px pitch on a 660 px page.
-  const scale = { '--k': (layout?.ph ?? 660) / 660 } as CSSProperties;
+  // Ruled lines scale with the page width, like the ink: 64 px pitch on a 530 px wide page.
+  const scale = { '--k': (layout?.pw ?? 530) / 530 } as CSSProperties;
 
   return (
     <div className={'app journal' + (landscape ? '' : ' portrait') + (animateIn ? ' enter' : '')} style={scale}>

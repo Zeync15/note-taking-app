@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointer
 import { journal, useStore } from '@/lib/stores';
 import type { InkPoint, Stroke } from '@/lib/types';
 import { Trash } from '@/components/Icons';
-import { bounds, drawStroke, inkTools, pointInPolygon, round4, strokeHit, translate } from './ink';
+import { bounds, drawStroke, INK_BOX, inkTools, pointInPolygon, round4, strokeHit, translate } from './ink';
 
 type Mode =
   | { kind: 'draw'; stroke: Stroke }
@@ -19,7 +19,8 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
   const strokes = journal.get(day).strokes;
   const wrapRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
-  const size = useRef({ w: 0, h: 0 });
+  // w × h is the ink box (h = w × INK_BOX) every stroke is measured in; ch is the canvas's real height.
+  const size = useRef({ w: 0, h: 0, ch: 0 });
   const mode = useRef<Mode | null>(null);
   const pid = useRef<number | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
@@ -27,10 +28,10 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
 
   const paint = useCallback(() => {
     const cv = cvRef.current;
-    const { w, h } = size.current;
+    const { w, h, ch } = size.current;
     if (!cv || !w) return;
     const ctx = cv.getContext('2d')!;
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, ch);
     const m = mode.current;
     const list = m?.kind === 'erase' ? m.kept : strokes;
     list.forEach((s, i) => {
@@ -60,12 +61,12 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
     const resize = () => {
       // Page-flip scales pages with transforms; use the layout size, not the visual one.
       const w = wrap.offsetWidth;
-      const h = wrap.offsetHeight;
-      if (!w || !h || (w === size.current.w && h === size.current.h)) return;
+      const ch = wrap.offsetHeight;
+      if (!w || !ch || (w === size.current.w && ch === size.current.ch)) return;
       const dpr = window.devicePixelRatio || 1;
-      size.current = { w, h };
+      size.current = { w, h: w * INK_BOX, ch };
       cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+      cv.height = Math.round(ch * dpr);
       cv.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
       paintRef.current();
       force((n) => n + 1);
@@ -113,7 +114,7 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
 
   const pt = (ev: { clientX: number; clientY: number; pressure: number; pointerType: string }): InkPoint => {
     const r = cvRef.current!.getBoundingClientRect();
-    return [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height, ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5];
+    return [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / (r.width * INK_BOX), ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5];
   };
 
   const selBox = selected.length ? bounds(selected.map((i) => strokes[i]).filter(Boolean)) : null;

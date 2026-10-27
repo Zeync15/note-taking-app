@@ -28,6 +28,14 @@ export function useInkTools() {
 /** Stroke widths follow the page width so ink looks the same at any size. */
 export const inkScale = (w: number) => w / 520;
 
+/**
+ * Ink is stored as fractions of a box as wide as the writing area and INK_BOX times
+ * as tall, not of the area's real height: pages get shorter or taller with the
+ * screen, and handwriting must keep its shape (and its place on the width-scaled
+ * lines) when they do. 1.05 is the writing area's shape on a 530 : 660 page.
+ */
+export const INK_BOX = 1.05;
+
 export const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
 export function pointInPolygon(x: number, y: number, poly: [number, number][]) {
