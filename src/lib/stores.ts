@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import * as api from './api';
 import { scheduleSave } from './save';
+import { uuid } from './uuid';
 import { DAY0, journalToday, ymd } from './dates';
 import type { GoalTopic, Habit, Horizon, JournalDay, Mood, Note, NoteItem, PaperStyle, Stroke, UserSettings } from './types';
 
@@ -156,7 +157,7 @@ class PlannerStore extends Emitter {
   private ensureNote(h: Horizon, period: string): Note {
     let n = this.note(h, period);
     if (!n) {
-      n = { id: crypto.randomUUID(), horizon: h, period_key: period, title: null, completed_expanded: true };
+      n = { id: uuid(), horizon: h, period_key: period, title: null, completed_expanded: true };
       this.notes.set(noteKey(h, period), n);
       this.unsavedNotes.add(n.id);
     }
@@ -225,7 +226,7 @@ class PlannerStore extends Emitter {
     } else {
       sort = all.length ? Math.max(...all.map((i) => i.sort)) + 1 : 1;
     }
-    const it: NoteItem = { id: crypto.randomUUID(), note_id: n.id, text, done: false, sort };
+    const it: NoteItem = { id: uuid(), note_id: n.id, text, done: false, sort };
     this.items.set(it.id, it);
     this.emit();
     this.saveItem(it.id);
@@ -261,7 +262,7 @@ class PlannerStore extends Emitter {
   }
 
   addTopic(): GoalTopic {
-    const t: GoalTopic = { id: crypto.randomUUID(), title: 'New goal', short_label: 'New', sort: this.topics.length ? Math.max(...this.topics.map((x) => x.sort)) + 1 : 0 };
+    const t: GoalTopic = { id: uuid(), title: 'New goal', short_label: 'New', sort: this.topics.length ? Math.max(...this.topics.map((x) => x.sort)) + 1 : 0 };
     this.topics = [...this.topics, t];
     this.emit();
     scheduleSave('topic:' + t.id, () => api.saveGoalTopic(t), 0);

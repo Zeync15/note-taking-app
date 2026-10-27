@@ -5,6 +5,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase, hasSupabase } from './supabase';
 import * as idb from './idb';
+import { uuid } from './uuid';
 import type { GoalTopic, Habit, JournalDay, Note, NoteItem, UserSettings } from './types';
 
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -70,7 +71,7 @@ export async function listHabits(): Promise<Habit[]> {
 
 async function createHabits(rows: Omit<Habit, 'id'>[]): Promise<Habit[]> {
   if (hasSupabase) return unwrap(await sb().from('habits').insert(rows).select(HABIT_COLS));
-  const out = rows.map((r) => ({ ...r, id: crypto.randomUUID() }));
+  const out = rows.map((r) => ({ ...r, id: uuid() }));
   await idb.put('habits', ...out);
   return out;
 }
@@ -161,7 +162,7 @@ export async function ensureDefaults(): Promise<{ habits: Habit[]; topics: GoalT
   let [habits, topics] = await Promise.all([listHabits(), listGoalTopics()]);
   if (!habits.length) habits = await createHabits(DEFAULT_HABITS);
   if (!topics.length) {
-    topics = DEFAULT_TOPICS.map((t) => ({ ...t, id: crypto.randomUUID() }));
+    topics = DEFAULT_TOPICS.map((t) => ({ ...t, id: uuid() }));
     await Promise.all(topics.map(saveGoalTopic));
   }
   return { habits, topics };
