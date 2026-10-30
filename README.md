@@ -6,7 +6,7 @@ A personal iPad note-taking app, installed to the home screen as a PWA. Two note
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:5174
+pnpm dev        # http://localhost:5173
 pnpm build      # type-check, then build to dist/ with the service worker
 pnpm preview
 ```
@@ -16,8 +16,10 @@ Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE
 ### Supabase setup
 
 1. Create a project, then run `supabase/migrations/20261027120000_schema.sql` (SQL editor, or `supabase db push`).
-2. Under Authentication, enable email and password. Create your user there (or with "Create an account" on the sign-in screen), then turn off new sign-ups since the app is single-user.
-3. Put the project URL and anon key in `.env` locally and in the Vercel project's environment variables.
+2. Sign-in is with Google only. In Google Cloud Console, create an OAuth client ID of type "Web application" whose authorised redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`, then paste its client ID and secret into Supabase under Authentication → Sign In / Providers → Google.
+3. Under Authentication → URL Configuration, set the Site URL to the Vercel address and add `http://localhost:5173` (the dev server's port) and the Vercel address to the redirect URLs.
+4. Put the project URL and publishable (anon) key in `.env` locally and in the Vercel project's environment variables.
+5. Sign in with Google once, which creates your user, then turn off "Allow new users to sign up" under Authentication → Sign In / Providers, since the app is single-user.
 
 Every table has `user_id uuid default auth.uid()` and a `user_id = auth.uid()` RLS policy, so the anon key can safely ship in the client. The five default habits and three goal topics are seeded on first sign-in.
 
@@ -51,7 +53,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 
 | Milestone | State |
 |---|---|
-| M0 Scaffold | Done: PWA manifest and service worker, Supabase client, data layer, email sign-in, migrations, Vercel config. |
+| M0 Scaffold | Done: PWA manifest and service worker, Supabase client, data layer, Google sign-in, migrations, Vercel config. |
 | M1 Library and journal pages | Done. |
 | M2 Pencil ink | Done: pressure pen, highlighter, stroke eraser, lasso select (move and delete), three colours, per-page undo and redo. Needs a check on a real iPad with a Pencil. |
 | M3 Book animations | Done, ported from the prototype's timings, skippable by tapping. |

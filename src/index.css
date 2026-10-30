@@ -167,8 +167,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .login { align-items: center; justify-content: center; }
 .login-card { width: min(380px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 14px; background: var(--chip); padding: 28px; border-radius: 20px; box-shadow: 0 10px 30px rgba(30, 25, 15, 0.12); }
 .login-card h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.02em; }
-.login-card label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ui-muted); }
-.login-card input { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--desk); color: var(--ui-ink); padding: 0 14px; font: inherit; font-size: 16px; }
+.login-card .pill.google { background: var(--desk); color: var(--ui-ink); border: 1px solid var(--line); box-shadow: none; gap: 10px; }
 .login-msg { margin: 0; font-size: 14px; color: #b45309; }
 
 /* ─── journal ─────────────────────────────────────────────────────────────── */

@@ -46,6 +46,7 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 5174,
+    port: 5173,
+    strictPort: true, // Supabase only redirects back to this exact port after sign-in
   },
 });

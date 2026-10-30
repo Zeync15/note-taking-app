@@ -44,15 +44,13 @@ export function onAuthChange(cb: (session: Session | null) => void) {
   return () => data.subscription.unsubscribe();
 }
 
-export async function signIn(email: string, password: string) {
-  const { error } = await sb().auth.signInWithPassword({ email, password });
+/** Leaves the page for Google; Supabase sends the browser back here signed in. */
+export async function signInWithGoogle() {
+  const { error } = await sb().auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin },
+  });
   if (error) throw new Error(error.message);
-}
-
-export async function signUp(email: string, password: string) {
-  const { data, error } = await sb().auth.signUp({ email, password });
-  if (error) throw new Error(error.message);
-  return { needsConfirmation: !data.session };
 }
 
 export async function signOut() {

@@ -6,7 +6,7 @@ The full product spec is in `docs/SPEC.md`. Read it before starting any mileston
 
 ## Stack
 
-React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4 (no component library, and specifically no Ant Design). `vite-plugin-pwa` for the manifest and service worker. Supabase for auth (email and password) and Postgres, called directly from the client with Row Level Security as the security boundary. Deployed on Vercel. Package manager is pnpm.
+React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4 (no component library, and specifically no Ant Design). `vite-plugin-pwa` for the manifest and service worker. Supabase for auth (Google sign-in only) and Postgres, called directly from the client with Row Level Security as the security boundary. Deployed on Vercel. Package manager is pnpm.
 
 Page turning uses `page-flip` (StPageFlip, 2.0.7) through `react-pageflip`, or the vanilla library directly if the React wrapper gets in the way. Ink uses Pointer Events plus `perfect-freehand`. Mood and habit icons are Noto Emoji SVGs in `public/assets/emoji/` (Apache 2.0), plus one custom dumbbell icon.
 

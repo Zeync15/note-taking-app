@@ -232,7 +232,7 @@ Milestone 1: save to Supabase one to two seconds after the last change (debounce
 
 | Milestone | Scope | Done when |
 |---|---|---|
-| M0 Scaffold | Vite + React + TS + Tailwind 4 + React Router 7 + vite-plugin-pwa; Supabase client and `src/lib/api.ts`; email sign-in; migrations for section 8; Vercel deploy | Installable to the iPad home screen and can sign in |
+| M0 Scaffold | Vite + React + TS + Tailwind 4 + React Router 7 + vite-plugin-pwa; Supabase client and `src/lib/api.ts`; Google sign-in; migrations for section 8; Vercel deploy | Installable to the iPad home screen and can sign in |
 | M1 Library and journal pages | Library with both covers; journal with page-flip over the virtual days, opening on today; header band with mood and habits saving | Moods and habits persist across reloads, spreads pair as in section 5.1 |
 | M2 Pencil ink | Canvas per page, Pencil-only drawing with pressure, toolbar, strokes saved and redrawn at any size | Writing never turns a page; a finger never draws |
 | M3 Book animations | Opening and closing sequences of 5.6 and 5.7, skip on tap, reduced motion | Matches the prototype's timing on the iPad |
@@ -254,6 +254,8 @@ The page-flip library sets its own display, width and height on every `.page`, s
 | `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
 
 ## 13. Change log
+
+30 Oct 2026: sign-in is with Google only, through Supabase; there is no email and password sign-in. The first Google sign-in creates the single user, after which sign-ups are turned off in Supabase.
 
 Round 2: see `docs/FIXES-02.md` (working overview arrows with real limits, centred navigator, no focus borders in lists, "+ List item" adds a row at once, upright and sideways layouts, opening-animation page jump).
 
