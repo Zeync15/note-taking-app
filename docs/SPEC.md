@@ -59,7 +59,7 @@ Tapping the journal cover moves and grows that cover into the closed-book positi
 
 ### 5.1 Pages
 
-The journal starts on **1 October 2026**. There is one page per calendar day from that date up to and including today, created automatically even if the owner writes nothing that day, so a missed day can be filled in later by turning back. There are no pages for future days. Opening the journal always lands on today's page. Treat days as virtual: do not insert a database row until something on that day changes.
+The journal starts on **1 October 2026**. There is one page per calendar day from that date up to and including 31 December of the current year, created automatically even if the owner writes nothing that day, so a missed day can be filled in later by turning back and days ahead can be written in by turning forward. Opening the journal always lands on today's page. Treat days as virtual: do not insert a database row until something on that day changes.
 
 Index 0 of the book is an inside-cover page (pale `#F4EBC4`, label "Daily journal, from 1 October 2026"), and day N (1 October = 1) sits at index N. This makes the landscape spread pairs come out as in the designs (for example Saturday 24 on the left, Sunday 25 on the right). If the total page count is odd, append a blank back page.
 

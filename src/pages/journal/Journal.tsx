@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
-import { DAY0, MONTHS, dayAt, dayIndex, journalToday, parseYmd, ymd } from '@/lib/dates';
+import { DAY0, MONTHS, dayAt, dayIndex, journalLastDay, journalToday, parseYmd, ymd } from '@/lib/dates';
 import { reducedMotion } from '@/lib/assets';
 import { flushAll } from '@/lib/save';
 import { shelfRects } from '@/lib/viewport';
@@ -65,8 +65,9 @@ export default function Journal() {
   const [params] = useSearchParams();
 
   const today = useMemo(journalToday, []);
-  const nDays = dayIndex(today);
-  const todayIndex = nDays;
+  const lastDay = useMemo(journalLastDay, []);
+  const nDays = dayIndex(lastDay);
+  const todayIndex = dayIndex(today);
   // Inside cover + one page per day, padded to an even count with a blank back page.
   const total = (nDays + 1) % 2 === 1 ? nDays + 2 : nDays + 1;
   const requested = parseYmd(params.get('day'));
@@ -251,7 +252,7 @@ export default function Journal() {
                     initial={curDay}
                     selected={curDay}
                     today={today}
-                    isEnabled={(d) => d >= DAY0 && d <= today}
+                    isEnabled={(d) => d >= DAY0 && d <= lastDay}
                     onPick={(d) => {
                       jumpTo(dayIndex(d));
                       close();

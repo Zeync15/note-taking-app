@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import * as api from './api';
 import { scheduleSave } from './save';
 import { uuid } from './uuid';
-import { DAY0, journalToday, ymd } from './dates';
+import { DAY0, journalLastDay, ymd } from './dates';
 import type { GoalTopic, Habit, Horizon, JournalDay, Mood, Note, NoteItem, PaperStyle, Stroke, UserSettings } from './types';
 
 class Emitter {
@@ -41,7 +41,7 @@ class JournalStore extends Emitter {
   }
 
   async load(habits: Habit[]) {
-    const [days, settings] = await Promise.all([api.listJournalDays(ymd(DAY0), ymd(journalToday())), api.getSettings()]);
+    const [days, settings] = await Promise.all([api.listJournalDays(ymd(DAY0), ymd(journalLastDay())), api.getSettings()]);
     this.habits = habits;
     this.settings = settings;
     this.days = new Map(days.map((d) => [d.day, { ...d, strokes: normaliseStrokes(d.strokes) }]));

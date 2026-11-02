@@ -41,6 +41,9 @@ export function journalToday() {
   return t < DAY0 ? new Date(DAY0) : t;
 }
 
+/** The journal's last page: 31 December of today's year, so days ahead can be written in. */
+export const journalLastDay = () => new Date(journalToday().getFullYear(), 11, 31);
+
 /** Book index of a day: 0 is the inside cover, 1 October 2026 is 1. */
 export const dayIndex = (d: Date) => daysBetween(DAY0, d) + 1;
 export const dayAt = (index: number) => addDays(DAY0, index - 1);
