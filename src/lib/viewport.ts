@@ -15,6 +15,20 @@ export function usePortrait() {
   return portrait;
 }
 
+const PHONE_MQ = '(max-width: 600px), (max-height: 500px)';
+
+/** A phone-sized screen either way up (no iPad matches), where the To Do switches to its phone layout. */
+export function usePhone() {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE_MQ).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_MQ);
+    const update = () => setPhone(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return phone;
+}
+
 /** Library rects of the notebook a screen was opened from, for the shared-element move. */
 export const shelfRects: { journal?: DOMRect; pad?: DOMRect } = {};
 

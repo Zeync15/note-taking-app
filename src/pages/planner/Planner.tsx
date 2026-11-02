@@ -4,13 +4,13 @@ import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { startOfToday, MON } from '@/lib/dates';
 import { HORIZONS, HZ, TODO_PHOTO, reducedMotion } from '@/lib/assets';
-import { flipTransform, MOVE_EASE, shelfRects } from '@/lib/viewport';
+import { flipTransform, MOVE_EASE, shelfRects, usePhone } from '@/lib/viewport';
 import type { Horizon } from '@/lib/types';
 import { BackButton, SavedIndicator, TopBar } from '@/components/TopBar';
 import { Popover } from '@/components/SettingsMenu';
 import { Calendar, ChevronDown } from '@/components/Icons';
-import { StickyNote } from './StickyNote';
-import { Picker } from './Pickers';
+import { StickyNote, type PhoneNav } from './StickyNote';
+import { PeriodSheet, Picker } from './Pickers';
 import { monthOffset, period, quarterOffset, yearOffset, type Period } from './periods';
 
 const PEEL_MS = 480;
@@ -32,6 +32,8 @@ export default function Planner() {
   const curRef = useRef<HTMLElement | null>(null);
   const padRef = useRef<HTMLDivElement>(null);
   const peeling = useRef(false);
+  const phone = usePhone();
+  const [sheet, setSheet] = useState(false);
 
   const H = HZ[h];
   const under = underDir ? per(off + underDir) : null;
@@ -122,7 +124,7 @@ export default function Planner() {
     if (peeling.current || e.pointerType === 'pen' || e.button > 0) return;
     const target = e.target as HTMLElement;
     if (target.closest('button, .handle, .index-tabs, .popover')) return;
-    if (e.pointerType === 'mouse' && target.closest('input')) return;
+    if (e.pointerType === 'mouse' && target.closest('input, textarea')) return;
     const cur = curRef.current;
     const pad = padRef.current;
     if (!cur || !pad) return;
@@ -186,8 +188,14 @@ export default function Planner() {
 
   const switchHorizon = (k: Horizon) => {
     if (peeling.current || k === h) return;
+    setSheet(false);
     navigate('/todo/' + k, { replace: true });
   };
+
+  // On the phone the note's own head carries ‹ ›, the jump sheet and "This week".
+  const phoneNav: PhoneNav | undefined = phone
+    ? { onJump: () => setSheet(true), onPrev: per(off - 1) ? () => peel(-1) : undefined, onNext: per(off + 1) ? () => peel(1) : undefined, onNow: () => jump(0) }
+    : undefined;
 
   const picker =
     h !== 'long' && p ? (
@@ -208,25 +216,27 @@ export default function Planner() {
     ) : undefined;
 
   return (
-    <div className={'app planner' + (animateIn ? ' enter' : '') + (leaving ? ' leave' : '')}>
+    <div className={'app planner' + (phone ? ' phone' : '') + (animateIn ? ' enter' : '') + (leaving ? ' leave' : '')}>
       <TopBar
         back={<BackButton label="Notebooks" onClick={goBack} />}
-        title="Weekly To Do"
+        title={phone ? 'To Do' : 'Weekly To Do'}
         actions={<SavedIndicator />}
       />
-      <nav className="tabs" aria-label="Planning horizon">
-        <div className="tabs-inner" role="tablist">
-          {HORIZONS.map((k) => (
-            <button key={k} type="button" role="tab" className="tab" aria-selected={k === h} onClick={() => switchHorizon(k)}>
-              <span className="sw" style={{ background: HZ[k].note }} />
-              {HZ[k].label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      {!phone && (
+        <nav className="tabs" aria-label="Planning horizon">
+          <div className="tabs-inner" role="tablist">
+            {HORIZONS.map((k) => (
+              <button key={k} type="button" role="tab" className="tab" aria-selected={k === h} onClick={() => switchHorizon(k)}>
+                <span className="sw" style={{ background: HZ[k].note }} />
+                {HZ[k].label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
       <div className="plan-stage">
         <div className="pad-area">
-          {p && <IndexTabs h={h} p={p} off={off} now={now} onJump={jump} onNewTopic={() => {
+          {p && !phone && <IndexTabs h={h} p={p} off={off} now={now} onJump={jump} onNewTopic={() => {
             const t = planner.addTopic();
             setOff(planner.topics.length - 1);
             setFocusTitle(t.id);
@@ -234,7 +244,7 @@ export default function Planner() {
           <div className="pad" ref={padRef} onPointerDown={onPointerDown}>
             <div className="decor a" style={{ background: H.decor[0] }} />
             <div className="decor b" style={{ background: H.decor[1] }} />
-            {under && <StickyNote key={h + under.key} h={h} p={under} isNow={off + underDir === 0} under />}
+            {under && <StickyNote key={h + under.key} h={h} p={under} isNow={off + underDir === 0} under phone={phoneNav} />}
             {p && (
               <StickyNote
                 key={h + p.key}
@@ -242,7 +252,8 @@ export default function Planner() {
                 h={h}
                 p={p}
                 isNow={off === 0}
-                picker={picker}
+                picker={phone ? undefined : picker}
+                phone={phoneNav}
                 focusTitle={!!p.topic && focusTitle === p.topic.id}
               />
             )}
@@ -250,6 +261,29 @@ export default function Planner() {
           </div>
         </div>
       </div>
+      {phone && (
+        <nav className="hz-bar" aria-label="Planning horizon" role="tablist">
+          {HORIZONS.map((k) => (
+            <button key={k} type="button" role="tab" className="hz-tab" aria-selected={k === h} onClick={() => switchHorizon(k)}>
+              <span className="sw" style={{ background: HZ[k].note }} />
+              {HZ[k].label}
+            </button>
+          ))}
+        </nav>
+      )}
+      {phone && sheet && p && (
+        <PeriodSheet
+          h={h}
+          p={p}
+          off={off}
+          now={now}
+          onPick={(o) => {
+            jump(o);
+            setSheet(false);
+          }}
+          onClose={() => setSheet(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,11 +1,72 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MON, ymd } from '@/lib/dates';
 import { planner } from '@/lib/stores';
 import type { Horizon } from '@/lib/types';
 import { HZ } from '@/lib/assets';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { ChevronLeft, ChevronRight } from '@/components/Icons';
-import { monthOffset, quarterOffset, weekOffset, yearOffset, type Period } from './periods';
+import { monthOffset, period, quarterOffset, weekOffset, yearOffset, type Period } from './periods';
+
+const SHEET_TITLES: Record<Horizon, string> = { week: 'Jump to a week', month: 'Jump to a month', quarter: 'Jump to a quarter', year: 'Jump to a year', long: 'Long-term goals' };
+
+/** Phone: the jump-to list as a bottom sheet, each period with how much is left to do on it. */
+export function PeriodSheet({ h, p, off, now, onPick, onClose }: { h: Horizon; p: Period; off: number; now: Date; onPick: (off: number) => void; onClose: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [onClose]);
+
+  const topics = planner.topics;
+  let offs: number[];
+  if (h === 'week') offs = [-3, -2, -1, 0, 1, 2, 3, 4].map((d) => off + d);
+  else if (h === 'month') offs = MON.map((_, m) => monthOffset(p.year, m, now));
+  else if (h === 'quarter') offs = [0, 1, 2, 3].map((q) => quarterOffset(p.year, q, now));
+  else if (h === 'year') offs = [-1, 0, 1, 2].map((d) => off + d);
+  else offs = topics.map((_, i) => i);
+  const cols = h === 'month' ? 3 : h === 'quarter' || h === 'year' ? 2 : 1;
+
+  return createPortal(
+    <div className="sheet-wrap">
+      <button type="button" className="sheet-scrim" aria-label="Close" onClick={onClose} />
+      <div className="sheet" role="dialog" aria-label={SHEET_TITLES[h]}>
+        <div className="sheet-grab" aria-hidden="true" />
+        <div className="sheet-head">
+          <strong>{SHEET_TITLES[h]}</strong>
+          <button type="button" className="sheet-done" onClick={onClose}>
+            Done
+          </button>
+        </div>
+        {(h === 'month' || h === 'quarter') && <span className="sheet-year">{p.year}</span>}
+        <div className={'sheet-grid' + (cols > 1 ? ' c' : '')} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {offs.map((o) => {
+            const sp = period(h, o, now, topics);
+            if (!sp) return null;
+            const left = planner.itemsOf(planner.note(h, sp.key)?.id).filter((i) => !i.done && i.text.trim()).length;
+            const meta = [h !== 'long' && o === 0 ? 'Now' : '', left ? `${left} to do` : ''].filter(Boolean).join(' · ') || (h === 'month' || h === 'quarter' ? 'Empty' : sp.sub);
+            const label = h === 'month' ? MON[sp.index] : h === 'quarter' ? `Q${sp.index + 1}` : sp.title;
+            const sel = o === off;
+            return (
+              <button
+                key={sp.key}
+                type="button"
+                className={'sheet-cell' + (sel ? ' sel' : '')}
+                aria-current={sel ? 'true' : undefined}
+                style={sel ? { background: HZ[h].note, borderColor: HZ[h].ink } : undefined}
+                onClick={() => onPick(o)}
+              >
+                <span className="lbl">{label}</span>
+                <span className="meta">{meta}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
 
 function YearNav({ label, onShift }: { label: string; onShift: (n: number) => void }) {
   return (

@@ -3,8 +3,16 @@ import { flushSync } from 'react-dom';
 import { planner, useStore } from '@/lib/stores';
 import { HZ } from '@/lib/assets';
 import type { Horizon, NoteItem } from '@/lib/types';
-import { Check, ChevronDown, Dots, Plus } from '@/components/Icons';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Dots, Plus } from '@/components/Icons';
 import type { Period } from './periods';
+
+/** Phone layout: the head gets ‹ › and a title that opens the jump sheet; a missing handler disables its button. */
+export interface PhoneNav {
+  onJump?: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  onNow?: () => void;
+}
 
 interface Props {
   h: Horizon;
@@ -13,10 +21,17 @@ interface Props {
   under?: boolean;
   picker?: ReactNode; // the ▾ picker beside the title
   focusTitle?: boolean;
+  phone?: PhoneNav;
+}
+
+/** Item text wraps, so each textarea grows to fit its lines. */
+function fitText(t: HTMLTextAreaElement) {
+  t.style.height = 'auto';
+  t.style.height = t.scrollHeight + 'px';
 }
 
 /** One sticky note: title, progress, a Keep-style checklist and its completed section. */
-export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h, p, isNow, under, picker, focusTitle }, ref) {
+export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h, p, isNow, under, picker, focusTitle, phone }, ref) {
   useStore(planner);
   const H = HZ[h];
   const n = planner.note(h, p.key);
@@ -49,12 +64,24 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
     }
   }, [focusTitle]);
 
+  // ─── item heights follow their text and the note's width ───
+  useLayoutEffect(() => {
+    bodyRef.current?.querySelectorAll<HTMLTextAreaElement>('.text').forEach(fitText);
+  });
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const ro = new ResizeObserver(() => body.querySelectorAll<HTMLTextAreaElement>('.text').forEach(fitText));
+    ro.observe(body);
+    return () => ro.disconnect();
+  }, []);
+
   // ─── focus after creating or deleting an item ───
   useLayoutEffect(() => {
     const id = focusId.current;
     if (!id) return;
     focusId.current = null;
-    const t = bodyRef.current?.querySelector<HTMLInputElement>(`[data-id="${id}"] .text`);
+    const t = bodyRef.current?.querySelector<HTMLTextAreaElement>(`[data-id="${id}"] .text`);
     if (t) {
       t.focus();
       const len = t.value.length;
@@ -71,9 +98,26 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
   const addRow = () => {
     let id = '';
     flushSync(() => (id = planner.addItem(h, p.key, '').id));
-    bodyRef.current?.querySelector<HTMLInputElement>(`[data-id="${id}"] .text`)?.focus();
+    bodyRef.current?.querySelector<HTMLTextAreaElement>(`[data-id="${id}"] .text`)?.focus();
   };
   const filled = items.filter((i) => i.text.trim());
+  const progress = filled.length ? `${filled.filter((i) => i.done).length} of ${filled.length} done` : '';
+
+  // Phone: the add box pinned to the foot of the note; it keeps focus so several items go in in a row.
+  const [draft, setDraft] = useState('');
+  const revealId = useRef<string | null>(null);
+  const addDraft = () => {
+    const text = draft.trim();
+    if (!text) return;
+    revealId.current = planner.addItem(h, p.key, text).id;
+    setDraft('');
+  };
+  useLayoutEffect(() => {
+    const id = revealId.current;
+    if (!id) return;
+    revealId.current = null;
+    bodyRef.current?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+  });
 
   // ─── drag to reorder open items ───
   const [drag, setDrag] = useState<{ id: string; order: string[]; dy: number } | null>(null);
@@ -145,8 +189,9 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
         <button type="button" className="chk" aria-label={(isDone ? 'Mark not done: ' : 'Mark done: ') + item.text} onClick={() => planner.toggleDone(item.id)}>
           <span className="box">{isDone && <Check size={13} strokeWidth={3.6} />}</span>
         </button>
-        <input
+        <textarea
           className="text"
+          rows={1}
           value={item.text}
           aria-label="List item"
           enterKeyHint="next"
@@ -181,33 +226,66 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
   return (
     <section ref={ref} className={'sticky' + (under ? ' under' : ' current')} style={{ background: H.note, '--ink': H.ink } as CSSProperties} aria-label={shownTitle}>
       <div className="strip" style={{ background: H.strip }} />
-      <div className="sticky-body" ref={bodyRef}>
-        <div className="sticky-head">
-          <div className="sticky-titles">
-            <div className="title-row">
-              <input
-                ref={titleRef}
-                className="sticky-title"
-                aria-label="Note title"
-                enterKeyHint="done"
-                value={title}
-                size={Math.max(3, title.length)}
-                onChange={(e) => setTitle(e.target.value)}
-                onBlur={commitTitle}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              />
-              {picker}
-              {isNow && H.now && <span className="tag">{H.now}</span>}
-            </div>
-            <span className="sticky-sub">{sub}</span>
+      {phone && (
+        <div className="phone-head">
+          <div className="title-row">
+            <button type="button" className="title-btn" aria-label={`Choose ${h === 'long' ? 'goal' : h}: ${shownTitle}`} disabled={!phone.onJump} onClick={phone.onJump}>
+              <span>{shownTitle}</span>
+              <ChevronDown size={18} />
+            </button>
+            <button type="button" className="icon-btn" aria-label={`Previous ${h === 'long' ? 'goal' : h}`} disabled={!phone.onPrev} onClick={phone.onPrev}>
+              <ChevronLeft size={22} />
+            </button>
+            <button type="button" className="icon-btn" aria-label={`Next ${h === 'long' ? 'goal' : h}`} disabled={!phone.onNext} onClick={phone.onNext}>
+              <ChevronRight size={22} />
+            </button>
           </div>
-          <span className="progress">{filled.length ? `${filled.filter((i) => i.done).length} of ${filled.length} done` : ''}</span>
+          <div className="sub-row">
+            <span className="sticky-sub">{sub}</span>
+            {H.now &&
+              (isNow ? (
+                <span className="tag">{H.now}</span>
+              ) : (
+                <button type="button" className="go-now" onClick={phone.onNow}>
+                  {H.now}
+                </button>
+              ))}
+            <span className="progress">{progress}</span>
+          </div>
         </div>
+      )}
+      <div className="sticky-body" ref={bodyRef}>
+        {!phone && (
+          <div className="sticky-head">
+            <div className="sticky-titles">
+              <div className="title-row">
+                <input
+                  ref={titleRef}
+                  className="sticky-title"
+                  aria-label="Note title"
+                  enterKeyHint="done"
+                  value={title}
+                  size={Math.max(3, title.length)}
+                  onChange={(e) => setTitle(e.target.value)}
+                  onBlur={commitTitle}
+                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                />
+                {picker}
+                {isNow && H.now && <span className="tag">{H.now}</span>}
+              </div>
+              <span className="sticky-sub">{sub}</span>
+            </div>
+            <span className="progress">{progress}</span>
+          </div>
+        )}
         <ul className="items open">{openOrder.map((it) => row(it, false))}</ul>
-        <button type="button" className="add-row" tabIndex={under ? -1 : undefined} onClick={addRow}>
-          <Plus size={18} />
-          <span>List item</span>
-        </button>
+        {!phone && (
+          <button type="button" className="add-row" tabIndex={under ? -1 : undefined} onClick={addRow}>
+            <Plus size={18} />
+            <span>List item</span>
+          </button>
+        )}
+        {phone && items.length === 0 && <p className="note-empty">Nothing on this note yet. Type below to add the first item.</p>}
         {done.length > 0 && (
           <>
             <div className="sep" />
@@ -219,6 +297,29 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
           </>
         )}
       </div>
+      {phone && (
+        <div className="add-box">
+          <input
+            aria-label="Add an item"
+            value={draft}
+            placeholder={`Add to ${isNow && H.now ? H.now.toLowerCase() : p.title}`}
+            enterKeyHint="done"
+            autoComplete="off"
+            tabIndex={under ? -1 : undefined}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addDraft();
+              }
+            }}
+          />
+          {/* pointerdown keeps the field focused, so the keyboard stays up between items */}
+          <button type="button" className="add-btn" aria-label="Add item" tabIndex={under ? -1 : undefined} onPointerDown={(e) => e.preventDefault()} onClick={addDraft}>
+            <Plus size={22} />
+          </button>
+        </div>
+      )}
     </section>
   );
 });
