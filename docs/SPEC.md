@@ -1,6 +1,6 @@
 # Ze Yen Notebook: product and build spec
 
-This document compiles every decision made while designing the app. The visual source of truth is the design canvas at https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (one board per screen; the board titles and the coloured sticky notes on the canvas are explanations, not app UI). The behavioural source of truth is the prototype in `docs/prototype/notebook-prototype.html`, also published at https://claude.ai/artifact/GGEXFE7tQaPG4mb41A3pEV.
+This document compiles every decision made while designing the app. The visual source of truth is the design canvas (one board per screen; the board titles and the coloured sticky notes on the canvas are explanations, not app UI). The behavioural source of truth is the prototype in `docs/prototype/notebook-prototype.html`.
 
 ## 1. What the app is
 
