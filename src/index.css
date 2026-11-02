@@ -358,6 +358,8 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .ov-page + .ov-page { box-shadow: inset 12px 0 18px -14px rgba(60, 50, 30, 0.35); }
 .ov-page .band h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; color: #3a2e0a; }
 .ov-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 24px 28px; display: flex; flex-direction: column; gap: 18px; }
+/* when a period has more than fits, the body scrolls rather than squashing its bars */
+.ov-body > * { flex-shrink: 0; }
 /* upright: Mood above Habits, each full width, and the screen scrolls */
 .portrait .ov-stage { overflow-y: auto; align-items: flex-start; }
 .portrait .ov-spread { grid-template-columns: minmax(0, 1fr); gap: 16px; box-shadow: none; overflow: visible; }

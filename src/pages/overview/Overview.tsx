@@ -142,9 +142,9 @@ function StackBar({ mix, height = 16 }: { mix: number[]; height?: number }) {
   );
 }
 
-function Legend({ mix }: { mix: number[] }) {
+function Legend({ mix, column }: { mix: number[]; column?: boolean }) {
   return (
-    <div className="legend">
+    <div className={'legend' + (column ? ' flex-col' : '')}>
       {mix.map((n, i) => (
         <span key={i}>
           <i style={{ background: MIX_COLORS[i] }} />
@@ -294,9 +294,7 @@ function YearMood({ days, openDay, from }: P) {
         ) : (
           <span>Nothing logged yet</span>
         )}
-        <div className="legend flex-col">
-          <Legend mix={mix} />
-        </div>
+        <Legend mix={mix} column />
       </div>
     </div>
   );
