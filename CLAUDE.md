@@ -21,3 +21,7 @@ Build the smallest version that works first, then extend; the milestones in `doc
 ## Commands
 
 `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm preview`. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+## Git
+
+Never commit or push to `main`. Work on a feature branch (`feature/…` or `fix/…`), push it and open a pull request; the owner merges it, never you. Commit, push and open PRs only when asked. Never mention Claude, Claude Code or Anthropic in commit messages, branch names, PR titles or PR descriptions (no co-author trailer, no "generated with" line).
