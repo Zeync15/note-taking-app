@@ -59,6 +59,66 @@ function finishPastMiddle(pf: PageFlip) {
   };
 }
 
+const PEN_GRACE = 800; // ms after the Pencil lifts that fingers still can't turn the page
+
+/**
+ * A knuckle or palm brushing the page while the Pencil writes counts as a
+ * finger swipe and turned the page. While the Pencil is down, and briefly
+ * after it lifts, finger touches that start never reach page-flip, and a
+ * finger already resting on the page when the Pencil lands is cancelled.
+ */
+function ignoreFingersWhileWriting(pf: PageFlip, host: HTMLElement) {
+  const app = pf as unknown as { ui: { touchPoint: unknown }; isUserTouch: boolean; isUserMove: boolean };
+  let penDown = false;
+  let penUp = 0;
+  const blocked = new Set<number>();
+  const writing = () => penDown || Date.now() - penUp < PEN_GRACE;
+  const isStylus = (t: Touch) => (t as Touch & { touchType?: string }).touchType === 'stylus';
+
+  const pen = (e: PointerEvent) => {
+    if (e.pointerType !== 'pen') return;
+    if (e.type === 'pointerdown') {
+      penDown = true;
+      // Drop a pending swipe or held-corner turn; leave a page already being dragged.
+      app.ui.touchPoint = null;
+      if (!app.isUserMove) app.isUserTouch = false;
+    } else {
+      penDown = false;
+      penUp = Date.now();
+    }
+  };
+  const start = (e: TouchEvent) => {
+    const fingers = Array.from(e.changedTouches).filter((t) => !isStylus(t));
+    if (!fingers.length || !writing()) return;
+    fingers.forEach((t) => blocked.add(t.identifier));
+    if (fingers.length === e.changedTouches.length) e.stopPropagation();
+  };
+  const rest = (e: TouchEvent) => {
+    const ids = Array.from(e.changedTouches, (t) => t.identifier);
+    if (!ids.length || !ids.every((id) => blocked.has(id))) return;
+    if (e.type !== 'touchmove') ids.forEach((id) => blocked.delete(id));
+    e.stopPropagation();
+  };
+  // iOS turns a finger tap into mouse events too; page-flip turns on those at a corner.
+  const mouse = (e: MouseEvent) => writing() && e.stopPropagation();
+
+  // Capture listeners run before page-flip's own (on the book inside the host, and on window).
+  host.addEventListener('pointerdown', pen, true);
+  host.addEventListener('pointerup', pen, true);
+  host.addEventListener('pointercancel', pen, true);
+  host.addEventListener('touchstart', start, true);
+  host.addEventListener('mousedown', mouse, true);
+  for (const type of ['touchmove', 'touchend', 'touchcancel'] as const) window.addEventListener(type, rest, true);
+  return () => {
+    host.removeEventListener('pointerdown', pen, true);
+    host.removeEventListener('pointerup', pen, true);
+    host.removeEventListener('pointercancel', pen, true);
+    host.removeEventListener('touchstart', start, true);
+    host.removeEventListener('mousedown', mouse, true);
+    for (const type of ['touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(type, rest, true);
+  };
+}
+
 export default function Journal() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -154,6 +214,7 @@ export default function Journal() {
     });
     pf.loadFromHTML(els);
     finishPastMiddle(pf);
+    const stopIgnoring = ignoreFingersWhileWriting(pf, host);
     pf.on('flip', (e) => setCur(e.data));
     pf.on('changeOrientation', () => setTimeout(measure, 0));
     pf.on('init', () => measure());
@@ -161,6 +222,7 @@ export default function Journal() {
     bookRef.current = book;
     setPages(els);
     return () => {
+      stopIgnoring();
       pf.destroy();
       // The library's requestAnimationFrame loop has no stop; make it a no-op.
       (pf.getRender() as { render: () => void }).render = () => {};
