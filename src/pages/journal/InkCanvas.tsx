@@ -19,8 +19,8 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
   const strokes = journal.get(day).strokes;
   const wrapRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
-  // w × h is the ink box (h = w × INK_BOX) every stroke is measured in; ch is the canvas's real height.
-  const size = useRef({ w: 0, h: 0, ch: 0 });
+  // w × h is the ink box (h = w × INK_BOX) every stroke is measured in; cw × ch is the canvas's real size.
+  const size = useRef({ w: 0, h: 0, cw: 0, ch: 0 });
   const mode = useRef<Mode | null>(null);
   const pid = useRef<number | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
@@ -28,10 +28,10 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
 
   const paint = useCallback(() => {
     const cv = cvRef.current;
-    const { w, h, ch } = size.current;
+    const { w, h, cw, ch } = size.current;
     if (!cv || !w) return;
     const ctx = cv.getContext('2d')!;
-    ctx.clearRect(0, 0, w, ch);
+    ctx.clearRect(0, 0, cw, ch);
     const m = mode.current;
     const list = m?.kind === 'erase' ? m.kept : strokes;
     list.forEach((s, i) => {
@@ -64,17 +64,20 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
     const area = wrap?.parentElement;
     if (!wrap || !cv || !area) return;
     // Page-flip scales pages with transforms; use the layout size, not the visual one.
-    const w = area.clientWidth;
+    const cw = area.clientWidth;
     const visible = area.clientHeight;
-    if (!w || !visible) return;
+    if (!cw || !visible) return;
+    // Strokes are measured in the journal's ink width (530 px × --k), not the page's own width.
+    const k = parseFloat(getComputedStyle(area).getPropertyValue('--k'));
+    const w = k > 0 ? 530 * k : cw;
     let lowest = 0;
     for (const s of strokesRef.current) for (const p of s.points) lowest = Math.max(lowest, p[1]);
     const ch = Math.ceil(Math.max(2 * visible, lowest * w * INK_BOX + visible / 2));
-    if (w === size.current.w && ch === size.current.ch) return;
+    if (w === size.current.w && cw === size.current.cw && ch === size.current.ch) return;
     const dpr = window.devicePixelRatio || 1;
-    size.current = { w, h: w * INK_BOX, ch };
+    size.current = { w, h: w * INK_BOX, cw, ch };
     wrap.style.height = ch + 'px';
-    cv.width = Math.round(w * dpr);
+    cv.width = Math.round(cw * dpr);
     cv.height = Math.round(ch * dpr);
     cv.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
     paintRef.current();
@@ -128,7 +131,10 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
 
   const pt = (ev: { clientX: number; clientY: number; pressure: number; pointerType: string }): InkPoint => {
     const r = cvRef.current!.getBoundingClientRect();
-    return [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / (r.width * INK_BOX), ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5];
+    // On-screen px to the ink box: the canvas may be drawn scaled (page-flip), and is wider than the box.
+    const { w, cw } = size.current;
+    const unit = (r.width * w) / cw;
+    return [(ev.clientX - r.left) / unit, (ev.clientY - r.top) / (unit * INK_BOX), ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5];
   };
 
   const selBox = selected.length ? bounds(selected.map((i) => strokes[i]).filter(Boolean)) : null;
@@ -215,7 +221,7 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
     } else paint();
   }
 
-  const { w, h } = size.current;
+  const { w, h, cw } = size.current;
   return (
     <div className="ink" ref={wrapRef}>
       <canvas ref={cvRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
@@ -226,7 +232,7 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
             className="ink-del"
             type="button"
             aria-label="Delete selected ink"
-            style={{ left: Math.min(selBox.x1 * w + 4, w - 44), top: Math.max(selBox.y0 * h - 48, 0) }}
+            style={{ left: Math.min(selBox.x1 * w + 4, cw - 44), top: Math.max(selBox.y0 * h - 48, 0) }}
             onClick={() => {
               journal.setStrokes(day, strokes.filter((_, i) => !selected.includes(i)));
               setSelected([]);
