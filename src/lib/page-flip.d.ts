@@ -49,6 +49,7 @@ declare module 'page-flip/dist/js/page-flip.module.js' {
     getPageCount(): number;
     getOrientation(): 'portrait' | 'landscape';
     getBoundsRect(): PageRect;
+    getSettings(): FlipSetting;
     getState(): 'user_fold' | 'fold_corner' | 'flipping' | 'read';
     getRender(): object;
     on(event: 'flip', cb: (e: WidgetEvent<number>) => void): PageFlip;

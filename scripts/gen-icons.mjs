@@ -1,4 +1,4 @@
-// Build the app icon (the navy journal cover with the signature) as an SVG
+// Build the app icon (the navy journal cover with the signature, no strap) as an SVG
 // favicon plus the PNGs iOS "Add to Home Screen" and the manifest need.
 // Run with: pnpm gen:icons
 import sharp from "sharp";
@@ -27,8 +27,7 @@ for (let i = 0; i < 150; i++) {
 const sw = 330, sh = Math.round((sw * meta.height) / meta.width);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#2A2C49"/>${specks}
-<rect x="404" y="0" width="24" height="512" fill="#171829"/>
-<image x="${(512 - sw) / 2 - 20}" y="${(512 - sh) / 2}" width="${sw}" height="${sh}" xlink:href="data:image/png;base64,${sig}"/>
+<image x="${(512 - sw) / 2}" y="${(512 - sh) / 2}" width="${sw}" height="${sh}" xlink:href="data:image/png;base64,${sig}"/>
 </svg>`;
 writeFileSync(resolve(root, "public/favicon.svg"), svg);
 
