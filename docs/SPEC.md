@@ -13,8 +13,8 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 | Screen | Reached from | Canvas board |
 |---|---|---|
 | Library ("Notebooks") | App start | Library |
-| Daily journal (closed book, then one full page per day) | Tap the Ze Yen cover | Daily journal: one page per day; Turning |
-| Journal overviews: Week, Month, Quarter, Year | "October" pill in the journal's controls | Daily journal: week / month / quarter / year overview |
+| Daily journal (closed book, then open spread) | Tap the Ze Yen cover | Daily journal: one page per day; Turning |
+| Journal overviews: Week, Month, Quarter, Year | "October" pill in the journal top bar | Daily journal: week / month / quarter / year overview |
 | Weekly To Do: Week, Month, Quarter, Year, Long term notes | Tap the sticky-note pad | To do: week / month / quarter / year / long term |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
 
@@ -61,23 +61,23 @@ Tapping the journal cover moves and grows that cover into the closed-book positi
 
 The journal starts on **1 October 2026**. There is one page per calendar day from that date up to and including 31 December of the current year, created automatically even if the owner writes nothing that day, so a missed day can be filled in later by turning back and days ahead can be written in by turning forward. Opening the journal always lands on today's page. Treat days as virtual: do not insert a database row until something on that day changes.
 
-Index 0 of the book is an inside-cover page (pale `#F4EBC4`, label "Daily journal, from 1 October 2026"), and day N (1 October = 1) sits at index N. If the total page count is odd, append a blank back page.
+Index 0 of the book is an inside-cover page (pale `#F4EBC4`, label "Daily journal, from 1 October 2026"), and day N (1 October = 1) sits at index N. This makes the landscape spread pairs come out as in the designs (for example Saturday 24 on the left, Sunday 25 on the right). If the total page count is odd, append a blank back page.
 
-Either way up, the book shows one full page per day and one turn moves one day. Rotating the iPad keeps the same day open and re-lays out live.
+In landscape the book shows a two-page spread and one turn moves two days, exactly like a paper book; in portrait it shows a single page and one turn moves one day. Rotating the iPad keeps the same day open. Detect orientation from the available size and re-lay out live.
 
-The journal is the book and nothing else: there is no top bar, and the page fills the screen inside a 10 px navy `#2A2C49` cover backing that runs out to the screen edges, with 14 px rounded outer corners; the page's outer corners have a 4 px radius and the spine on its left has a soft gutter shadow. When closed, the page block is inset about 4 px inside the cover so no page edge shows.
+The book is as large as fits: page height = `min(available height, (available width − 32 px) / 2 × 660 / 530)`, with available height being the viewport height minus the top bar and a 16 px bottom margin. When open, a navy `#2A2C49` cover backing shows about 10 px beyond the pages on the top, bottom and outer edges, with 14 px rounded outer corners; the pages' outer corners have a 4 px radius. The two pages meet at the spine with only a soft gutter shadow: no gap is ever reserved for the ribbon. When closed, the page block is inset about 4 px inside the cover so no page edge shows.
 
 ### 5.2 Page template
 
-Each page has a honey header band and a writing area. The band's top row is left empty for the journal's controls (section 5.5), which sit over it.
+Each page has a honey header band and a writing area.
 
-The **band** shows the date on one line in the format `Saturday, 24/10/2026` (weekday, comma, DD/MM/YYYY), in 21 px bold `#3A2E0A`, and a brown "Today" tag beside it on today's page only. Beside the date on a wide page, or under it on a narrow one, is a single tracker row: the four **mood** buttons, a thin vertical divider (`#D9B94A`), then the **habit** buttons.
+The **band** shows the date on one line in the format `Saturday, 24/10/2026` (weekday, comma, DD/MM/YYYY), in 21 px bold `#3A2E0A`, and a brown "Today" tag beside it on today's page only. Under the date is a single tracker row: the four **mood** buttons, a thin vertical divider (`#D9B94A`), then the **habit** buttons.
 
 Moods are a radio group with no visible radio circles; the emoji themselves are the options. In order: happy (`mood-happy.svg`, Noto U+1F642), meh (`mood-meh.svg`, U+1F611, "-_-"), sad (`mood-sad.svg`, U+1F622, ":'("), angry (`mood-angry.svg`, U+1F621, the red one). When nothing is picked all four are full colour; once one is picked, the others turn grey and 30% opaque. Tapping the picked one again clears it.
 
 Habits are toggles. Default list, in order: exercise (`habit-exercise.svg`, a custom flat dumbbell), water (`habit-water.svg`), enough sleep (`habit-sleep.svg`), read (`habit-read.svg`), chores (`habit-chores.svg`). A done habit sits on a 36 px paper-coloured disc at full colour; a not-done habit is grey and 30% opaque with no disc. The habit list must be editable later (add, rename, reorder, archive), so store habits in their own table rather than hard-coding them; archived habits keep their history.
 
-The **writing area** is lined paper, rule colour `#EAD98E`: 72 px line pitch at an ink width of 530 px, where the ink width is the width a 530 by 660 page of this height would have (never wider than the page), so lines and handwriting keep about the same size either way up. Grid and dotted paper use 40 px spacing, scaled the same way. Ink is stored in the same unit. Paper style (lined, grid, dotted, blank) is a per-user setting reached from the ⋯ menu.
+The **writing area** is lined paper: 48 px line pitch on a 660 px tall page, scaled in proportion to the real page height (about 11 lines per page), rule colour `#EAD98E`. Grid and dotted paper use 32 px spacing, scaled the same way. Paper style (lined, grid, dotted, blank) is a per-user setting reached from the ⋯ menu.
 
 ### 5.3 Pencil ink
 
@@ -85,15 +85,15 @@ Draw on a canvas laid over the writing area. Only `pointerType === 'pen'` draws;
 
 On the canvas, a `touchstart` whose touches include `touchType === 'stylus'` must call `stopPropagation()` and `preventDefault()` so the page-flip library never sees the Pencil and Safari never shows the magnifier. Fingers are not stopped and fall through to the page flip.
 
-Toolbar, at the top left of the screen just after the back arrow, in the band's colour so it reads as part of the page: pen, highlighter, eraser, lasso select, then three ink colours (navy `#1E2B4A`, orange `#C2410C`, green `#2F6B4F`), then undo and redo. Pen and navy are the defaults.
+Toolbar, floating at the bottom centre: pen, highlighter, eraser, lasso select, then three ink colours (navy `#1E2B4A`, orange `#C2410C`, green `#2F6B4F`), then undo and redo. Pen and navy are the defaults.
 
 ### 5.4 Page turning
 
 Use `page-flip` in HTML mode with these settings, which were tuned in the prototype: page ratio 530 by 660, `size: 'stretch'`, `minWidth: 430` (so an iPad held upright drops to single-page portrait), `maxWidth` and `maxHeight` derived from `min(innerWidth, innerHeight) - 110`, `showCover: false`, `usePortrait: true`, `mobileScrollSupport: false`, `drawShadow: true`, `maxShadowOpacity: 0.45`, `flippingTime: 800`, `disableFlipByClick: true`, `swipeDistance: 30`, `startPage` set to today's index. The library ignores touches that start on a `<button>`, so give every image inside a button `pointer-events: none`, otherwise taps on emoji start a page drag.
 
-### 5.5 Journal controls
+### 5.5 Top bar
 
-There is no top bar; the controls sit over the top row of the page's band and stay put while pages turn under them. Left: a "‹" back arrow to the Notebooks, then the Pencil toolbar. Right: a "Saved" indicator with a check that appears briefly after a save and fades; a honey pill with a bar-chart icon labelled with the current page's month (for example "October") that opens that month's overview; a calendar icon to jump to any date; a ⋯ menu (paper style and future settings). If the repeated "October" reads badly in practice, label the pill "Overview" instead.
+Left: "‹ Notebooks". Centre: "Daily journal" only (no month subtitle). Right: a "Saved" indicator with a check that appears briefly after a save and fades; a honey pill with a bar-chart icon labelled with the current page's month (for example "October") that opens that month's overview; a calendar icon to jump to any date; a ⋯ menu (paper style and future settings). If the repeated "October" reads badly in practice, label the pill "Overview" instead.
 
 ### 5.6 Opening animation (closed book to today)
 
@@ -103,17 +103,18 @@ The closed book shows the cover with the strap on and the ribbon's tail hanging 
 |---|---|
 | 0 to 380 ms | The strap slides off past the right edge (translate right about 22% of page width, rotate 7°, fade out) |
 | 330 to 520 ms | The ribbon gets a small tug upward and settles |
-| 600, 690, 760, 820, 880 ms | Five hinged sheets rotate from 0° to −180° around the spine, 850 ms each with `cubic-bezier(.35,.1,.2,1)`: the cover first (its back is the plain inside cover), then three blank paper leaves (the riffle), then the marked page last, whose back face is the page before today |
+| 600 ms | In landscape the whole book slides from centred to its spread position (the closed book occupies the right page's slot) |
+| 600, 690, 760, 820, 880 ms | Five hinged sheets rotate from 0° to −180° around the spine, 850 ms each with `cubic-bezier(.35,.1,.2,1)`: the cover first (its back is the plain inside cover), then three blank paper leaves (the riffle), then the marked page last, whose back face is the left page of today's spread |
 | Each sheet's start + 330 ms | That sheet's z-index moves to the left-side stack, above the sheets that landed before it, so the marked page ends on top |
 | Whole time | The ribbon is an overlay on top of the pages, centred on the spine line (never a gap in the layout), visible as the pages fall away |
 | 1900 ms | The ribbon lifts out of the gutter and swings away (translate right and up, rotate −24°, fade, 450 ms); it is put aside, not left in the book |
-| 2380 ms | Swap to the live page-flip book on today's page; nothing of the ribbon remains on screen |
+| 2380 ms | Swap to the live page-flip book on today's spread; nothing of the ribbon remains on screen |
 
 Give each sheet its own `transform: perspective(2400px) rotateY(...)` and use z-index for stacking rather than one shared `preserve-3d` scene; Safari z-fights otherwise. Tapping during the animation skips to the end. With reduced motion, fade straight to the open book.
 
 ### 5.7 Closing animation
 
-Going back to the Library from an open journal plays the reverse and then shows the Library: jump to today's page if elsewhere; at 80 ms the ribbon swings back and lies along today's page (450 ms); from 600 ms the sheets fall back in reverse order (marked page first, cover last) at 600, 660, 720, 780, 860 ms, each moving to the right-side stack 400 ms after it starts; at 1750 ms the strap slides back on (400 ms, ease-out); at 2250 ms the closed book is reset. Skippable by tapping.
+Going back to the Library from an open journal plays the reverse and then shows the Library: jump to today's spread if elsewhere; at 80 ms the ribbon swings back and lies along today's page (450 ms); from 600 ms the sheets fall back in reverse order (marked page first, cover last) at 600, 660, 720, 780, 860 ms, each moving to the right-side stack 400 ms after it starts; at 640 ms the book slides back to centre; at 1750 ms the strap slides back on (400 ms, ease-out); at 2250 ms the closed book is reset. Skippable by tapping.
 
 ## 6. Journal overviews
 

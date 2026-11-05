@@ -9,7 +9,7 @@ const TOOLS: { value: InkTool; label: string; Icon: typeof Pen }[] = [
   { value: 'lasso', label: 'Lasso select', Icon: Lasso },
 ];
 
-/** Pencil toolbar at the top left of the journal; ink is always black. Undo and redo act on the page last written on. */
+/** Floating Pencil toolbar; ink is always black. Undo and redo act on the page last written on. */
 export function InkToolbar({ fallbackDay }: { fallbackDay: string | null }) {
   useStore(journal);
   const { tool, activeDay } = useInkTools();

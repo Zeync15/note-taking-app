@@ -6,10 +6,10 @@ import { DAY0, MONTHS, dayAt, dayIndex, journalLastDay, journalToday, parseYmd, 
 import { reducedMotion } from '@/lib/assets';
 import { flushAll } from '@/lib/save';
 import { shelfRects } from '@/lib/viewport';
-import { SavedIndicator } from '@/components/TopBar';
+import { BackButton, SavedIndicator, TopBar } from '@/components/TopBar';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
-import { BarChart, Calendar, ChevronLeft } from '@/components/Icons';
+import { BarChart, Calendar } from '@/components/Icons';
 import { JournalPage, pageClass } from './JournalPage';
 import { InkToolbar } from './InkToolbar';
 import { BookScene, type BookGeom } from './BookScene';
@@ -18,19 +18,15 @@ import { inkTools } from './ink';
 type Phase = 'closed' | 'open' | 'closing';
 type Layout = { portrait: boolean; pw: number; ph: number };
 
-const MARGIN = 10; // the cover boards fill it, out to the screen edges
+const MARGIN = 16; // around the book; the 10 px cover boards sit inside it
 
-/** One full page per day, filling the screen inside the cover boards either way up. */
+/** As large as fits: one page upright, a two-page spread sideways, centred, always 530 : 660. */
 function bookLayout(w: number, h: number): Layout {
-  return { portrait: w < h, pw: Math.floor(Math.max(300, w - 2 * MARGIN)), ph: Math.floor(Math.max(300, h - 2 * MARGIN)) };
+  const portrait = w < h;
+  const availW = portrait ? w - 2 * MARGIN : (w - 2 * MARGIN) / 2;
+  const ph = Math.floor(Math.max(300, Math.min(h - 2 * MARGIN, (availW * 660) / 530)));
+  return { portrait, ph, pw: Math.floor((ph * 530) / 660) };
 }
-
-/**
- * Ink and ruled lines are sized by the width a 530 : 660 page of this height
- * would have (never wider than the page), as when a day was half a spread, so
- * handwriting keeps about the same size whichever way up the iPad is.
- */
-const inkWidth = ({ pw, ph }: Layout) => Math.min(pw, (ph * 530) / 660);
 
 type Point = { x: number; y: number };
 interface FlipController {
@@ -38,26 +34,6 @@ interface FlipController {
   getBoundsRect(): { height: number; pageWidth: number };
   animateFlippingTo(start: Point, dest: Point, isTurned: boolean): void;
   stopMove(): void;
-  flipPrev(corner: 'top' | 'bottom'): void;
-}
-
-/**
- * A backward turn in code (flipPrev, and flip(page) going back) aims at the
- * single page's left edge, which page-flip's tap-a-corner check rejects while
- * taps are off, so it did nothing. Let those turns past the check.
- */
-function allowTurnBack(pf: PageFlip) {
-  const flip = (pf as unknown as { flipController: FlipController }).flipController;
-  const flipPrev = flip.flipPrev.bind(flip);
-  flip.flipPrev = (corner) => {
-    const settings = pf.getSettings();
-    settings.disableFlipByClick = false;
-    try {
-      flipPrev(corner);
-    } finally {
-      settings.disableFlipByClick = true;
-    }
-  };
 }
 
 /**
@@ -171,7 +147,7 @@ export default function Journal() {
   const pfRef = useRef<PageFlip | null>(null);
   const bookRef = useRef<HTMLDivElement | null>(null);
 
-  // Size the book from the screen, and again whenever the iPad rotates.
+  // Size the book from the space under the top bar, and again whenever the iPad rotates.
   useLayoutEffect(() => {
     const stage = stageRef.current!;
     const update = () => {
@@ -216,8 +192,8 @@ export default function Journal() {
       width: pw,
       height: ph,
       size: 'stretch',
-      // The host is one page wide, so page-flip always runs in its single-page
-      // portrait mode (portrait below 2 × minWidth), even with the iPad sideways.
+      // The host is one page wide upright and two sideways; this threshold makes
+      // page-flip pick the matching mode (portrait below 2 × minWidth).
       minWidth: Math.round(pw * 0.6),
       maxWidth: pw,
       minHeight: Math.round(ph * 0.6),
@@ -238,7 +214,6 @@ export default function Journal() {
     });
     pf.loadFromHTML(els);
     finishPastMiddle(pf);
-    allowTurnBack(pf);
     const stopIgnoring = ignoreFingersWhileWriting(pf, host);
     pf.on('flip', (e) => setCur(e.data));
     pf.on('changeOrientation', () => setTimeout(measure, 0));
@@ -291,14 +266,17 @@ export default function Journal() {
     flushAll();
     if (phase !== 'open') return;
     if (reducedMotion() || !geom) return navigate('/');
-    // Jump to today's page, then play the closing sequence over it.
+    // Jump to today's spread, then play the closing sequence over it.
     pfRef.current?.turnToPage(todayIndex);
     setCur(todayIndex);
     measure();
     setPhase('closing');
   };
 
-  const upright = layout?.portrait ?? false;
+  const landscape = layout ? !layout.portrait : true;
+  const spreadLeft = todayIndex - (todayIndex % 2);
+  const sceneRight = landscape ? spreadLeft + 1 : todayIndex;
+  const sceneLeft = landscape ? spreadLeft : todayIndex - 1;
   const staticPage = (i: number) => (
     <div className={pageClass(i, nDays)}>
       <JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live={false} near />
@@ -314,75 +292,75 @@ export default function Journal() {
     if (a && Math.abs(dayIndex(parseYmd(a)!) - cur) > 2) inkTools.set({ activeDay: null });
   }, [cur]);
 
-  // Ruled lines scale like the ink: 72 px pitch when the ink width is 530 px.
-  const scale = { '--k': (layout ? inkWidth(layout) : 530) / 530 } as CSSProperties;
+  // Ruled lines scale with the page width, like the ink: 64 px pitch on a 530 px wide page.
+  const scale = { '--k': (layout?.pw ?? 530) / 530 } as CSSProperties;
 
   return (
-    <div className={'app journal' + (upright ? ' portrait' : '')} style={scale}>
+    <div className={'app journal' + (landscape ? '' : ' portrait') + (animateIn ? ' enter' : '')} style={scale}>
+      <TopBar
+        back={<BackButton label="Notebooks" onClick={goBack} />}
+        title="Daily journal"
+        actions={
+          <>
+            <SavedIndicator />
+            <button className="pill honey" type="button" onClick={() => navigate(`/journal/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
+              <BarChart size={18} />
+              {MONTHS[curDay.getMonth()]}
+            </button>
+            <Popover trigger={<Calendar />} label="Go to date">
+              {(close) => (
+                <div className="menu">
+                  <MonthCalendar
+                    initial={curDay}
+                    selected={curDay}
+                    today={today}
+                    isEnabled={(d) => d >= DAY0 && d <= lastDay}
+                    onPick={(d) => {
+                      jumpTo(dayIndex(d));
+                      close();
+                    }}
+                  />
+                  <button
+                    className="pill"
+                    type="button"
+                    onClick={() => {
+                      jumpTo(todayIndex);
+                      close();
+                    }}
+                  >
+                    Today
+                  </button>
+                </div>
+              )}
+            </Popover>
+            <SettingsMenu paper />
+          </>
+        }
+      />
       <main className="stage" ref={stageRef}>
-        <div ref={hostRef} className={'book-host' + (phase !== 'open' ? ' closed' : '')} style={layout ? { width: layout.pw, height: layout.ph } : undefined}>
-          {/* the navy cover boards showing around the open page */}
+        <div
+          ref={hostRef}
+          className={'book-host' + (phase !== 'open' ? ' closed' : '') + (landscape ? ' landscape' : ' portrait')}
+          style={layout ? { width: landscape ? 2 * layout.pw : layout.pw, height: layout.ph } : undefined}
+        >
+          {/* the navy cover boards showing around the open pages */}
           <div className="boards" aria-hidden="true" />
-          {/* Sits over the top of every page's band and stays put while pages turn under it. */}
-          {phase === 'open' && (
-            <div className="jbar">
-              <div className="jbar-side">
-                <button className="jback" type="button" aria-label="Back to Notebooks" onClick={goBack}>
-                  <ChevronLeft size={24} />
-                </button>
-                <InkToolbar fallbackDay={ymd(curDay)} />
-              </div>
-              <div className="jbar-side">
-                <SavedIndicator />
-                <button className="pill honey" type="button" onClick={() => navigate(`/journal/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
-                  <BarChart size={18} />
-                  {MONTHS[curDay.getMonth()]}
-                </button>
-                <Popover trigger={<Calendar />} label="Go to date">
-                  {(close) => (
-                    <div className="menu">
-                      <MonthCalendar
-                        initial={curDay}
-                        selected={curDay}
-                        today={today}
-                        isEnabled={(d) => d >= DAY0 && d <= lastDay}
-                        onPick={(d) => {
-                          jumpTo(dayIndex(d));
-                          close();
-                        }}
-                      />
-                      <button
-                        className="pill"
-                        type="button"
-                        onClick={() => {
-                          jumpTo(todayIndex);
-                          close();
-                        }}
-                      >
-                        Today
-                      </button>
-                    </div>
-                  )}
-                </Popover>
-                <SettingsMenu paper />
-              </div>
-            </div>
-          )}
         </div>
       </main>
       {pages.map((el, i) =>
         createPortal(<JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live near={Math.abs(i - cur) <= 4} />, el, 'p' + i),
       )}
+      {phase === 'open' && <InkToolbar fallbackDay={ymd(curDay)} />}
       {showScene && (
-        <div className={'scene-wrap' + (sceneFading ? ' fade' : '')} style={scale}>
+        <div className={'scene-wrap' + (sceneFading ? ' fade' : '') + (landscape ? '' : ' portrait')} style={scale}>
           <BookScene
             key={phase === 'closing' ? 'closing' : 'opening'}
             geom={geom}
             start={phase === 'closing' ? 'open' : 'closed'}
             autoPlay={animateIn}
             shelf={shelfRects.journal}
-            leftPage={staticPage(todayIndex - 1)}
-            rightPage={staticPage(todayIndex)}
+            leftPage={staticPage(sceneLeft)}
+            rightPage={staticPage(sceneRight)}
             onOpened={opened}
             onClosed={() => navigate('/', { state: { back: 'journal' } })}
           />
