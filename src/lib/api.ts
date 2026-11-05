@@ -18,10 +18,9 @@ const sb = () => supabase!;
 
 export const DEFAULT_HABITS: Omit<Habit, 'id'>[] = [
   { name: 'Exercise', icon: 'habit-exercise', sort: 0, archived: false },
-  { name: 'Water', icon: 'habit-water', sort: 1, archived: false },
-  { name: 'Enough sleep', icon: 'habit-sleep', sort: 2, archived: false },
-  { name: 'Read', icon: 'habit-read', sort: 3, archived: false },
-  { name: 'Chores', icon: 'habit-chores', sort: 4, archived: false },
+  { name: 'Enough sleep', icon: 'habit-sleep', sort: 1, archived: false },
+  { name: 'Read', icon: 'habit-read', sort: 2, archived: false },
+  { name: 'Chores', icon: 'habit-chores', sort: 3, archived: false },
 ];
 
 export const DEFAULT_TOPICS: Omit<GoalTopic, 'id'>[] = [
