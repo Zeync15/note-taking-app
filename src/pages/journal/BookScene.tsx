@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CoverFace } from '@/components/Covers';
 import { reducedMotion } from '@/lib/assets';
-import { MOVE_EASE } from '@/lib/viewport';
+import { flipTransform, MOVE_EASE } from '@/lib/viewport';
 
 export interface BookGeom {
   gx: number; // left of the spread (or single page) on screen
@@ -75,11 +75,7 @@ export function BookScene({
     if (!scene || !cover || !shelf || reducedMotion()) return Promise.resolve();
     const r = cover.getBoundingClientRect();
     scene.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-    // The book fills the screen, so sideways it is wider than the 3 : 4 shelf cover: grow each axis on its own.
-    const dx = shelf.left + shelf.width / 2 - (r.left + r.width / 2);
-    const dy = shelf.top + shelf.height / 2 - (r.top + r.height / 2);
-    const from = `translate(${dx}px, ${dy}px) scale(${shelf.width / r.width}, ${shelf.height / r.height})`;
-    const anim = scene.animate([{ transform: from }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
+    const anim = scene.animate([{ transform: flipTransform(shelf, r) }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
     return anim.finished.then(
       () => undefined,
       () => undefined,
@@ -239,11 +235,10 @@ export function BookScene({
           </div>
           <div className="face back inside" />
         </div>
-        {/* As wide as on a 3 : 4 cover of this height, so the wide sideways cover keeps a slim strap. */}
         <div
           ref={strapRef}
           className="strap"
-          style={{ left: x0 + cw * 0.857, width: Math.min(cw, ph * 0.75) * 0.043, top: -BOARD - 3, bottom: -BOARD - 3, zIndex: 30, ...(isOpen ? { transform: strapOff, opacity: 0, transition: 'none' } : {}) }}
+          style={{ left: x0 + cw * 0.857, width: cw * 0.043, top: -BOARD - 3, bottom: -BOARD - 3, zIndex: 30, ...(isOpen ? { transform: strapOff, opacity: 0, transition: 'none' } : {}) }}
         />
         {/* The ribbon lies on top of the pages along the spine, never in a gap between them. */}
         <div

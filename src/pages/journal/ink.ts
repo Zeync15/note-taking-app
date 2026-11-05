@@ -29,12 +29,11 @@ export function useInkTools() {
 export const inkScale = (w: number) => w / 520;
 
 /**
- * Ink is stored as fractions of a box as wide as the journal's ink width (the
- * width a 530 : 660 page would have; x can pass 1 on a wider page) and INK_BOX
- * times as tall, not of the area's real size: pages change shape with the
- * screen, and handwriting must keep its shape (and its place on the ruled
- * lines, which scale the same way) when they do. 1.05 is the writing area's
- * shape on a 530 : 660 page.
+ * Ink is stored as fractions of a box as wide as one page's writing area (a day's
+ * second page continues at x = 1 to 2) and INK_BOX times
+ * as tall, not of the area's real height: pages get shorter or taller with the
+ * screen, and handwriting must keep its shape (and its place on the width-scaled
+ * lines) when they do. 1.05 is the writing area's shape on a 530 : 660 page.
  */
 export const INK_BOX = 1.05;
 
