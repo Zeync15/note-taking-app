@@ -239,9 +239,12 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .portrait .habit .disc { width: 42px; height: 42px; border-radius: 21px; }
 .portrait .habit .disc img { width: 28px; height: 28px; }
 
-/* a page's writing area scrolls on its own; the lines scroll with the ink */
-.writing { flex: 1; position: relative; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; background-attachment: local; }
-.writing::-webkit-scrollbar { display: none; }
+/*
+ * A day's writing runs across both pages, so its two writing areas scroll as one
+ * sheet: they don't scroll natively, and scrollDayTogether (Journal.tsx) moves
+ * both in the same frame. The lines scroll with the ink.
+ */
+.writing { flex: 1; position: relative; min-height: 0; overflow: hidden; touch-action: none; background-attachment: local; }
 /* 80 px line pitch (40 px grid and dots) on a 530 px wide page, scaled to the real page width by --k */
 .writing { --pitch: calc(80px * var(--k, 1)); --cell: calc(40px * var(--k, 1)); }
 .paper-lined { background-image: linear-gradient(to bottom, transparent calc(var(--pitch) - 1px), var(--rule) 0); background-size: 100% var(--pitch); }
@@ -251,8 +254,8 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .paper-swatch.grid { background-image: linear-gradient(to bottom, transparent 6px, var(--rule) 6px), linear-gradient(to right, transparent 6px, var(--rule) 6px); background-size: 7px 7px; }
 .paper-swatch.dotted { background-image: radial-gradient(circle, #c9b25e 1px, transparent 1.2px); background-size: 7px 7px; }
 .ink { position: relative; width: 100%; height: 100%; }
-/* fingers scroll the page up and down (the Pencil is stopped in InkCanvas) */
-.ink canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+/* finger drags are handled in script: up and down scrolls the day, sideways turns (the Pencil is stopped in InkCanvas) */
+.ink canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .ink-sel { position: absolute; border: 1.5px dashed var(--accent); border-radius: 6px; pointer-events: none; background: rgba(43, 76, 155, 0.05); }
 .ink-del { position: absolute; width: 44px; height: 44px; border-radius: 22px; border: none; background: #fff; color: #b42318; box-shadow: 0 2px 8px rgba(30, 25, 15, 0.2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .ink-del * { pointer-events: none; }
