@@ -11,7 +11,6 @@ export interface PhoneNav {
   onJump?: () => void;
   onPrev?: () => void;
   onNext?: () => void;
-  onNow?: () => void;
 }
 
 interface Props {
@@ -242,14 +241,7 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
           </div>
           <div className="sub-row">
             <span className="sticky-sub">{sub}</span>
-            {H.now &&
-              (isNow ? (
-                <span className="tag">{H.now}</span>
-              ) : (
-                <button type="button" className="go-now" onClick={phone.onNow}>
-                  {H.now}
-                </button>
-              ))}
+            {isNow && H.now && <span className="tag">{H.now}</span>}
             <span className="progress">{progress}</span>
           </div>
         </div>
@@ -285,7 +277,6 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
             <span>List item</span>
           </button>
         )}
-        {phone && items.length === 0 && <p className="note-empty">Nothing on this note yet. Type below to add the first item.</p>}
         {done.length > 0 && (
           <>
             <div className="sep" />
