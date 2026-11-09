@@ -138,6 +138,112 @@ function ignoreFingersWhileWriting(pf: PageFlip, host: HTMLElement) {
   };
 }
 
+/**
+ * A day's two pages are one sheet, so they scroll as one. Native scrolling ran
+ * each page on its own and copied the position across a frame or more later,
+ * so the halves slid apart at the spine. Instead the writing areas don't scroll
+ * themselves: a vertical finger drag (or a wheel) moves every writing area of
+ * that day together, in the same frame, with a fling that coasts to a stop.
+ * Sideways drags are left to page-flip. Listens on the book, inside the host,
+ * so touches ignoreFingersWhileWriting stops never get here.
+ */
+function scrollDayTogether(pf: PageFlip, book: HTMLElement) {
+  const app = pf as unknown as { ui: { touchPoint: unknown }; isUserTouch: boolean; isUserMove: boolean };
+  const LOCK = 8; // px a finger moves before it counts as scrolling or not
+  let drag: { id: number; x: number; y: number; top: number; areas: HTMLElement[]; scrolling: boolean; samples: { t: number; y: number }[] } | null = null;
+  let coast = 0;
+
+  const areasOf = (target: EventTarget | null) => {
+    const el = (target as Element | null)?.closest?.<HTMLElement>('.writing');
+    return el ? Array.from(book.querySelectorAll<HTMLElement>(`.writing[data-day="${el.dataset.day}"]`)) : [];
+  };
+  const scrollTo = (areas: HTMLElement[], top: number) => {
+    for (const a of areas) a.scrollTop = top;
+    return areas[0]?.scrollTop ?? 0; // where it actually landed, after clamping
+  };
+  const stopCoast = () => {
+    cancelAnimationFrame(coast);
+    coast = 0;
+  };
+
+  const start = (e: TouchEvent) => {
+    stopCoast();
+    const t = e.changedTouches[0];
+    if (drag || e.touches.length > 1 || (t as Touch & { touchType?: string }).touchType === 'stylus') return;
+    const areas = areasOf(e.target);
+    if (!areas.length) return;
+    drag = { id: t.identifier, x: t.clientX, y: t.clientY, top: areas[0].scrollTop, areas, scrolling: false, samples: [{ t: e.timeStamp, y: t.clientY }] };
+  };
+  const move = (e: TouchEvent) => {
+    const t = drag && Array.from(e.changedTouches).find((c) => c.identifier === drag!.id);
+    if (!drag || !t) return;
+    const dx = t.clientX - drag.x;
+    const dy = t.clientY - drag.y;
+    if (!drag.scrolling) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < LOCK) return;
+      // sideways first, or page-flip already has the page: it's a turn, not a scroll
+      if (Math.abs(dx) >= Math.abs(dy) || app.isUserMove) {
+        drag = null;
+        return;
+      }
+      drag.scrolling = true;
+      // take the touch from page-flip, so a vertical drag never curls the page
+      app.ui.touchPoint = null;
+      app.isUserTouch = false;
+    }
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    scrollTo(drag.areas, drag.top - dy);
+    drag.samples.push({ t: e.timeStamp, y: t.clientY });
+    if (drag.samples.length > 6) drag.samples.shift();
+  };
+  const end = (e: TouchEvent) => {
+    if (!drag || !Array.from(e.changedTouches).some((c) => c.identifier === drag!.id)) return;
+    const { scrolling, samples, areas } = drag;
+    drag = null;
+    if (!scrolling) return;
+    e.stopPropagation();
+    // fling: the finger's speed over its last ~100 ms, easing off like a native scroll
+    const last = samples[samples.length - 1];
+    const first = samples.find((s) => last.t - s.t <= 100) ?? last;
+    let v = e.type === 'touchend' && last.t > first.t ? -(last.y - first.y) / (last.t - first.t) : 0; // px per ms, + is down the page
+    if (Math.abs(v) < 0.1 || reducedMotion()) return;
+    let top = areas[0].scrollTop;
+    let prev = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(now - prev, 50);
+      prev = now;
+      top += v * dt;
+      v *= Math.pow(0.95, dt / 16);
+      const landed = scrollTo(areas, top);
+      if (Math.abs(v) < 0.02 || Math.abs(landed - top) > 1) return stopCoast();
+      coast = requestAnimationFrame(step);
+    };
+    coast = requestAnimationFrame(step);
+  };
+  const wheel = (e: WheelEvent) => {
+    const areas = areasOf(e.target);
+    if (!areas.length || !e.deltaY) return;
+    e.preventDefault();
+    stopCoast();
+    scrollTo(areas, areas[0].scrollTop + (e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY));
+  };
+
+  book.addEventListener('touchstart', start, true);
+  book.addEventListener('touchmove', move, { capture: true, passive: false });
+  book.addEventListener('touchend', end, true);
+  book.addEventListener('touchcancel', end, true);
+  book.addEventListener('wheel', wheel, { passive: false });
+  return () => {
+    stopCoast();
+    book.removeEventListener('touchstart', start, true);
+    book.removeEventListener('touchmove', move, true);
+    book.removeEventListener('touchend', end, true);
+    book.removeEventListener('touchcancel', end, true);
+    book.removeEventListener('wheel', wheel);
+  };
+}
+
 export default function Journal() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -227,7 +333,9 @@ export default function Journal() {
       flippingTime: 400, // a page turn, swiped or tapped
       startPage: curRef.current,
       disableFlipByClick: true,
-      swipeDistance: 30,
+      // A quick flick turns the page only if it travels this far sideways (within
+      // 250 ms); 30 turned on accidental brushes. Slow drags still turn by dragging.
+      swipeDistance: 100,
       // No corner curl on hover: it played a stray mini flip at the page corners.
       showPageCorners: false,
     });
@@ -235,6 +343,7 @@ export default function Journal() {
     finishPastMiddle(pf);
     allowTurnBack(pf);
     const stopIgnoring = ignoreFingersWhileWriting(pf, host);
+    const stopScrolling = scrollDayTogether(pf, book);
     pf.on('flip', (e) => setCur(e.data));
     pf.on('changeOrientation', () => setTimeout(measure, 0));
     pf.on('init', () => measure());
@@ -243,6 +352,7 @@ export default function Journal() {
     setPages(els);
     return () => {
       stopIgnoring();
+      stopScrolling();
       pf.destroy();
       // The library's requestAnimationFrame loop has no stop; make it a no-op.
       (pf.getRender() as { render: () => void }).render = () => {};

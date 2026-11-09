@@ -89,7 +89,7 @@ Toolbar, in the band's top row just after the back arrow, black on the band's co
 
 ### 5.4 Page turning
 
-Use `page-flip` in HTML mode with these settings, which were tuned in the prototype: page ratio 530 by 660, `size: 'stretch'`, `minWidth: 430` (so an iPad held upright drops to single-page portrait), `maxWidth` and `maxHeight` derived from `min(innerWidth, innerHeight) - 110`, `showCover: false`, `usePortrait: true`, `mobileScrollSupport: false`, `drawShadow: true`, `maxShadowOpacity: 0.45`, `flippingTime: 800`, `disableFlipByClick: true`, `swipeDistance: 30`, `startPage` set to today's index. The library ignores touches that start on a `<button>`, so give every image inside a button `pointer-events: none`, otherwise taps on emoji start a page drag.
+Use `page-flip` in HTML mode with these settings, which were tuned in the prototype: page ratio 530 by 660, `size: 'stretch'`, `minWidth: 430` (so an iPad held upright drops to single-page portrait), `maxWidth` and `maxHeight` derived from `min(innerWidth, innerHeight) - 110`, `showCover: false`, `usePortrait: true`, `mobileScrollSupport: false`, `drawShadow: true`, `maxShadowOpacity: 0.45`, `flippingTime: 800`, `disableFlipByClick: true`, `swipeDistance: 100` (30 turned the page on accidental brushes), `startPage` set to today's index. The library ignores touches that start on a `<button>`, so give every image inside a button `pointer-events: none`, otherwise taps on emoji start a page drag.
 
 ### 5.5 Journal controls
 

@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, type ReactNode, type UIEvent } from 'react';
+import { createContext, memo, useContext, type ReactNode } from 'react';
 import { journal, useStore } from '@/lib/stores';
 import { bandDate, dayAt, WEEKDAYS, MONTHS, ymd } from '@/lib/dates';
 import { MOODS, iconSrc } from '@/lib/assets';
@@ -75,13 +75,6 @@ function Trackers({ day, live }: { day: string; live: boolean }) {
   );
 }
 
-/** The two pages of a day scroll together, so writing that crosses the spine stays in line. */
-function syncScroll(e: UIEvent<HTMLDivElement>) {
-  const el = e.currentTarget;
-  for (const other of el.closest('.book-el')?.querySelectorAll<HTMLElement>(`.writing[data-day="${el.dataset.day}"]`) ?? [])
-    if (other !== el && other.scrollTop !== el.scrollTop) other.scrollTop = el.scrollTop;
-}
-
 /**
  * Contents of one book page (see pageCount for the layout). The first page of a
  * day has the date, the second the mood and habits; the writing runs across both.
@@ -118,7 +111,7 @@ export const JournalPage = memo(function JournalPage({ index, nDays, todayIndex,
           )}
         </div>
       </div>
-      <div className={'writing paper-' + journal.settings.paper_style} data-day={day} onScroll={live ? syncScroll : undefined}>
+      <div className={'writing paper-' + journal.settings.paper_style} data-day={day}>
         {near && <InkCanvas day={day} side={second ? 1 : 0} live={live} />}
       </div>
     </div>
