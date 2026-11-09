@@ -10,8 +10,8 @@ import { monthOffset, period, quarterOffset, weekOffset, yearOffset, type Period
 
 const SHEET_TITLES: Record<Horizon, string> = { week: 'Jump to a week', month: 'Jump to a month', quarter: 'Jump to a quarter', year: 'Jump to a year', long: 'Long-term goals' };
 
-/** Phone: the jump-to list as a bottom sheet, each period with how much is left to do on it. */
-export function PeriodSheet({ h, p, off, now, onPick, onClose }: { h: Horizon; p: Period; off: number; now: Date; onPick: (off: number) => void; onClose: () => void }) {
+/** The jump-to list as a bottom sheet, each period with how much is left to do on it; `onNew` adds a "+ New goal" cell. */
+export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Horizon; p: Period; off: number; now: Date; onPick: (off: number) => void; onNew?: () => void; onClose: () => void }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', key);
@@ -61,6 +61,11 @@ export function PeriodSheet({ h, p, off, now, onPick, onClose }: { h: Horizon; p
               </button>
             );
           })}
+          {onNew && (
+            <button type="button" className="sheet-cell new" onClick={onNew}>
+              <span className="lbl">+ New goal</span>
+            </button>
+          )}
         </div>
       </div>
     </div>,

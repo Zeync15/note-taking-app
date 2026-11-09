@@ -292,36 +292,26 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .cover:focus:not(:focus-visible), .ribbon-btn:focus:not(:focus-visible) { outline: none; }
 .open-hint { position: absolute; transform: translateX(-50%); font-size: 14px; color: var(--ui-muted); white-space: nowrap; transition: opacity 0.2s; }
 
-/* ─── planner ─────────────────────────────────────────────────────────────── */
-.tabs { display: flex; justify-content: center; padding: 2px 12px 0; }
-.tabs-inner { display: flex; gap: 2px; padding: 4px; border-radius: 24px; background: rgba(120, 105, 80, 0.14); overflow-x: auto; max-width: 100%; }
-.tab { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 20px; border: none; background: transparent; color: var(--ui-ink); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
-.tab[aria-selected='true'] { background: var(--chip); font-weight: 600; box-shadow: 0 1px 3px rgba(30, 25, 15, 0.14); }
-.tab .sw { width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
-.plan-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px 12px 20px; }
-.pad-area { position: relative; display: flex; align-items: stretch; }
-.pad { position: relative; width: min(600px, calc(100vw - 150px)); height: min(560px, calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); min-width: 260px; min-height: 360px; touch-action: pan-y; }
-@media (orientation: portrait) { .pad { width: min(620px, calc(100vw - 150px)); height: min(930px, calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); } }
-/* the signpost cover note on top of the pad while opening; it is peeled off to show this period */
+/* ─── planner: the note fills the screen, its head carries the period and ‹ ›, horizons sit in a bottom bar ─── */
+.planner { padding-bottom: 0; }
+.plan-stage { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 10px 18px 16px; }
+.pad-area { position: relative; flex: 1; min-width: 0; display: flex; align-items: stretch; }
+.pad { position: relative; flex: 1; min-width: 0; touch-action: pan-y; }
 .pad-photo { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#0084d8 20%, #6ebce8 50%, #e0e7eb 80%); border-radius: 3px; transform: rotate(-0.6deg); z-index: 5; pointer-events: none; box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 12px 28px rgba(60, 50, 20, 0.16); }
 /* the note takes the pad's shape; the square photo stays whole at its own shape, its sky (the edge colours) running into the rest */
 .pad-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; --fade: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.planner.enter .bar, .planner.enter .tabs, .planner.enter .index-tabs, .planner.enter .hz-bar { animation: fade-in 0.25s ease 0.15s both; }
+.planner.enter .bar, .planner.enter .hz-bar { animation: fade-in 0.25s ease 0.15s both; }
 .planner.leave { opacity: 0; transition: opacity 0.2s; }
 .pad .decor { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 6px 16px rgba(60, 50, 20, 0.12); }
-.pad .decor.a { transform: translate(14px, 10px) rotate(2.4deg); }
-.pad .decor.b { transform: translate(-10px, 6px) rotate(-1.6deg); }
-.sticky { position: absolute; inset: 0; border-radius: 3px; transform: rotate(-0.5deg); box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 12px 28px rgba(60, 50, 20, 0.16); display: flex; flex-direction: column; overflow: hidden; color: #1e2b4a; will-change: transform; -webkit-user-select: none; user-select: none; }
+.pad .decor.a { transform: translate(7px, 6px) rotate(1.6deg); }
+.pad .decor.b { transform: translate(-5px, 4px) rotate(-1.1deg); }
+.sticky { position: absolute; inset: 0; border-radius: 3px; transform: rotate(-0.4deg); box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 12px 28px rgba(60, 50, 20, 0.16); display: flex; flex-direction: column; overflow: hidden; color: #1e2b4a; will-change: transform; -webkit-user-select: none; user-select: none; }
 .sticky.under { box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 6px 14px rgba(60, 50, 20, 0.12); }
-.sticky .strip { height: 34px; flex-shrink: 0; }
-.sticky-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 30px 24px 22px; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent; }
-.sticky-body::-webkit-scrollbar { width: 10px; }
-.sticky-body::-webkit-scrollbar-track { background: transparent; }
-.sticky-body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 5px; border: 3px solid transparent; background-clip: padding-box; }
-.sticky-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-left: 10px; }
-.sticky-titles { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.sticky .strip { height: 24px; flex-shrink: 0; }
+.sticky-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 6px 12px 4px; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.sticky-body::-webkit-scrollbar { display: none; }
 .title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sticky-title { font: 700 27px/1.2 var(--font-sans); letter-spacing: -0.01em; color: #1e2b4a; border: none; background: transparent; padding: 0; min-width: 3ch; width: auto; outline: none; field-sizing: content; max-width: calc(100% - 40px); text-overflow: ellipsis; }
+.sticky-title { flex: 0 1 auto; font: 700 27px/1.2 var(--font-sans); letter-spacing: -0.01em; color: #1e2b4a; border: none; background: transparent; padding: 0; min-width: 3ch; width: auto; outline: none; field-sizing: content; text-overflow: ellipsis; }
 .sticky-sub { font-size: 14px; color: #6b6656; padding-left: 0; }
 .progress { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; padding-top: 8px; }
 .items { list-style: none; margin: 0; padding: 0; }
@@ -332,32 +322,20 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .chk { width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .chk .box { width: 20px; height: 20px; box-sizing: border-box; border-radius: 5px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; color: #fff; }
 .done-list .chk .box { border: none; background: var(--ink); opacity: 0.75; }
-.item .text { flex: 1; min-width: 0; display: block; box-sizing: border-box; border: none; background: transparent; font: 18px/1.3 var(--font-sans); color: #1e2b4a; padding: 8px 0; outline: none; resize: none; overflow: hidden; }
-.done-list .item .text { font-size: 17px; color: #6b6656; text-decoration: line-through; }
+.item .text { flex: 1; min-width: 0; display: block; box-sizing: border-box; border: none; background: transparent; font: 17px/1.3 var(--font-sans); color: #1e2b4a; padding: 8px 0; outline: none; resize: none; overflow: hidden; }
+.done-list .item .text { font-size: 16px; color: #6b6656; text-decoration: line-through; }
 .done-list .item { padding-left: 22px; min-height: 40px; }
-.del { width: 36px; height: 44px; padding: 0; border: none; background: transparent; color: #8a8270; font-size: 22px; line-height: 1; cursor: pointer; opacity: 0; flex-shrink: 0; }
-.item:hover .del, .item:focus-within .del { opacity: 1; }
-@media (hover: none) { .del { opacity: 0.55; } }
-.add-row { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 0 0 36px; border: none; background: transparent; color: #6b6656; font: 17px/1.3 var(--font-sans); text-align: left; cursor: pointer; }
-/* typing shows only a caret in the note's ink: no outline, ring or iOS input styling */
+.del { width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: #6e6858; font-size: 22px; line-height: 1; cursor: pointer; flex-shrink: 0; }
 .sticky input, .sticky input:focus, .sticky input:focus-visible, .sticky textarea, .sticky textarea:focus, .sticky textarea:focus-visible { outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; border-radius: 0; caret-color: var(--ink); }
 .sticky .sep[hidden], .sticky .done-toggle[hidden] { display: none; }
 .sep { height: 1px; background: rgba(60, 50, 20, 0.14); margin: 10px 0 4px; }
 .done-toggle { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border: none; background: transparent; font-size: 15px; font-weight: 500; color: #6b6656; cursor: pointer; }
 .done-toggle svg { transition: transform 0.2s; }
 .done-toggle[aria-expanded='false'] svg { transform: rotate(-90deg); }
-
-/* index tabs on the left edge of the note */
-.index-tabs { position: absolute; right: 100%; top: 46px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-right: 0; z-index: 3; overflow-y: auto; scrollbar-width: none; }
-.index-tabs::-webkit-scrollbar { display: none; }
-.itab { position: relative; min-width: 56px; min-height: 44px; padding: 0 10px 0 12px; border: none; border-radius: 10px 0 0 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: -2px 1px 3px rgba(60, 50, 20, 0.12); white-space: nowrap; }
-.itab.current { box-shadow: -3px 2px 5px rgba(60, 50, 20, 0.16); min-width: 62px; }
-.itab.has::after { content: ''; position: absolute; top: 7px; left: 7px; width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.7; }
-.itab.new { border: 1.5px dashed currentColor; box-shadow: none; }
-/* icons on the notes and tabs take the note's ink, not the light-or-dark chrome colour */
-.itab .icon-btn { color: inherit; width: 100%; border-radius: 10px 0 0 10px; }
-.sticky .icon-btn { color: #1e2b4a; }
-.itab .icon-btn:hover, .sticky .icon-btn:hover { background: transparent; }
+/* icons on the note take the note's ink, not the light-or-dark chrome colour */
+.sticky .icon-btn { color: var(--ink); flex-shrink: 0; }
+.sticky .icon-btn:hover { background: transparent; }
+.sticky .icon-btn:disabled { opacity: 0.3; cursor: default; }
 
 /* pickers */
 .picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 280px; }
@@ -367,27 +345,11 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .picker-cell.now { box-shadow: inset 0 0 0 2px var(--brown); }
 .picker-cell.dot::after { content: ''; position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: currentColor; opacity: 0.6; }
 
-/* ─── to do on the phone: the note fills the screen, horizons sit in a bottom bar ─── */
-.planner.phone { padding-bottom: 0; }
-.planner.phone .plan-stage { align-items: stretch; padding: 10px 18px 16px; }
-.planner.phone .pad-area { flex: 1; min-width: 0; }
-.planner.phone .pad { width: 100%; height: 100%; min-width: 0; min-height: 0; }
-.planner.phone .pad .decor.a { transform: translate(7px, 6px) rotate(1.6deg); }
-.planner.phone .pad .decor.b { transform: translate(-5px, 4px) rotate(-1.1deg); }
-.planner.phone .sticky { transform: rotate(-0.4deg); }
-.planner.phone .sticky .strip { height: 24px; }
-.planner.phone .sticky-body { padding: 4px 6px 12px 4px; scrollbar-width: none; }
-.planner.phone .sticky-body::-webkit-scrollbar { display: none; }
-.planner.phone .item .text { font-size: 17px; }
-.planner.phone .done-list .item .text { font-size: 16px; }
-.planner.phone .del { width: 44px; opacity: 1; color: #6e6858; }
-.phone-head { flex-shrink: 0; padding: 8px 6px 2px 14px; }
-.phone-head .title-row { gap: 2px; }
+.note-head { flex-shrink: 0; padding: 8px 6px 2px 14px; }
+.note-head .title-row { gap: 2px; }
 .title-btn { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: none; background: transparent; color: #1e2b4a; display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer; }
 .title-btn span { min-width: 0; font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .title-btn svg { flex-shrink: 0; }
-.phone-head .icon-btn { flex-shrink: 0; color: var(--ink); }
-.phone-head .icon-btn:disabled { opacity: 0.3; cursor: default; }
 .sub-row { min-height: 32px; display: flex; align-items: center; gap: 8px; padding-right: 10px; }
 .sub-row .sticky-sub { white-space: nowrap; }
 .sub-row .progress { margin-left: auto; padding-top: 0; }
@@ -400,6 +362,29 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .hz-tab[aria-selected='true'] { color: var(--ui-ink); font-weight: 700; }
 .hz-tab .sw { width: 26px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); transition: width 0.2s, height 0.2s, transform 0.2s; }
 .hz-tab[aria-selected='true'] .sw { width: 32px; height: 22px; transform: rotate(-4deg); box-shadow: 0 2px 6px rgba(30, 25, 15, 0.3); }
+
+/* iPad: the same layout a size up, with the editable title, its ▾ and the tag in the top row; sideways the note stops at 760 px wide */
+.planner.wide .plan-stage { padding: 14px 36px 22px; }
+.planner.wide .pad-area { max-width: 760px; }
+.planner.wide .pad .decor.a { transform: translate(12px, 9px) rotate(1.8deg); }
+.planner.wide .pad .decor.b { transform: translate(-9px, 6px) rotate(-1.2deg); }
+.planner.wide .sticky .strip { height: 32px; }
+.planner.wide .note-head { padding: 12px 10px 4px 24px; }
+.planner.wide .note-head .title-row { gap: 4px; }
+.planner.wide .title-row .tag { margin-left: 4px; }
+.planner.wide .spacer { flex: 1; min-width: 8px; }
+.planner.wide .sticky-title { font-size: 28px; }
+.planner.wide .sub-row .sticky-sub { font-size: 15px; }
+.planner.wide .sticky-body { padding: 8px 14px 16px 12px; }
+.planner.wide .item .text { font-size: 18px; }
+.planner.wide .done-list .item .text { font-size: 17px; }
+.planner.wide .add-box { padding: 10px 16px 14px 12px; }
+.planner.wide .add-box input { height: 48px; font-size: 18px; }
+.planner.wide .add-btn { width: 48px; height: 48px; border-radius: 24px; }
+.planner.wide .hz-bar { justify-content: center; padding: 4px 24px max(18px, env(safe-area-inset-bottom, 0px)); }
+.planner.wide .hz-tab { flex: 0 1 128px; height: 64px; font-size: 13px; }
+.planner.wide .hz-tab .sw { width: 30px; height: 20px; }
+.planner.wide .hz-tab[aria-selected='true'] .sw { width: 38px; height: 26px; }
 /* the jump-to list slides up as a bottom sheet */
 .sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; }
 .sheet-scrim { flex: 1; min-height: 0; padding: 0; border: none; background: rgba(0, 0, 0, 0.45); cursor: pointer; animation: fade-in 0.2s ease both; }
@@ -418,6 +403,12 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .sheet-cell.sel { border-width: 2px; color: #1e2b4a; }
 .sheet-cell.sel .lbl { font-weight: 700; }
 .sheet-cell.sel .meta { color: #5f5b54; }
+.sheet-cell.new { border-style: dashed; align-items: center; color: var(--ui-muted); }
+/* iPad: the jump list is a centred card rather than an edge-to-edge sheet (matches usePhone, inverted) */
+@media (min-width: 601px) and (min-height: 501px) {
+  .sheet-scrim { position: absolute; inset: 0; }
+  .sheet { position: relative; margin-top: auto; align-self: center; box-sizing: border-box; width: min(560px, 100%); }
+}
 
 /* ─── overviews ───────────────────────────────────────────────────────────── */
 /* navigator centred under the title, switcher right-aligned; upright they sit left and right */
