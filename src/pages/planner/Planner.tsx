@@ -43,7 +43,7 @@ export default function Planner() {
   const animateIn = !!(location.state as { animate?: boolean } | null)?.animate && !!shelfRects.pad && !reducedMotion();
   const [photo, setPhoto] = useState(animateIn); // the signpost top note, crossfading
   const [leaving, setLeaving] = useState(false);
-  const photoRef = useRef<HTMLImageElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
 
   /**
    * Opening: the pad grows from its shelf spot with the signpost note on top,
@@ -57,7 +57,19 @@ export default function Planner() {
     if (!pad || !photo || !shelf) return;
     const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
     peeling.current = true;
-    const grow = done(pad.animate([{ transform: flipTransform(shelf, pad.getBoundingClientRect()) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
+    // The pad is a rectangle but the shelf note is square: start from a centred
+    // square of the pad drawn over the shelf note, then unclip it to the full
+    // shape while it grows, so nothing is stretched and it never stays square.
+    const r = pad.getBoundingClientRect();
+    const a = shelf.width / shelf.height;
+    const rw = Math.min(r.width, r.height * a);
+    const rh = rw / a;
+    const ix = (r.width - rw) / 2;
+    const iy = (r.height - rh) / 2;
+    const from = new DOMRect(r.left + ix, r.top + iy, rw, rh);
+    const grow = done(pad.animate([{ transform: flipTransform(shelf, from) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
+    // Fully open before the peel starts, so the peeled note isn't clipped; -40px leaves room for the stack's edges.
+    pad.animate([{ clipPath: `inset(${iy}px ${ix}px)` }, { clipPath: 'inset(-40px)' }], { duration: 220, easing: MOVE_EASE });
     // The peel starts while the pad is still settling, so the cover doesn't linger.
     photo.style.transformOrigin = 'top center';
     const peelOff = done(
@@ -192,19 +204,20 @@ export default function Planner() {
     navigate('/todo/' + k, { replace: true });
   };
 
-  // On the phone the note's own head carries ‹ ›, the jump sheet and "This week".
+  // On the phone the note's own head carries ‹ › and the jump sheet.
   const phoneNav: PhoneNav | undefined = phone
-    ? { onJump: () => setSheet(true), onPrev: per(off - 1) ? () => peel(-1) : undefined, onNext: per(off + 1) ? () => peel(1) : undefined, onNow: () => jump(0) }
+    ? { onJump: () => setSheet(true), onPrev: per(off - 1) ? () => peel(-1) : undefined, onNext: per(off + 1) ? () => peel(1) : undefined }
     : undefined;
 
-  const picker =
-    h !== 'long' && p ? (
-      <Popover key={p.key} trigger={<ChevronDown size={18} />} label="Choose period" align="left">
+  // Every note gets its own ▾, the one underneath too, so the arrow is already there when a peel uncovers it.
+  const pickerFor = (q: Period, o: number) =>
+    h !== 'long' && !phone ? (
+      <Popover key={q.key} trigger={<ChevronDown size={18} />} label="Choose period" align="left">
         {(close) => (
           <Picker
             h={h}
-            p={p}
-            off={off}
+            p={q}
+            off={o}
             now={now}
             onPick={(o) => {
               jump(o);
@@ -244,7 +257,7 @@ export default function Planner() {
           <div className="pad" ref={padRef} onPointerDown={onPointerDown}>
             <div className="decor a" style={{ background: H.decor[0] }} />
             <div className="decor b" style={{ background: H.decor[1] }} />
-            {under && <StickyNote key={h + under.key} h={h} p={under} isNow={off + underDir === 0} under phone={phoneNav} />}
+            {under && <StickyNote key={h + under.key} h={h} p={under} isNow={off + underDir === 0} under picker={pickerFor(under, off + underDir)} phone={phoneNav} />}
             {p && (
               <StickyNote
                 key={h + p.key}
@@ -252,12 +265,16 @@ export default function Planner() {
                 h={h}
                 p={p}
                 isNow={off === 0}
-                picker={phone ? undefined : picker}
+                picker={pickerFor(p, off)}
                 phone={phoneNav}
                 focusTitle={!!p.topic && focusTitle === p.topic.id}
               />
             )}
-            {photo && <img ref={photoRef} className="pad-photo" src={TODO_PHOTO} alt="" draggable={false} />}
+            {photo && (
+              <div ref={photoRef} className="pad-photo">
+                <img src={TODO_PHOTO} alt="" draggable={false} />
+              </div>
+            )}
           </div>
         </div>
       </div>
