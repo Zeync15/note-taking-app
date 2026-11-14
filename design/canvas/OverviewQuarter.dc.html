@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily journal: quarter overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*,*::before,*::after{box-sizing:border-box}
+button{font:inherit;color:inherit}
+img{display:block}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; box-sizing: border-box; overflow: hidden; background: #ECE9E3; font-family: 'Instrument Sans', system-ui, sans-serif; line-height: 1.5; color: #1E2B4A; display: flex; flex-direction: column">
+
+  <!-- top bar (TopBar) -->
+  <header style="flex-shrink: 0; min-height: 60px; padding: 0 12px 0 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px">
+    <div style="display: flex; align-items: center; min-width: 0">
+      <a href="Notebook.dc.html" style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px 0 4px; color: #2B4C9B; font-size: 17px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+        Daily journal
+      </a>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center">
+      <strong style="height: 44px; display: flex; align-items: center; font-size: 17px; font-weight: 600; line-height: 1">Overview</strong>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px"></div>
+  </header>
+
+  <!-- controls: period navigator centred, range switch right. Q4 2026 holds both 1 October and today, so both chevrons are off. -->
+  <div style="flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 2px 16px 0">
+    <div style="grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 4px">
+      <button type="button" aria-label="Previous quarter" aria-disabled="true" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #1E2B4A; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.3; cursor: default"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button>
+      <strong style="font-size: 20px; font-weight: 700; min-width: 180px; text-align: center; white-space: nowrap">{{rangeTitle}}</strong>
+      <button type="button" aria-label="Next quarter" aria-disabled="true" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #1E2B4A; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.3; cursor: default"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg></button>
+    </div>
+    <nav aria-label="Overview period" style="grid-column: 3; justify-self: end; display: flex">
+      <div role="tablist" style="display: flex; gap: 2px; padding: 4px; border-radius: 24px; background: rgba(120,105,80,0.14)">
+        <a href="Overview.dc.html" role="tab" aria-selected="false" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: transparent; color: #1E2B4A; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none">Week</a>
+        <a href="OverviewMonth.dc.html" role="tab" aria-selected="false" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: transparent; color: #1E2B4A; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none">Month</a>
+        <a href="OverviewQuarter.dc.html" role="tab" aria-selected="true" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(30,25,15,0.14); color: #1E2B4A; font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: none">Quarter</a>
+        <a href="OverviewYear.dc.html" role="tab" aria-selected="false" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: transparent; color: #1E2B4A; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none">Year</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- the spread -->
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Mood and habit order, names and colours as in src/lib/assets.ts and the default habits in src/lib/api.ts.
+    const M = [
+      { name: 'Happy', src: '/_blob/16f4d5285a24c726a1a4a4e1647dc07b', color: '#E3B12C' },
+      { name: 'Meh', src: '/_blob/8b5a95b938dec1d0abf676f80653cd41', color: '#B59F5C' },
+      { name: 'Sad', src: '/_blob/e305723a6c92d9113d795c7c0032c6e2', color: '#5B9BD5' },
+      { name: 'Angry', src: '/_blob/d215835ce83d032c0ccf055f616ebd01', color: '#DE5F3D' }
+    ];
+    const NOT_LOGGED = '#D6C27A';
+    const H = [
+      { name: 'Exercise', src: '/_blob/f4588e02aa150201b05efab290858ebe' },
+      { name: 'Water', src: '/_blob/18963e471cbcee16b185df4567fb6941' },
+      { name: 'Enough sleep', src: '/_blob/98488d6c06bf56bad1baa2fb032e0c0f' },
+      { name: 'Read', src: '/_blob/bf3e5ee8f6f1c5b7eff9eede0736977f' },
+      { name: 'Chores', src: '/_blob/4589ce4f98cd283877a3858db5488cf8' }
+    ];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const START = new Date(2026, 9, 1), TODAY = new Date(2026, 9, 25);
+    // Same sample entries as the journal pages and the test app.
+    const SAMPLE = { '2026-10-23': [1, [0]], '2026-10-24': [0, [0, 1, 2, 3]], '2026-10-25': [null, [1]] };
+    const entry = (d) => {
+      const i = Math.round((d - START) / 864e5), k = iso(d);
+      if (SAMPLE[k]) return { mood: SAMPLE[k][0], done: SAMPLE[k][1] };
+      if (k === '2026-10-22' || i % 6 === 5) return { mood: null, done: [] };
+      const m = (i * 7) % 5;
+      return { mood: m === 4 ? 0 : m, done: [0, 1, 2, 3, 4].filter((h) => (i + h * 3) % 4 !== 0) };
+    };
+    // stats.ts: daysIn, moodMix, topMood, habitStats
+    const daysIn = (from, to) => {
+      const out = [];
+      for (let d = new Date(from); d <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+        const state = d < START ? 'pre' : d > TODAY ? 'future' : 'past';
+        const e = state === 'past' ? entry(d) : { mood: null, done: [] };
+        out.push({ date: d, state, isToday: iso(d) === iso(TODAY), mood: e.mood, done: e.done });
+      }
+      return out;
+    };
+    const moodMix = (days) => {
+      const c = [0, 0, 0, 0, 0];
+      days.forEach((d) => { if (d.state === 'past') c[d.mood === null ? 4 : d.mood]++; });
+      return c;
+    };
+    const topMood = (mix) => {
+      let best = -1, idx = null;
+      mix.slice(0, 4).forEach((n, i) => { if (n > best && n > 0) { best = n; idx = i; } });
+      return idx;
+    };
+    const habitStats = (days) => {
+      const past = days.filter((d) => d.state === 'past');
+      const per = H.map((h, i) => ({ name: h.name, done: past.filter((d) => d.done.includes(i)).length, of: past.length }));
+      const total = per.reduce((s, x) => s + x.done, 0);
+      const possible = H.length * past.length;
+      const ranked = per.filter((x) => x.of > 0).sort((a, b) => b.done - a.done);
+      const split = ranked.length > 1 && ranked[0].done > ranked[ranked.length - 1].done;
+      const best = split ? ranked[0] : ranked.length === 1 ? ranked[0] : null;
+      const weak = split ? ranked[ranked.length - 1] : null;
+      const ratio = possible ? total / possible : 0;
+      const C = 2 * Math.PI * 34;
+      const pctText = Math.round(ratio * 100) + '%';
+      return {
+        per,
+        ringVals: {
+          pctText, ringAria: pctText + ' of habits done', dash: (C * ratio).toFixed(1) + ' ' + C.toFixed(1),
+          total: String(total), possible: String(possible),
+          hasBest: !!best, bestName: best ? best.name : '', bestCount: best ? best.done + '/' + best.of : '',
+          hasWeak: !!weak, weakName: weak ? weak.name : '', weakCount: weak ? weak.done + '/' + weak.of : ''
+        }
+      };
+    };
+    const LABELS = M.map((m) => m.name).concat('Not logged');
+    const COLORS = M.map((m) => m.color).concat(NOT_LOGGED);
+    const pct = (n) => Math.round(n * 100) + '%';
+
+    // Q4 2026: October to December
+    const from = new Date(2026, 9, 1), to = new Date(2026, 11, 31);
+    const all = daysIn(from, to);
+    const months = [0, 1, 2].map((k) => all.filter((d) => d.date.getMonth() === (from.getMonth() + k) % 12));
+
+    const cards = months.map((md) => {
+      const mix = moodMix(md);
+      const top = topMood(mix);
+      const loggedN = mix.slice(0, 4).reduce((a, b) => a + b, 0);
+      const future = md.every((d) => d.state !== 'past');
+      const sum = mix.reduce((a, b) => a + b, 0);
+      return {
+        name: MONTHS[md[0].date.getMonth()], future, past: !future,
+        bg: future ? 'transparent' : 'rgba(255,255,255,0.55)', border: future ? '1.5px dashed #D9C477' : 'none', color: future ? '#8A7A40' : 'inherit',
+        hasTop: top !== null, noTop: top === null, src: top !== null ? M[top].src : '',
+        topLine: top !== null ? 'Mostly ' + M[top].name.toLowerCase() : 'Nothing logged',
+        segs: sum ? mix.map((n, i) => ({ n, w: (n / sum) * 100 + '%', color: COLORS[i] })).filter((x) => x.n > 0) : [],
+        mixAria: mix.map((n, i) => LABELS[i] + ' ' + n).join(', '),
+        logged: loggedN + ' days logged'
+      };
+    });
+
+    const s = habitStats(all);
+    const rows = H.map((h, i) => ({
+      name: h.name, src: h.src,
+      total: all.filter((d) => d.state === 'past' && d.done.includes(i)).length + ' d',
+      cells: months.map((md) => {
+        const past = md.filter((d) => d.state === 'past');
+        const done = past.filter((d) => d.done.includes(i)).length;
+        const r = past.length ? done / past.length : 0;
+        return { text: past.length ? pct(r) : '–', w: r * 100 + '%' };
+      })
+    }));
+
+    return Object.assign({
+      rangeTitle: 'Q' + (Math.floor(from.getMonth() / 3) + 1) + ' ' + from.getFullYear(),
+      cards, rows,
+      qMonths: months.map((md) => ({ name: MON[md[0].date.getMonth()] }))
+    }, s.ringVals);
+  }
+}
+</script>
+</body>
+</html>

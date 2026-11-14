@@ -1,0 +1,19 @@
+[
+  {
+    "at": "2026-11-14T16:54:02.369Z",
+    "commit": "b7d50b1",
+    "branch": "main",
+    "dirty": false,
+    "engine": "webkit",
+    "screenshots": 190,
+    "failed": 0,
+    "changed": 0,
+    "flagged": 224,
+    "findings": {
+      "proposed": 13,
+      "open": 0,
+      "fixed": 0,
+      "rejected": 0
+    }
+  }
+]

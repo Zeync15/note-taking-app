@@ -5,3 +5,4 @@ dev-dist/
 .env.local
 *.log
 .claude/
+ui-audit/report/
