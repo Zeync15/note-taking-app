@@ -307,7 +307,7 @@
       "expected": "All seven days and the totals fit inside the page.",
       "type": "cut-off",
       "severity": "high",
-      "status": "open",
+      "status": "fixed",
       "screen": "overview-week-end",
       "devices": ["phone-portrait"],
       "source": "src/index.css:461 (.hgrid)",
@@ -346,6 +346,12 @@
           "event": "updated",
           "commit": "717b7fb",
           "note": "The phone held sideways was dropped from the audit; this finding no longer covers that size."
+        },
+        {
+          "at": "2026-11-14T19:35:42.413Z",
+          "event": "fixed",
+          "commit": "f6027ae",
+          "note": "The rerun no longer flags the Sunday dots. On the iPhone each habit takes two lines, and all seven days and the totals fit."
         }
       ],
       "measuredOn": ["phone-portrait"]
@@ -437,7 +443,7 @@
       "expected": "The full name shows, or it ends with an ellipsis.",
       "type": "text-clipped",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "screen": "overview-quarter",
       "devices": ["phone-portrait"],
       "source": "src/index.css:462 (.hname)",
@@ -470,6 +476,12 @@
           "at": "2026-11-14T19:01:56.351Z",
           "event": "accepted",
           "commit": "717b7fb"
+        },
+        {
+          "at": "2026-11-14T19:35:43.274Z",
+          "event": "fixed",
+          "commit": "f6027ae",
+          "note": "The rerun no longer flags clipped text. A habit name too long for its column ends in an ellipsis."
         }
       ],
       "measuredOn": ["phone-portrait"]
@@ -511,7 +523,7 @@
       "expected": "Every tappable day is at least 44 × 44.",
       "type": "tap-target",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "screen": "journal-calendar",
       "devices": ["ipad-landscape", "ipad-portrait", "phone-portrait", "desktop"],
       "source": "src/index.css:130 (.cal-day), src/pages/overview/Overview.tsx:430 (habit dots, minHeight 32)",
@@ -551,6 +563,12 @@
           "at": "2026-11-14T19:02:15.048Z",
           "event": "accepted",
           "commit": "717b7fb"
+        },
+        {
+          "at": "2026-11-14T19:35:44.366Z",
+          "event": "fixed",
+          "commit": "f6027ae",
+          "note": "The rerun no longer flags these targets. Calendar days are 44 x 44, and the Week overview's day buttons are 44px at every size."
         }
       ],
       "measuredOn": ["phone-portrait", "ipad-portrait", "ipad-landscape", "desktop"]
