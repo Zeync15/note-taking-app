@@ -5,7 +5,7 @@
 // matched to a finding (or to a rejection) later.
 
 export const CHECKS = {
-  'page-scrolls-sideways': 'Page scrolls sideways',
+  'page-scrolls-sideways': 'Scrolls sideways',
   'cut-off': 'Control cut off',
   'text-clipped': 'Text clipped',
   overlap: 'Controls overlap',
@@ -115,6 +115,14 @@ export function collectCandidates() {
   // 1. the page itself scrolls sideways
   const root = document.documentElement;
   if (root.scrollWidth > vw + 1) add('page-scrolls-sideways', root, `Content is ${root.scrollWidth}px wide on a ${vw}px screen.`, new DOMRect(0, 0, vw, vh));
+
+  // ... or a part of it does: a menu or panel whose content is wider than itself. Nothing in this app
+  // is meant to scroll sideways, and what sits past the edge is as good as cut off.
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.scrollWidth <= el.clientWidth + 1 || !shown(el)) continue;
+    if (!/auto|scroll/.test(getComputedStyle(el).overflowX)) continue;
+    add('page-scrolls-sideways', el, `Its content is ${el.scrollWidth}px wide in a ${el.clientWidth}px space.`);
+  }
 
   const controls = [...document.querySelectorAll(INTERACTIVE)].filter(shown);
   const cutOf = new Map();

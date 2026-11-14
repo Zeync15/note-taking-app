@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { journal, useStore } from '@/lib/stores';
 import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
@@ -343,10 +343,11 @@ function Ring({ ratio }: { ratio: number }) {
 function HabitsPage({ range, days, openDay }: P & { range: Range }) {
   const habits = habitsFor(days);
   const s = habitStats(days, habits);
+  // The name sits in its own span so that a name too long for its column ends in an ellipsis.
   const HName = ({ i }: { i: number }) => (
-    <span className="hname">
+    <span className="hname" style={weekOrder(i, 0)}>
       <img src={iconSrc(habits[i].icon)} alt="" />
-      {habits[i].name}
+      <span className="hname-text">{habits[i].name}</span>
     </span>
   );
   return (
@@ -371,14 +372,14 @@ function HabitsPage({ range, days, openDay }: P & { range: Range }) {
       </div>
 
       {range === 'week' && (
-        <div className="hgrid" style={{ gridTemplateColumns: 'minmax(118px, 1.8fr) repeat(7, minmax(30px, 1fr)) 40px' }}>
-          <span />
+        <div className="hgrid week">
+          <span className="corner" />
           {days.map((d) => (
             <span key={d.key} className="text-center text-xs" style={{ color: '#6B5414' }}>
               {WEEKDAYS_SHORT[d.date.getDay()][0]}
             </span>
           ))}
-          <span />
+          <span className="corner" />
           {habits.map((h, i) => (
             <HabitWeekRow key={h.id} i={i} HName={HName} days={days} habitId={h.id} done={s.per[i].done} of={s.per[i].of} openDay={openDay} />
           ))}
@@ -420,6 +421,15 @@ function HabitsPage({ range, days, openDay }: P & { range: Range }) {
 
 type HN = (p: { i: number }) => ReactNode;
 
+/**
+ * Where a piece of habit row `i` goes when the Week grid is narrow (a phone).
+ * There the grid is seven day columns, and each habit takes two lines: its name
+ * (0) and total (1) on the first, its seven day dots (2) on the second. The
+ * stylesheet reads --o only at that width; wider, the pieces keep their own
+ * order, name then dots then total, on one line.
+ */
+const weekOrder = (i: number, piece: 0 | 1 | 2) => ({ '--o': (i + 1) * 3 + piece }) as CSSProperties;
+
 function HabitWeekRow({ i, HName, days, habitId, done, of, openDay }: { i: number; HName: HN; days: DayInfo[]; habitId: string; done: number; of: number; openDay: (d: DayInfo) => void }) {
   return (
     <>
@@ -427,12 +437,12 @@ function HabitWeekRow({ i, HName, days, habitId, done, of, openDay }: { i: numbe
       {days.map((d) => {
         const on = d.state === 'past' && d.entry.habits_done.includes(habitId);
         return (
-          <button key={d.key} type="button" className="border-none bg-transparent p-0" disabled={d.state !== 'past'} onClick={() => openDay(d)} aria-label={d.date.toDateString()} style={{ minHeight: 32 }}>
+          <button key={d.key} type="button" className="hday border-none bg-transparent p-0" disabled={d.state !== 'past'} onClick={() => openDay(d)} aria-label={d.date.toDateString()} style={weekOrder(i, 2)}>
             <span className={'tick ' + (on ? 'on' : d.state === 'past' ? 'off' : d.state)}>{on && <Check size={14} />}</span>
           </button>
         );
       })}
-      <span className="cnt">
+      <span className="cnt" style={weekOrder(i, 1)}>
         {done}/{of}
       </span>
     </>

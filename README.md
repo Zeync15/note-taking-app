@@ -7,7 +7,7 @@ Two folders keep the app honest. [design/](design/) says what the app should be;
 | In `design/` | What it holds |
 |---|---|
 | [SPEC.md](design/SPEC.md) | What the app is and how it behaves: screens, colours, type, data, build order. |
-| [LAYOUTS.md](design/LAYOUTS.md) | Where things sit on each screen on the iPhone 17 and iPad 11, upright and sideways, including what is not right yet. |
+| [LAYOUTS.md](design/LAYOUTS.md) | Where things sit on each screen on the iPhone 17 (upright) and the iPad 11 (upright and sideways), including what is not right yet. |
 | [FIXES-01.md](design/FIXES-01.md), [FIXES-02.md](design/FIXES-02.md) | Decisions from the two rounds of iPad testing. |
 | [prototype/](design/prototype/notebook-prototype.html) | The working prototype: the reference for behaviour and timings. |
 | [canvas/](design/canvas/README.md) | A dated copy of the design canvas: one file per board. For reading and comparing; the live canvas is linked from its README. |
@@ -64,7 +64,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 
 ## UI audit
 
-`pnpm ui-audit` screenshots every screen at five sizes (the owner's iPhone 17 at 402 × 874 and iPad 11 at 820 × 1180, each upright and sideways, plus a desktop window as an extra), in light and dark mode, measures what can be measured, and builds one page that shows each finding beside its screenshot: `ui-audit/report/index.html`. Open it straight from disk. The report's theme button switches the page and the screenshots together, so "Dark theme" shows the app as captured in dark mode.
+`pnpm ui-audit` screenshots every screen at four sizes (the owner's iPhone 17 upright at 402 × 874, the iPad 11 upright and sideways at 820 × 1180, and a desktop window as an extra), in light and dark mode, measures what can be measured, and builds one page that shows each finding beside its screenshot: `ui-audit/report/index.html`. Open it straight from disk. The report's theme button switches the page and the screenshots together, so "Dark theme" shows the app as captured in dark mode.
 
 ```bash
 pnpm exec playwright install webkit   # once per machine
@@ -73,14 +73,14 @@ pnpm ui-audit --theme=light           # one theme, about half that
 pnpm ui-audit --only=journal          # screens whose id contains "journal"
 pnpm ui-audit --device=phone-portrait # one size
 pnpm ui-audit:review                  # open the report with Accept, Reject and feedback
-pnpm ui-audit:mark F002 fixed --pr=<link> --note="what the rerun showed"
+pnpm ui-audit:mark F002 fixed --note="what the rerun showed"
 ```
 
 **How it works.** The script starts the app in local mode on port 4517, so there is no sign-in, and fills it with fixed data under a pinned clock (Saturday 14 November 2026). Two runs of the same code therefore give identical screenshots, and the report says how many changed since the last run. It drives WebKit through Playwright, the closest thing to iPad Safari on Windows. Nothing under `src/` is involved.
 
 | File | What it holds |
 |---|---|
-| `scripts/ui-audit/devices.mjs` | The five sizes. Change them here if the devices change; an iPad Pro 11-inch (M4 or later) is 834 × 1210. |
+| `scripts/ui-audit/devices.mjs` | The four sizes, and the ones no longer captured. Change them here if the devices change; an iPad Pro 11-inch (M4 or later) is 834 × 1210. The iPhone held sideways was dropped on 15 November 2026: it is not a layout this app is meant for. |
 | `scripts/ui-audit/screens.mjs` | Every screen and state captured, and how to reach it (open a menu, scroll to the end). Add new screens here. |
 | `scripts/ui-audit/seed.mjs` | The fixed journal days, ink and to-do lists. |
 | `scripts/ui-audit/checks.mjs` | The automatic checks: page scrolls sideways, control cut off, text clipped, controls overlapping, tap target under 44px. |
@@ -98,13 +98,16 @@ pnpm ui-audit:mark F002 fixed --pr=<link> --note="what the rerun showed"
 
 **Giving feedback in the report.** `pnpm ui-audit:review` opens the report at http://localhost:4518 with three buttons on every finding (Accept, Reject, Undecided) and a "Your feedback" box. Each choice is saved into `ui-audit/findings.json` as it is made: the finding's `status`, and your words in its `feedback` field. Feedback is the owner's instruction and wins over `suggestedFix`. Opened from disk, the same report is read-only and shows the feedback as text. The command only listens on this computer and stops with Ctrl+C; `scripts/ui-audit/review.mjs` is the whole of it.
 
-**Tracing a finding.** Every finding carries a `history`: one dated line each time it is found, accepted, rejected, given feedback, re-rated, updated or fixed, with the commit the repo was at. Review mode and `pnpm ui-audit:mark` write these lines; nothing else should change a status. A fix is recorded after it is committed, with the pull request and a note of what the rerun showed, which `mark` insists on:
+**Tracing a finding.** Every finding carries a `history`: one dated line each time it is found, accepted, rejected, given feedback, re-rated, updated or fixed, with the commit the repo was at. Review mode and `pnpm ui-audit:mark` write these lines; nothing else should change a status. A fix is recorded after it is committed and before its pull request is opened, with a note of what the rerun showed, which `mark` insists on:
 
 ```bash
-pnpm ui-audit:mark F002 fixed --pr=https://github.com/owner/repo/pull/12 --note="Rerun no longer flags the switch; buttons are 44px tall."
+pnpm ui-audit:mark F002 fixed --note="Rerun no longer flags the switch; buttons are 44px tall."
+pnpm ui-audit    # saves the after pictures and logs the run
 ```
 
-A fixed finding stays on the Findings tab as "Fixed, waiting for merge" until its pull request is merged. Once the commit recorded with the fix is part of `main`, the next `pnpm ui-audit` or `pnpm ui-audit:review` adds a "merged" line to its history and it moves to the **Done** tab, keeping its before and after pictures. This reads the local copy of `origin/main`, so fetch first.
+Commit that record on the same branch, then open the pull request. **One pull request per round of fixes is all there is**: it carries the fix and its record, and nothing has to be added after it is merged.
+
+A fixed finding shows on the Findings tab as "Fixed, waiting for merge" until its pull request is merged, and then on the **Done** tab with its before and after pictures. "Merged" is never written down. Each time the report is built, the scripts ask git whether the commit recorded with the fix is part of `main`; if it is, the finding is done, and the merge's date and pull request link are read from GitHub's merge commit and shown as the last line of its history. This reads the local copy of `origin/main`, so fetch first.
 
 The report shows the history as a timeline on each finding, and its Runs tab lists every full run from `ui-audit/runs.json`, so the counts can be followed from the first run onwards. Together with the before and after pictures, a finding can be traced from the run that found it to the pull request that closed it. Whole-app screenshots from earlier runs are not kept; to see an old version, check out its commit and run the audit.
 
@@ -112,9 +115,9 @@ The report shows the history as a timeline on each finding, and its Runs tab lis
 
 A finding that is still open, but that the latest run no longer detects, shows "Before" beside "Now, in the latest run". That only happens at sizes listed in the finding's `measuredOn`, the sizes where the script has itself detected it; at a size where it was logged by eye, the script's silence proves nothing.
 
-**Review flow.** The checks only raise candidates. After a run, each screenshot is looked at, and every candidate either joins a finding in `findings.json` (through its `fingerprints`) or goes into `ignored` with a reason; the report's "Checks to review" tab lists whatever is left. A finding starts as `proposed`, becomes `open` once accepted, and `fixed` when a rerun no longer detects it and the after image matches its `expected` line. `rejected` findings stay in the file so they are not raised again.
+**Review flow.** The checks only raise candidates. After a run, each screenshot is looked at, and every candidate either joins a finding in `findings.json` (through its `fingerprints`) or goes into `ignored` with a reason; the report's "Checks to review" tab lists whatever is left. A finding starts as `proposed`, becomes `open` once accepted, and `fixed` when a rerun no longer detects it and the after image matches its `expected` line. `rejected` findings stay in the file so they are not raised again. In the report each finding sits on exactly one tab: **Findings** for what is still to do (proposed, accepted, or fixed and waiting for its merge), **Done** for merged fixes, and **Rejected** for what the owner decided not to fix. In review mode a rejected finding can be brought back by setting it to Undecided or Accept.
 
-**Severity.** High: something cannot be used (a control is hidden, covered or cut off), or the screen looks broken at a glance (things overlapping, cut off or out of line). Medium: everything works and nothing looks broken, but it is cramped or awkward. Low: polish most people would not notice, such as a tap target a few pixels under 44. How often a size is used does not lower the severity; a broken layout on a phone held sideways is still high.
+**Severity.** High: something cannot be used (a control is hidden, covered or cut off), or the screen looks broken at a glance (things overlapping, cut off or out of line). Medium: everything works and nothing looks broken, but it is cramped or awkward. Low: polish most people would not notice, such as a tap target a few pixels under 44. How often a size is used does not lower the severity; a broken layout on the phone is as serious as one on the iPad.
 
 **When to run it.** Before opening a pull request for any branch that changes what is on screen, so a broken layout is fixed in the same pull request and the before and after images can go in its description.
 

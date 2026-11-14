@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { CHECKS } from './checks.mjs';
 
-export async function buildReport({ manifest, findings, ignored = [], runs = [], outDir, evidenceDir }) {
+export async function buildReport({ manifest, findings, ignored = [], merged = {}, runs = [], outDir, evidenceDir }) {
   const withEvidence = findings.map((f) => {
     const evidence = {};
     for (const d of f.devices ?? []) {
@@ -17,7 +17,8 @@ export async function buildReport({ manifest, findings, ignored = [], runs = [],
       };
       evidence[d] = { before: at(`before-${d}`), after: at(`after-${d}`), beforeDark: at(`before-${d}-dark`), afterDark: at(`after-${d}-dark`) };
     }
-    return { ...f, evidence };
+    // `merged` is worked out from git when the report is built: the fix is in main. It is never stored.
+    return { ...f, evidence, merged: merged[f.id] ?? null };
   });
   const data = { project: 'Ze Yen Notebook', run: manifest, findings: withEvidence, ignored, runs, checks: CHECKS };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
@@ -99,7 +100,6 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .empty { padding: 40px 20px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
 
 .finding { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-.finding.rejected { opacity: .6; }
 @media (max-width: 820px) { .finding { grid-template-columns: minmax(0, 1fr); } }
 .shots-pane { min-width: 0; }
 .dev-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -243,7 +243,8 @@ details.aside .check { opacity: .8; }
   var run = D.run, devices = run.devices, screens = run.screens, shots = run.shots, findings = D.findings;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var dev = function (id) { return devices.find(function (d) { return d.id === id; }); };
+  // Sizes the audit no longer captures are still known by name, so older findings and pictures read correctly.
+  var dev = function (id) { return devices.concat(run.retired || []).find(function (d) { return d.id === id; }); };
   var scr = function (id) { return screens.find(function (s) { return s.id === id; }); };
   var theme = null;
   try { theme = localStorage.getItem('ui-audit-theme'); } catch (e) {}
@@ -258,16 +259,12 @@ details.aside .check { opacity: .8; }
   var screenName = function (id) { var s = scr(id); return s ? s.group + ' · ' + s.title : id; };
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var active = function (f) { return f.status === 'proposed' || f.status === 'open'; };
-  // Done means fixed and merged: the last of its fixed / merged / reopened events is "merged".
-  var isDone = function (f) {
-    if (f.status !== 'fixed') return false;
-    var h = f.history || [];
-    for (var i = h.length - 1; i >= 0; i--) {
-      if (h[i].event === 'merged') return true;
-      if (h[i].event === 'fixed' || h[i].event === 'reopened') return false;
-    }
-    return false;
-  };
+  // Done means fixed and merged. "Merged" is not stored: it was worked out from git when this report was built.
+  var isDone = function (f) { return f.status === 'fixed' && !!f.merged; };
+  var isRejected = function (f) { return f.status === 'rejected'; };
+  // Each finding lives on exactly one tab: Findings (still to do), Done or Rejected.
+  var isToDo = function (f) { return !isDone(f) && !isRejected(f); };
+  var homeTab = function (f) { return isDone(f) ? 'done' : isRejected(f) ? 'rejected' : 'findings'; };
   var statusLabel = function (f) { return isDone(f) ? 'Done' : f.status === 'fixed' ? 'Fixed, waiting for merge' : ({ proposed: 'Proposed', open: 'Accepted', rejected: 'Rejected' })[f.status] || f.status; };
 
   // Which checks are already tied to a finding, or set aside with a reason.
@@ -349,8 +346,9 @@ details.aside .check { opacity: .8; }
 
   // ── tabs ──
   var views = [
-    { id: 'findings', label: 'Findings', n: function () { return findings.filter(function (f) { return !isDone(f); }).length; }, draw: drawFindings },
+    { id: 'findings', label: 'Findings', n: function () { return findings.filter(isToDo).length; }, draw: drawFindings },
     { id: 'done', label: 'Done', n: function () { return findings.filter(isDone).length; }, draw: drawDone },
+    { id: 'rejected', label: 'Rejected', n: function () { return findings.filter(isRejected).length; }, draw: drawRejected },
     { id: 'screens', label: 'Screens', n: screens.length, draw: drawScreens },
     { id: 'checks', label: 'Checks to review', n: groupChecks(unreviewed).length, draw: drawChecks },
     { id: 'runs', label: 'Runs', n: (D.runs || []).length, draw: drawRuns },
@@ -363,10 +361,12 @@ details.aside .check { opacity: .8; }
     return /^https?:\\/\\//.test(pr) ? '<a href="' + esc(pr) + '" target="_blank" rel="noopener">' + esc(pr.replace(/^https?:\\/\\/(www\\.)?/, '')) + '</a>' : esc(pr);
   };
   function timeline(f) {
-    var h = f.history || [];
+    var h = (f.history || []).slice();
+    // The merge is read from git, not stored, so it is added here as the last line.
+    if (isDone(f)) h.push({ at: f.merged.at, event: 'merged', commit: f.merged.commit, pr: f.merged.pr, note: 'The fix is in main.' });
     if (!h.length) return '';
     return '<div class="field"><dt>History</dt><dd><ol class="hist">' + h.map(function (x) {
-      return '<li><span class="when">' + esc(day(x.at)) + '</span><span><b>' + esc(EVENTS[x.event] || x.event) + '</b>' +
+      return '<li><span class="when">' + esc(x.at ? day(x.at) : '') + '</span><span><b>' + esc(EVENTS[x.event] || x.event) + '</b>' +
         (x.note ? ': ' + esc(x.note) : '') +
         (x.commit || x.pr ? ' <span class="at">' + (x.commit ? 'at commit <code>' + esc(x.commit) + '</code>' : '') + (x.pr ? (x.commit ? ', ' : '') + link(x.pr) : '') + '</span>' : '') +
         '</span></li>';
@@ -450,30 +450,40 @@ details.aside .check { opacity: .8; }
     var sel = function (key, label, options) {
       return '<label>' + label + ' <select data-filter="' + key + '">' + opt('all', 'All', filter[key]) + options.map(function (o) { return opt(o[0], o[1], filter[key]); }).join('') + '</select></label>';
     };
-    var pool = findings.filter(function (f) { return !isDone(f); }); // merged fixes live on the Done tab
+    var pool = findings.filter(isToDo); // merged fixes live on the Done tab, rejected findings on the Rejected tab
+    if (filter.status === 'rejected') filter.status = 'all';
     var usedScreens = screens.filter(function (s) { return pool.some(function (f) { return f.screen === s.id; }); });
     var list = pool.filter(function (f) {
       return (filter.status === 'all' || f.status === filter.status) && (filter.severity === 'all' || f.severity === filter.severity) &&
         (filter.device === 'all' || (f.devices || []).indexOf(filter.device) >= 0) && (filter.screen === 'all' || f.screen === filter.screen);
     });
     var html = '<div class="filters">' +
-      sel('status', 'Status', [['proposed', 'Proposed'], ['open', 'Accepted'], ['fixed', 'Fixed, waiting for merge'], ['rejected', 'Rejected']]) +
+      sel('status', 'Status', [['proposed', 'Proposed'], ['open', 'Accepted'], ['fixed', 'Fixed, waiting for merge']]) +
       sel('severity', 'Severity', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]) +
       sel('device', 'Size', devices.map(function (d) { return [d.id, d.name]; })) +
       sel('screen', 'Screen', usedScreens.map(function (s) { return [s.id, screenName(s.id)]; })) +
       '<span class="shown">' + list.length + ' of ' + pool.length + ' shown</span></div>' +
       '<p class="intro"><b>High:</b> something cannot be used, or the screen looks broken at a glance. <b>Medium:</b> everything works and nothing looks broken, but it is cramped or awkward. <b>Low:</b> polish most people would not notice.</p>';
     if (!findings.length) html += '<div class="empty">No findings recorded yet. The Screens tab has every screenshot, and Checks to review lists what the script flagged.</div>';
-    else if (!pool.length) html += '<div class="empty">Nothing left to do. Every finding is on the Done tab.</div>';
+    else if (!pool.length) html += '<div class="empty">Nothing left to do. Every finding is on the Done or Rejected tab.</div>';
     else if (!list.length) html += '<div class="empty">Nothing matches these filters.</div>';
     html += list.map(card).join('');
     $('view').innerHTML = html;
   }
   function drawDone() {
-    var mergedAt = function (f) { var h = f.history || []; for (var i = h.length - 1; i >= 0; i--) if (h[i].event === 'merged') return h[i].at; return ''; };
+    var mergedAt = function (f) { return (f.merged && f.merged.at) || ''; };
     var list = findings.filter(isDone).sort(function (a, b) { return mergedAt(a) < mergedAt(b) ? 1 : -1; });
     var html = '<p class="intro">Findings whose fix has been merged into main, newest first. Each keeps its before and after pictures and its history. If one comes back in a later run it is flagged here and can be reopened.</p>';
     if (!list.length) html += '<div class="empty">Nothing here yet. A finding moves here once the pull request that fixed it is merged.</div>';
+    html += list.map(card).join('');
+    $('view').innerHTML = html;
+  }
+  function drawRejected() {
+    var rejectedAt = function (f) { var h = f.history || []; for (var i = h.length - 1; i >= 0; i--) if (h[i].event === 'rejected') return h[i].at; return ''; };
+    var list = findings.filter(isRejected).sort(function (a, b) { return rejectedAt(a) < rejectedAt(b) ? 1 : -1; });
+    var html = '<p class="intro">Findings you decided not to fix, newest first, each with the reason in its history. They are kept so the same thing is not raised again.' +
+      (review ? ' To bring one back, set it to Undecided or Accept.' : '') + '</p>';
+    if (!list.length) html += '<div class="empty">Nothing has been rejected.</div>';
     html += list.map(card).join('');
     $('view').innerHTML = html;
   }
@@ -695,7 +705,7 @@ details.aside .check { opacity: .8; }
     if (ed) { lb.device = ed.dataset.evdev; return drawPicture(); }
     if (e.target.closest('[data-latest]')) return openShot(byId(lb.fid).screen, lb.device);
     var go = e.target.closest('[data-goto]');
-    if (go) { closeShot(); filter = { status: 'all', severity: 'all', device: 'all', screen: 'all' }; show(isDone(byId(go.dataset.goto)) ? 'done' : 'findings'); var el = $(go.dataset.goto); if (el) el.scrollIntoView({ block: 'start' }); }
+    if (go) { closeShot(); filter = { status: 'all', severity: 'all', device: 'all', screen: 'all' }; show(homeTab(byId(go.dataset.goto))); var el = $(go.dataset.goto); if (el) el.scrollIntoView({ block: 'start' }); }
   });
   document.addEventListener('keydown', function (e) {
     if ($('lb').hidden) return;

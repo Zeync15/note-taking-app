@@ -117,35 +117,54 @@ export function noteMeasured(findings, manifest) {
   return grew;
 }
 
-/** A finding is done once its fix is merged: the last of its fixed / merged / reopened events is "merged". */
-export function isDone(finding) {
-  if (finding.status !== 'fixed') return false;
-  const last = [...(finding.history ?? [])].reverse().find((h) => ['fixed', 'merged', 'reopened'].includes(h.event));
-  return last?.event === 'merged';
+/**
+ * Whether a fixed finding's fix has reached main, worked out from git every time
+ * the report is built. Nothing is written back, so one pull request is enough:
+ * it carries the fix and its record, and once it is merged the finding shows as
+ * done. Returns the merge's commit, date and pull request link, or null.
+ *
+ * It reads the local copy of origin/main, so fetch first.
+ */
+export function mergeInfo(finding) {
+  if (finding.status !== 'fixed') return null;
+  const fix = [...(finding.history ?? [])].reverse().find((h) => h.event === 'fixed');
+  if (!fix?.commit) return null;
+  const main = git('rev-parse --verify --quiet origin/main') ? 'origin/main' : 'main';
+  let inMain = true;
+  try {
+    execSync(`git merge-base --is-ancestor ${fix.commit} ${main}`, { cwd: ROOT, stdio: 'ignore' });
+  } catch {
+    inMain = false;
+  }
+  if (!inMain) {
+    // A squash merge gives the fix a new commit. Then go by the record itself: is it marked fixed on main?
+    try {
+      const onMain = JSON.parse(execSync(`git show ${main}:ui-audit/findings.json`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+      if (onMain.findings?.find((f) => f.id === finding.id)?.status !== 'fixed') return null;
+    } catch {
+      return null;
+    }
+    return { commit: git(`rev-parse --short ${main}`), at: null, pr: null };
+  }
+  // The first merge commit on main that brought the fix in dates the merge, and GitHub's names the pull request.
+  const [commit, at, ...subject] = git(`log --ancestry-path --merges --reverse "--format=%h %cI %s" ${fix.commit}..${main}`).split('\n')[0].split(' ');
+  const number = /Merge pull request #(\d+)/.exec(subject.join(' '))?.[1];
+  const repo = git('remote get-url origin').replace(/\.git$/, '');
+  return {
+    commit: commit || git(`rev-parse --short ${main}`),
+    at: at ? new Date(at).toISOString() : null,
+    pr: number && repo.startsWith('https://') ? `${repo}/pull/${number}` : null,
+  };
 }
 
-/**
- * Notice fixes that have reached main: for each fixed finding, if the commit
- * recorded with its fix is now part of main, add a "merged" line to its
- * history. That moves it to the report's Done tab. It reads the local copy of
- * origin/main, so fetch first. Returns true if anything was added.
- */
-export function noteMerged(findings) {
-  const main = git('rev-parse --verify --quiet origin/main') ? 'origin/main' : 'main';
-  let changed = false;
+/** Each fixed finding whose fix is in main, by id. */
+export function merges(findings) {
+  const out = {};
   for (const f of findings) {
-    if (f.status !== 'fixed' || isDone(f)) continue;
-    const fix = [...(f.history ?? [])].reverse().find((h) => h.event === 'fixed');
-    if (!fix?.commit) continue;
-    try {
-      execSync(`git merge-base --is-ancestor ${fix.commit} ${main}`, { cwd: ROOT, stdio: 'ignore' });
-    } catch {
-      continue; // not in main yet, or the commit is unknown here
-    }
-    addHistory(f, 'merged', { commit: git(`rev-parse --short ${main}`), note: 'The fix is in main.' });
-    changed = true;
+    const info = mergeInfo(f);
+    if (info) out[f.id] = info;
   }
-  return changed;
+  return out;
 }
 
 export const loadRuns = () => readJson(RUNS, []);

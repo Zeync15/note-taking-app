@@ -55,6 +55,9 @@ export async function checkPictures({ manifest, findings }) {
     if (!manifest.screens.some((s) => s.id === f.screen)) problems.push(`${f.id} names a screen that does not exist: ${f.screen}.`);
     for (const deviceId of f.devices ?? []) {
       const device = manifest.devices.find((d) => d.id === deviceId);
+      // A size the audit no longer captures: what was recorded at it stays, and nothing new is expected.
+      const retired = !device && (manifest.retired ?? []).some((d) => d.id === deviceId);
+      if (retired) continue;
       if (!device) {
         problems.push(`${f.id} names a size that does not exist: ${deviceId}.`);
         continue;
