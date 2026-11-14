@@ -1,7 +1,7 @@
 // Builds ui-audit/report/index.html: one self-contained page (data inlined, no
 // network) with the findings, every screenshot and the checks still to review.
 // It opens straight from disk and can be hosted as a plain folder.
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { CHECKS } from './checks.mjs';
@@ -10,7 +10,11 @@ export async function buildReport({ manifest, findings, ignored = [], runs = [],
   const withEvidence = findings.map((f) => {
     const evidence = {};
     for (const d of f.devices ?? []) {
-      const at = (name) => (existsSync(path.join(evidenceDir, f.id, `${name}.webp`)) ? `evidence/${f.id}/${name}.webp` : null);
+      // The ?v= changes when the file does, so a browser never shows an old copy it has kept.
+      const at = (name) => {
+        const file = path.join(evidenceDir, f.id, `${name}.webp`);
+        return existsSync(file) ? `evidence/${f.id}/${name}.webp?v=${Math.round(statSync(file).mtimeMs).toString(36)}` : null;
+      };
       evidence[d] = { before: at(`before-${d}`), after: at(`after-${d}`), beforeDark: at(`before-${d}-dark`), afterDark: at(`after-${d}-dark`) };
     }
     return { ...f, evidence };
@@ -78,14 +82,19 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .stat span { font-size: 13px; color: var(--muted); }
 .stat small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; }
-.tab { min-height: 44px; padding: 0 14px; border: none; background: transparent; color: var(--muted); font-weight: 550; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
-.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+/* scrolls sideways on a narrow screen, and never up and down: nothing may hang below the row, or a scrollbar appears */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { min-height: 44px; padding: 0 14px; border: none; background: transparent; color: var(--muted); font-weight: 550; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
 .tab .n { margin-left: 6px; font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--sunk); color: var(--muted); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
 .filters label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-.filters select { min-height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+/* its own arrow, drawn 12px in from the edge; the browser's sits hard against it */
+.filters select { min-height: 36px; padding: 0 32px 0 10px; border: 1px solid var(--line); border-radius: 8px; background-color: var(--surface); -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 .filters .shown { margin-left: auto; font-size: 13px; color: var(--muted); }
 .empty { padding: 40px 20px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
 
@@ -97,6 +106,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .dev-tab { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 16px; background: transparent; font-size: 12.5px; color: var(--muted); }
 .dev-tab[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .pair { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.pair.stack { grid-template-columns: minmax(0, 1fr); } /* wide screens: before above after, so both stay large enough to read */
 .shot-btn { display: block; width: 100%; padding: 0; border: none; background: var(--sunk); border-radius: 10px; overflow: hidden; text-align: center; }
 .shot-btn img { display: block; max-width: 100%; max-height: 460px; margin: 0 auto; }
 .cap { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
@@ -122,7 +132,11 @@ dl { margin: 0; }
 .runs th, .runs td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
 .runs thead th { border-top: none; font-size: 12px; color: var(--muted); font-weight: 600; }
 .review-note { margin: 20px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--ok-bg); color: var(--ok); font-size: 14px; }
-.review-note[hidden] { display: none; }
+.review-note[hidden], .check-note[hidden] { display: none; }
+.review-note.stale { background: var(--medium-bg); color: var(--medium); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.review-note.stale[hidden] { display: none; }
+.check-note { margin: 20px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--high-bg); color: var(--high); font-size: 14px; }
+.check-note ul { margin: 6px 0 0; padding-left: 20px; }
 .review { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); }
 .decide { display: flex; flex-wrap: wrap; gap: 8px; }
 .decide button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 600; font-size: 14px; }
@@ -173,7 +187,8 @@ details.aside .check { opacity: .8; }
 .lb-bar .ghost { min-width: 44px; min-height: 44px; }
 .lb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
 .lb-stage { min-width: 0; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 20px; }
-.lb-frame { position: relative; flex: none; line-height: 0; box-shadow: var(--shadow); border-radius: 10px; }
+.lb-stage { cursor: zoom-out; } /* the empty space around the picture closes the viewer */
+.lb-frame { position: relative; flex: none; line-height: 0; box-shadow: var(--shadow); border-radius: 10px; cursor: default; }
 .lb-frame img { display: block; border-radius: 10px; max-width: calc(100vw - 380px); max-height: calc(100vh - 120px); width: auto; height: auto; }
 .box { position: absolute; border: 2px solid var(--mark); border-radius: 5px; pointer-events: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
 .box.flag { border-style: dashed; border-color: var(--flag); }
@@ -200,6 +215,8 @@ details.aside .check { opacity: .8; }
   <button class="ghost" id="theme" type="button"></button>
 </div></header>
 <main class="wrap">
+  <div class="check-note" id="check-note" hidden></div>
+  <p class="review-note stale" id="stale-note" hidden>The report has been rebuilt since this page loaded. <button class="ghost" type="button" id="reload">Reload to see it</button></p>
   <p class="review-note" id="review-note" hidden>Review mode. Accept or reject each finding and add your own words; every choice is saved into ui-audit/findings.json as you make it.</p>
   <section class="stats" id="stats" aria-label="Summary"></section>
   <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -233,9 +250,25 @@ details.aside .check { opacity: .8; }
   var isDark = function () { return theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   // The theme switch changes the report and the screenshots together: dark shows the app as captured in dark mode.
   var shot = function (s, d) { return (isDark() && shots[s + '|' + d + '|dark']) || shots[s + '|' + d]; };
+  // A screenshot's address carries its fingerprint, so a rerun that changes the picture changes the address
+  // and a browser can never show an old copy it has kept.
+  var u = function (x, which) { return x[which] + (x.hash ? '?v=' + x.hash : ''); };
+  var when = function (iso) { return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); };
+  var captured = function (x) { return x.at ? ' · captured ' + when(x.at) + (x.commit ? ' at ' + x.commit + (x.dirty ? ' + uncommitted changes' : '') : '') : ''; };
   var screenName = function (id) { var s = scr(id); return s ? s.group + ' · ' + s.title : id; };
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var active = function (f) { return f.status === 'proposed' || f.status === 'open'; };
+  // Done means fixed and merged: the last of its fixed / merged / reopened events is "merged".
+  var isDone = function (f) {
+    if (f.status !== 'fixed') return false;
+    var h = f.history || [];
+    for (var i = h.length - 1; i >= 0; i--) {
+      if (h[i].event === 'merged') return true;
+      if (h[i].event === 'fixed' || h[i].event === 'reopened') return false;
+    }
+    return false;
+  };
+  var statusLabel = function (f) { return isDone(f) ? 'Done' : f.status === 'fixed' ? 'Fixed, waiting for merge' : ({ proposed: 'Proposed', open: 'Accepted', rejected: 'Rejected' })[f.status] || f.status; };
 
   // Which checks are already tied to a finding, or set aside with a reason.
   // A pattern is a fingerprint ("screen|check|element") where * stands for anything.
@@ -291,7 +324,7 @@ details.aside .check { opacity: .8; }
     try { localStorage.setItem('ui-audit-theme', theme); } catch (e) {}
     applyTheme();
     if (current) show(current);
-    if (!$('lb').hidden) drawShot();
+    if (!$('lb').hidden) drawLb();
   };
   themeBtn.onclick = function () { setTheme(isDark() ? 'light' : 'dark'); };
   applyTheme();
@@ -308,7 +341,7 @@ details.aside .check { opacity: .8; }
    $('stats').innerHTML =
     stat(taken.length, 'Screenshots', screens.length + ' screens × ' + devices.length + ' sizes' + ((run.themes || []).length > 1 ? ' × light and dark' : '') + (skipped ? ', ' + skipped + ' with nothing to scroll' : '') + (failed ? ', ' + failed + ' failed' : '')) +
     stat(count('proposed') + count('open'), 'Findings to fix', count('proposed') + ' proposed, ' + count('open') + ' accepted') +
-    stat(count('fixed'), 'Fixed', count('rejected') + ' rejected') +
+    stat(findings.filter(isDone).length, 'Done', (count('fixed') - findings.filter(isDone).length) + ' fixed and waiting for merge, ' + count('rejected') + ' rejected') +
     stat(groupChecks(unreviewed).length, 'Checks to review', 'Flagged by the script, not yet looked at') +
     (compared.length ? stat(changed, 'Changed since last run', 'of ' + compared.length + ' compared') : '');
   }
@@ -316,7 +349,8 @@ details.aside .check { opacity: .8; }
 
   // ── tabs ──
   var views = [
-    { id: 'findings', label: 'Findings', n: findings.length, draw: drawFindings },
+    { id: 'findings', label: 'Findings', n: function () { return findings.filter(function (f) { return !isDone(f); }).length; }, draw: drawFindings },
+    { id: 'done', label: 'Done', n: function () { return findings.filter(isDone).length; }, draw: drawDone },
     { id: 'screens', label: 'Screens', n: screens.length, draw: drawScreens },
     { id: 'checks', label: 'Checks to review', n: groupChecks(unreviewed).length, draw: drawChecks },
     { id: 'runs', label: 'Runs', n: (D.runs || []).length, draw: drawRuns },
@@ -324,7 +358,7 @@ details.aside .check { opacity: .8; }
 
   // ── history: what happened to a finding, and every full run of the audit ──
   var day = function (iso) { return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
-  var EVENTS = { found: 'Found', accepted: 'Accepted', rejected: 'Rejected', undecided: 'Set back to undecided', reopened: 'Reopened', feedback: 'Feedback', severity: 'Severity changed', updated: 'Updated', fixed: 'Fixed' };
+  var EVENTS = { found: 'Found', accepted: 'Accepted', rejected: 'Rejected', undecided: 'Set back to undecided', reopened: 'Reopened', feedback: 'Feedback', severity: 'Severity changed', updated: 'Updated', fixed: 'Fixed', merged: 'Merged' };
   var link = function (pr) {
     return /^https?:\\/\\//.test(pr) ? '<a href="' + esc(pr) + '" target="_blank" rel="noopener">' + esc(pr.replace(/^https?:\\/\\/(www\\.)?/, '')) + '</a>' : esc(pr);
   };
@@ -343,14 +377,14 @@ details.aside .check { opacity: .8; }
     var html = '<p class="intro">Every full run of the audit, newest first. Runs limited to some screens, sizes or one theme are not logged.</p>';
     if (!runs.length) html += '<div class="empty">No full run has been logged yet.</div>';
     else {
-      html += '<div class="tablewrap"><table class="runs"><thead><tr><th>When</th><th>Commit</th><th>Screenshots</th><th>Changed</th><th>Proposed</th><th>Accepted</th><th>Fixed</th><th>Rejected</th></tr></thead><tbody>' +
+      html += '<div class="tablewrap"><table class="runs"><thead><tr><th>When</th><th>Commit</th><th>Screenshots</th><th>Changed</th><th>Proposed</th><th>Accepted</th><th>Fixed, not merged</th><th>Done</th><th>Rejected</th></tr></thead><tbody>' +
         runs.map(function (r) {
           var f = r.findings || {};
           return '<tr><td>' + esc(new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })) + '</td>' +
             '<td><code>' + esc(r.commit || '') + '</code>' + (r.dirty ? ' + changes' : '') + '<br><span class="at">' + esc(r.branch || '') + '</span></td>' +
             '<td>' + esc(r.screenshots) + (r.failed ? ' (' + esc(r.failed) + ' failed)' : '') + '</td>' +
             '<td>' + (r.changed === null || r.changed === undefined ? 'First run' : esc(r.changed)) + '</td>' +
-            '<td>' + esc(f.proposed || 0) + '</td><td>' + esc(f.open || 0) + '</td><td>' + esc(f.fixed || 0) + '</td><td>' + esc(f.rejected || 0) + '</td></tr>';
+            '<td>' + esc(f.proposed || 0) + '</td><td>' + esc(f.open || 0) + '</td><td>' + esc(f.fixed || 0) + '</td><td>' + esc(f.done || 0) + '</td><td>' + esc(f.rejected || 0) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }
     $('view').innerHTML = html;
@@ -358,6 +392,7 @@ details.aside .check { opacity: .8; }
 
   // ── review mode: only when served by "pnpm ui-audit:review", which can save ──
   var review = false;
+  var builtAt = null; // when the report this page shows was built, as the review server reports it
   var drafts = {};  // finding id -> feedback typed but not yet saved
   var notices = {}; // finding id -> { text, err } shown beside its Save button
   var byId = function (id) { return findings.find(function (f) { return f.id === id; }); };
@@ -376,6 +411,7 @@ details.aside .check { opacity: .8; }
       f.history = saved.history;
       delete drafts[id];
       notices[id] = { text: 'Saved to findings.json' };
+      if (saved.built) builtAt = saved.built; // this page's own save rebuilt the report; that is not a reason to reload
     }, function (e) {
       notices[id] = { text: 'Not saved: ' + e.message, err: true };
     }).then(function () { drawStats(); if (current) show(current); });
@@ -396,10 +432,10 @@ details.aside .check { opacity: .8; }
   }
   var current = null;
   function show(id) {
-    var v = views.find(function (x) { return x.id === id; }) || views[findings.length ? 0 : 1];
+    var v = views.find(function (x) { return x.id === id; }) || views.find(function (x) { return x.id === (findings.length ? 'findings' : 'screens'); });
     current = v.id;
     $('tabs').innerHTML = views.map(function (x) {
-      return '<button class="tab" role="tab" type="button" data-view="' + x.id + '" aria-selected="' + (x.id === v.id) + '">' + x.label + '<span class="n">' + x.n + '</span></button>';
+      return '<button class="tab" role="tab" type="button" data-view="' + x.id + '" aria-selected="' + (x.id === v.id) + '">' + x.label + '<span class="n">' + (typeof x.n === 'function' ? x.n() : x.n) + '</span></button>';
     }).join('');
     v.draw();
     try { history.replaceState(null, '', '#' + v.id); } catch (e) {}
@@ -414,50 +450,75 @@ details.aside .check { opacity: .8; }
     var sel = function (key, label, options) {
       return '<label>' + label + ' <select data-filter="' + key + '">' + opt('all', 'All', filter[key]) + options.map(function (o) { return opt(o[0], o[1], filter[key]); }).join('') + '</select></label>';
     };
-    var usedScreens = screens.filter(function (s) { return findings.some(function (f) { return f.screen === s.id; }); });
-    var list = findings.filter(function (f) {
+    var pool = findings.filter(function (f) { return !isDone(f); }); // merged fixes live on the Done tab
+    var usedScreens = screens.filter(function (s) { return pool.some(function (f) { return f.screen === s.id; }); });
+    var list = pool.filter(function (f) {
       return (filter.status === 'all' || f.status === filter.status) && (filter.severity === 'all' || f.severity === filter.severity) &&
         (filter.device === 'all' || (f.devices || []).indexOf(filter.device) >= 0) && (filter.screen === 'all' || f.screen === filter.screen);
     });
     var html = '<div class="filters">' +
-      sel('status', 'Status', [['proposed', 'Proposed'], ['open', 'Accepted'], ['fixed', 'Fixed'], ['rejected', 'Rejected']]) +
+      sel('status', 'Status', [['proposed', 'Proposed'], ['open', 'Accepted'], ['fixed', 'Fixed, waiting for merge'], ['rejected', 'Rejected']]) +
       sel('severity', 'Severity', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]) +
       sel('device', 'Size', devices.map(function (d) { return [d.id, d.name]; })) +
       sel('screen', 'Screen', usedScreens.map(function (s) { return [s.id, screenName(s.id)]; })) +
-      '<span class="shown">' + list.length + ' of ' + findings.length + ' shown</span></div>' +
+      '<span class="shown">' + list.length + ' of ' + pool.length + ' shown</span></div>' +
       '<p class="intro"><b>High:</b> something cannot be used, or the screen looks broken at a glance. <b>Medium:</b> everything works and nothing looks broken, but it is cramped or awkward. <b>Low:</b> polish most people would not notice.</p>';
     if (!findings.length) html += '<div class="empty">No findings recorded yet. The Screens tab has every screenshot, and Checks to review lists what the script flagged.</div>';
+    else if (!pool.length) html += '<div class="empty">Nothing left to do. Every finding is on the Done tab.</div>';
     else if (!list.length) html += '<div class="empty">Nothing matches these filters.</div>';
     html += list.map(card).join('');
     $('view').innerHTML = html;
   }
+  function drawDone() {
+    var mergedAt = function (f) { var h = f.history || []; for (var i = h.length - 1; i >= 0; i--) if (h[i].event === 'merged') return h[i].at; return ''; };
+    var list = findings.filter(isDone).sort(function (a, b) { return mergedAt(a) < mergedAt(b) ? 1 : -1; });
+    var html = '<p class="intro">Findings whose fix has been merged into main, newest first. Each keeps its before and after pictures and its history. If one comes back in a later run it is flagged here and can be reopened.</p>';
+    if (!list.length) html += '<div class="empty">Nothing here yet. A finding moves here once the pull request that fixed it is merged.</div>';
+    html += list.map(card).join('');
+    $('view').innerHTML = html;
+  }
   var STATUS = { proposed: 'Proposed', open: 'Accepted', fixed: 'Fixed', rejected: 'Rejected' };
+  // The pictures a finding shows at one size: its saved "before", then its saved
+  // "after" once fixed. A finding not yet recorded as fixed, but which the latest
+  // run no longer detects at this size, shows that run's screenshot as "now".
+  // Only at a size where the script has itself detected the finding (measuredOn). At a
+  // size where it was logged by eye, silence from the script proves nothing.
+  function goneOn(f, d) {
+    return active(f) && (f.measuredOn || []).indexOf(d) >= 0 && !allChecks.some(function (x) { return x.j.finding === f && x.device === d; });
+  }
+  function pictures(f, d) {
+    var all = (f.evidence || {})[d] || {};
+    var ev = isDark() && (all.beforeDark || all.afterDark) ? { before: all.beforeDark, after: all.afterDark } : all;
+    var s = shot(f.screen, d), name = (dev(d) || {}).name || d, list = [];
+    var now = !!(s && s.file);
+    var gone = goneOn(f, d) && !!ev.before && now;
+    if (ev.before) list.push({ key: 'before', label: ev.after || gone ? 'Before' : name, src: ev.before });
+    if (ev.after) list.push({ key: 'after', label: 'After', src: ev.after });
+    else if (gone) list.push({ key: 'now', label: 'Now, in the latest run', src: u(s, 'file'), shot: s });
+    if (!list.length && now) list.push({ key: 'now', label: 'Latest run', src: u(s, 'file'), shot: s });
+    return { list: list, gone: gone };
+  }
   function card(f) {
     var ds = f.devices || [];
     var d = picked[f.id] && ds.indexOf(picked[f.id]) >= 0 ? picked[f.id] : ds[0];
-    var all = (f.evidence || {})[d] || {};
-    var ev = isDark() && (all.beforeDark || all.afterDark) ? { before: all.beforeDark, after: all.afterDark } : all;
-    var s = shot(f.screen, d);
-    var img = function (src, label) {
-      return '<div><button class="shot-btn" type="button" data-open="' + esc(f.screen) + '|' + esc(d) + '" aria-label="Open the full screenshot"><img loading="lazy" src="' + esc(src) + '" alt="' + esc(label + ': ' + f.title) + '"></button><div class="cap">' + esc(label) + '</div></div>';
-    };
-    var pics = '';
-    if (ev.before) pics += img(ev.before, ev.after ? 'Before' : (dev(d) || {}).name || d);
-    if (ev.after) pics += img(ev.after, 'After');
-    if (!pics && s && s.file) pics = img(s.file, 'Latest run');
-    if (!pics) pics = '<div class="empty">No screenshot yet for this size.</div>';
+    var pic = pictures(f, d), gone = pic.gone;
+    // Each picture opens as itself: "Before" opens the saved before picture, not the latest run.
+    var pics = pic.list.map(function (x) {
+      return '<div><button class="shot-btn" type="button" data-ev="' + esc(f.id) + '|' + esc(d) + '|' + x.key + '" aria-label="Open this picture: ' + esc(x.label) + '"><img loading="lazy" src="' + esc(x.src) + '" alt="' + esc(x.label + ': ' + f.title) + '"></button><div class="cap">' + esc(x.label) + '</div></div>';
+    }).join('') || '<div class="empty">No screenshot yet for this size.</div>';
     var field = function (label, value, mono) { return value ? '<div class="field"><dt>' + label + '</dt><dd' + (mono ? ' class="mono"' : '') + '>' + esc(value) + '</dd></div>' : ''; };
     return '<article class="finding ' + esc(f.status) + '" id="' + esc(f.id) + '">' +
       '<div class="shots-pane">' +
         (ds.length > 1 ? '<div class="dev-tabs">' + ds.map(function (x) { return '<button class="dev-tab" type="button" data-pick="' + esc(f.id) + '|' + esc(x) + '" aria-pressed="' + (x === d) + '">' + esc((dev(x) || {}).name || x) + '</button>'; }).join('') + '</div>' : '') +
-        '<div class="pair">' + pics + '</div>' +
+        '<div class="pair' + ((dev(d) || {}).width > (dev(d) || {}).height ? ' stack' : '') + '">' + pics + '</div>' +
       '</div>' +
       '<div>' +
         '<div class="pills"><span class="fid">' + esc(f.id) + '</span>' +
           '<span class="pill ' + esc(f.severity) + '">' + esc(cap(f.severity || '')) + '</span>' +
-          '<span class="pill ' + esc(f.status) + '">' + esc(STATUS[f.status] || f.status) + '</span>' +
+          '<span class="pill ' + esc(f.status) + '">' + esc(statusLabel(f)) + '</span>' +
           '<span class="pill">' + esc(D.checks[f.type] || 'Looks wrong') + '</span>' +
           (f.status === 'fixed' && stillSeen(f) ? '<span class="pill warn">Still detected in the latest run</span>' : '') +
+          (gone ? '<span class="pill fixed">Not detected in the latest run</span>' : '') +
         '</div>' +
         '<h3>' + esc(f.title) + '</h3>' + reviewBlock(f) +
         '<dl>' + (review ? '' : field('Your feedback', f.feedback)) + field('What is wrong', f.description) + field('Expected', f.expected) + field('Suggested fix', f.suggestedFix) +
@@ -481,7 +542,7 @@ details.aside .check { opacity: .8; }
           var w = Math.round(d.width * SCALE), h = Math.round(d.height * SCALE);
           var n = findingsOn(s.id, d.id).length;
           var inner = x && x.file
-            ? '<img loading="lazy" width="' + w + '" height="' + h + '" src="' + esc(x.thumb) + '" alt="' + esc(s.title + ', ' + d.name) + '">'
+            ? '<img loading="lazy" width="' + w + '" height="' + h + '" src="' + esc(u(x, 'thumb')) + '" alt="' + esc(s.title + ', ' + d.name) + '">'
             : '<span class="miss' + (x && x.skipped ? ' skip' : '') + '" style="width:' + w + 'px;height:' + h + 'px">' + esc(x && x.error ? 'Capture failed' : x && x.skipped ? x.skipped : 'Not captured') + '</span>';
           html += '<button class="thumb" type="button" ' + (x && x.file ? 'data-open="' + esc(s.id) + '|' + esc(d.id) + '"' : 'disabled') + '>' + inner +
             (n ? '<span class="badge">' + n + '</span>' : '') +
@@ -526,16 +587,48 @@ details.aside .check { opacity: .8; }
   }
 
   // ── full screenshot ──
-  var lb = { screen: null, device: null, flag: null };
+  // The viewer has two modes. "shot" shows a screen from the latest run, with what
+  // the script flagged. "ev" shows one of a finding's own pictures (before, after
+  // or now) exactly as saved, so a before picture never shows the fixed screen.
+  var lb = { mode: 'shot', screen: null, device: null, flag: null };
   var lastFocus = null;
-  function openShot(s, d, flag) {
-    if (!shot(s, d) || !shot(s, d).file) return;
+  function showLb() {
     if ($('lb').hidden) lastFocus = document.activeElement;
-    lb = { screen: s, device: d, flag: flag || null };
-    drawShot();
+    drawLb();
     $('lb').hidden = false;
     document.body.style.overflow = 'hidden';
     $('lb-close').focus();
+  }
+  function drawLb() { if (lb.mode === 'ev') drawPicture(); else drawShot(); }
+  function nav(labels) {
+    var b = document.querySelectorAll('#lb [data-move]');
+    for (var i = 0; i < b.length; i++) { b[i].setAttribute('aria-label', labels[i]); b[i].title = labels[i]; }
+  }
+  function openShot(s, d, flag) {
+    if (!shot(s, d) || !shot(s, d).file) return;
+    lb = { mode: 'shot', screen: s, device: d, flag: flag || null };
+    showLb();
+  }
+  function openPicture(id, d, key) {
+    lb = { mode: 'ev', fid: id, device: d, key: key };
+    showLb();
+  }
+  var KEYS = { before: 'Before', after: 'After', now: 'Now, in the latest run' };
+  function drawPicture() {
+    var f = byId(lb.fid), d = dev(lb.device), list = pictures(f, lb.device).list;
+    var cur = list.find(function (x) { return x.key === lb.key; }) || list[0];
+    if (!cur) return closeShot();
+    lb.key = cur.key;
+    nav(['Previous size', 'Next size', 'Previous picture', 'Next picture']);
+    $('lb-title').innerHTML = esc(f.id + ' · ' + KEYS[cur.key]) + '<span>' + esc(d.name + ' · ' + d.width + ' × ' + d.height + (/-dark\\./.test(cur.src) ? ' · dark mode' : ' · light mode') + (cur.shot ? captured(cur.shot) : cur.key === 'before' ? ' · as saved when found' : ' · as saved when fixed')) + '</span>';
+    $('lb-frame').innerHTML = '<img src="' + esc(cur.src) + '" alt="' + esc(KEYS[cur.key] + ': ' + f.title + ', ' + d.name) + '">';
+    var item = function (attr, value, label, on) { return '<button class="item" type="button" ' + attr + '="' + esc(value) + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; };
+    var side = '<section><h4>Finding</h4><button class="item" type="button" data-goto="' + esc(f.id) + '"><b>' + esc(f.id) + '</b> ' + esc(f.title) + '<small>' + esc(cap(f.severity || '')) + ' · ' + esc(statusLabel(f)) + '</small></button></section>';
+    side += '<section><h4>Pictures at this size</h4>' + list.map(function (x) { return item('data-evkey', x.key, KEYS[x.key], x.key === cur.key); }).join('') +
+      (list.length > 1 ? '<p>The ← and → keys switch between them.</p>' : '') + '</section>';
+    if ((f.devices || []).length > 1) side += '<section><h4>Sizes</h4>' + f.devices.map(function (x) { return item('data-evdev', x, (dev(x) || {}).name || x, x === lb.device); }).join('') + '</section>';
+    side += '<section><button class="item" type="button" data-latest="1">Open this screen in the latest run, with what the script flagged</button></section>';
+    $('lb-side').innerHTML = side;
   }
   function closeShot() {
     $('lb').hidden = true;
@@ -544,21 +637,23 @@ details.aside .check { opacity: .8; }
   }
   function drawShot() {
     var x = shot(lb.screen, lb.device), d = dev(lb.device);
-    $('lb-title').innerHTML = esc(screenName(lb.screen)) + '<span>' + esc(d.name + ' · ' + d.width + ' × ' + d.height + (x.file.indexOf('--dark') > 0 ? ' · dark mode' : ' · light mode')) + (x.changed ? ' · changed since the last run' : '') + '</span>';
+    nav(['Previous screen', 'Next screen', 'Previous size', 'Next size']);
+    $('lb-title').innerHTML = esc(screenName(lb.screen)) + '<span>' + esc(d.name + ' · ' + d.width + ' × ' + d.height + (x.file.indexOf('--dark') > 0 ? ' · dark mode' : ' · light mode') + captured(x)) + (x.changed ? ' · changed since the last run' : '') + '</span>';
     var pct = function (r) { return 'left:' + (r[0] / d.width * 100) + '%;top:' + (r[1] / d.height * 100) + '%;width:' + (r[2] / d.width * 100) + '%;height:' + (r[3] / d.height * 100) + '%'; };
     var boxes = '';
     var fs = findingsOn(lb.screen, lb.device);
     fs.forEach(function (f) {
+      if (goneOn(f, lb.device)) return; // its outline marks where the problem was; this run no longer has it
       var m = (f.marks || {})[lb.device] || [];
       (Array.isArray(m[0]) ? m : m.length ? [m] : []).forEach(function (r) { boxes += '<div class="box" style="' + pct(r) + '"></div>'; });
     });
     var flagged = x.candidates || [];
     flagged.forEach(function (c) { if (c.fingerprint === lb.flag) c.rects.forEach(function (r) { boxes += '<div class="box flag" style="' + pct(r) + '"></div>'; }); });
-    $('lb-frame').innerHTML = '<img src="' + esc(x.file) + '" alt="' + esc(screenName(lb.screen) + ', ' + d.name) + '">' + boxes;
+    $('lb-frame').innerHTML = '<img src="' + esc(u(x, 'file')) + '" alt="' + esc(screenName(lb.screen) + ', ' + d.name) + '">' + boxes;
     var side = '';
     if (x.note) side += '<section><div class="note">' + esc(x.note) + '</div></section>';
     side += '<section><h4>Findings here</h4>' + (fs.length ? fs.map(function (f) {
-      return '<button class="item" type="button" data-goto="' + esc(f.id) + '"><b>' + esc(f.id) + '</b> ' + esc(f.title) + '<small>' + esc(cap(f.severity || '')) + ' · ' + esc(STATUS[f.status]) + '</small></button>';
+      return '<button class="item" type="button" data-goto="' + esc(f.id) + '"><b>' + esc(f.id) + '</b> ' + esc(f.title) + '<small>' + esc(cap(f.severity || '')) + ' · ' + esc(statusLabel(f)) + '</small></button>';
     }).join('') : '<p>None.</p>') + '</section>';
     side += '<section><h4>Flagged by the script</h4>' + (flagged.length ? flagged.map(function (c) {
       var j = judged(c.fingerprint, lb.device);
@@ -568,22 +663,39 @@ details.aside .check { opacity: .8; }
     $('lb-side').innerHTML = side;
   }
   function move(kind, step) {
+    if (lb.mode === 'ev') {
+      var f = byId(lb.fid);
+      if (kind === 'device') {
+        var l = pictures(f, lb.device).list, at = l.findIndex(function (x) { return x.key === lb.key; });
+        lb.key = l[(at + step + l.length) % l.length].key;
+      } else {
+        var ds = f.devices || [], j = ds.indexOf(lb.device);
+        lb.device = ds[(j + step + ds.length) % ds.length];
+      }
+      return drawPicture();
+    }
     var list = kind === 'screen' ? screens.map(function (s) { return s.id; }) : devices.map(function (d) { return d.id; });
     var i = list.indexOf(lb[kind]);
     for (var n = 0; n < list.length; n++) {
       i = (i + step + list.length) % list.length;
       var s = kind === 'screen' ? list[i] : lb.screen, d = kind === 'device' ? list[i] : lb.device;
-      if (shot(s, d) && shot(s, d).file) { lb = { screen: s, device: d, flag: null }; drawShot(); return; }
+      if (shot(s, d) && shot(s, d).file) { lb = { mode: 'shot', screen: s, device: d, flag: null }; drawShot(); return; }
     }
   }
   $('lb-close').onclick = closeShot;
   $('lb').addEventListener('click', function (e) {
+    if (e.target.classList.contains('lb-stage')) return closeShot(); // a click on the empty space around the picture
     var m = e.target.closest('[data-move]');
     if (m) { var p = m.dataset.move.split(':'); return move(p[0], +p[1]); }
     var fl = e.target.closest('.lb-side [data-flag]');
     if (fl) { lb.flag = lb.flag === fl.dataset.flag ? null : fl.dataset.flag; return drawShot(); }
+    var ek = e.target.closest('[data-evkey]');
+    if (ek) { lb.key = ek.dataset.evkey; return drawPicture(); }
+    var ed = e.target.closest('[data-evdev]');
+    if (ed) { lb.device = ed.dataset.evdev; return drawPicture(); }
+    if (e.target.closest('[data-latest]')) return openShot(byId(lb.fid).screen, lb.device);
     var go = e.target.closest('[data-goto]');
-    if (go) { closeShot(); filter = { status: 'all', severity: 'all', device: 'all', screen: 'all' }; show('findings'); var el = $(go.dataset.goto); if (el) el.scrollIntoView({ block: 'start' }); }
+    if (go) { closeShot(); filter = { status: 'all', severity: 'all', device: 'all', screen: 'all' }; show(isDone(byId(go.dataset.goto)) ? 'done' : 'findings'); var el = $(go.dataset.goto); if (el) el.scrollIntoView({ block: 'start' }); }
   });
   document.addEventListener('keydown', function (e) {
     if ($('lb').hidden) return;
@@ -601,6 +713,8 @@ details.aside .check { opacity: .8; }
       if (o.dataset.dark && !isDark()) setTheme('dark');
       return openShot(p[0], p[1], o.dataset.flag);
     }
+    var ev = e.target.closest('[data-ev]');
+    if (ev) { var k = ev.dataset.ev.split('|'); return openPicture(k[0], k[1], k[2]); }
     var pk = e.target.closest('[data-pick]');
     if (pk) { var q = pk.dataset.pick.split('|'); picked[q[0]] = q[1]; return drawFindings(); }
     var st = e.target.closest('[data-set]');
@@ -622,12 +736,32 @@ details.aside .check { opacity: .8; }
 
   show((location.hash || '').slice(1));
   if (/^https?:$/.test(location.protocol)) {
-    fetch('api/review').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var ask = function () { return fetch('api/review', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); };
+    ask().then(function (j) {
       if (!j || !j.review) return;
       review = true;
+      builtAt = j.built;
       $('review-note').hidden = false;
       show(current);
+      // If the report is rebuilt behind this page (an audit run, a fix recorded), the page is out of date.
+      // Reload by itself when nothing would be lost; otherwise say so and let the reader choose.
+      setInterval(function () {
+        ask().then(function (k) {
+          if (!k || k.built === builtAt) return;
+          if (!Object.keys(drafts).length && $('lb').hidden) location.reload();
+          else $('stale-note').hidden = false;
+        }, function () {});
+      }, 4000);
     }, function () {});
+  }
+  $('reload').onclick = function () { location.reload(); };
+
+  // What the last run's picture check found. Silent when everything is in order.
+  var chk = run.check;
+  if (chk && chk.problems && chk.problems.length) {
+    $('check-note').hidden = false;
+    $('check-note').innerHTML = '<b>' + chk.problems.length + ' picture problem' + (chk.problems.length > 1 ? 's' : '') + ' in the last run.</b> The report may be showing a wrong or missing picture.<ul>' +
+      chk.problems.slice(0, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (chk.problems.length > 8 ? '<li>and ' + (chk.problems.length - 8) + ' more</li>' : '') + '</ul>';
   }
 })();
 </script>

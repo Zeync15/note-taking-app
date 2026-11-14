@@ -12,7 +12,7 @@ import path from 'node:path';
 import { exec } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildReport } from './report.mjs';
-import { EVIDENCE, REPORT, addHistory, loadFindings, loadRuns, saveFindings } from './findings.mjs';
+import { EVIDENCE, REPORT, addHistory, loadFindings, loadRuns, noteMerged, saveFindings } from './findings.mjs';
 
 const PORT = 4518;
 const HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`];
@@ -49,8 +49,11 @@ async function apply(change) {
   }
   await saveFindings(data);
   await rebuild(data);
-  return { id: f.id, status: f.status, feedback: f.feedback ?? '', history: f.history ?? [] };
+  return { id: f.id, status: f.status, feedback: f.feedback ?? '', history: f.history ?? [], built: await builtAt() };
 }
+
+/** When the report page was last built. An open page compares this with its own to know it is out of date. */
+const builtAt = async () => Math.round((await fs.stat(path.join(REPORT, 'index.html'))).mtimeMs);
 
 // One change at a time, so two quick clicks cannot overwrite each other.
 let queue = Promise.resolve();
@@ -65,7 +68,7 @@ async function handle(req, res) {
   if (!HOSTS.includes(req.headers.host)) return send(res, 403, { error: 'Wrong host.' });
   const url = new URL(req.url, `http://${req.headers.host}`);
 
-  if (url.pathname === '/api/review' && req.method === 'GET') return send(res, 200, { review: true });
+  if (url.pathname === '/api/review' && req.method === 'GET') return send(res, 200, { review: true, built: await builtAt() });
 
   if (url.pathname === '/api/finding' && req.method === 'POST') {
     const origin = req.headers.origin;
@@ -100,7 +103,9 @@ export async function startReview({ open = true } = {}) {
     console.error('There is no report yet. Run `pnpm ui-audit` first.');
     process.exit(1);
   }
-  await rebuild(await loadFindings()); // pick up edits made to findings.json by hand
+  const data = await loadFindings();
+  if (noteMerged(data.findings)) await saveFindings(data); // fixes that have reached main move to the Done tab
+  await rebuild(data); // and pick up edits made to findings.json by hand
   // "localhost" can mean either address, so listen on both. Without this,
   // something else on the other one would answer the browser in our place.
   const listen = (host) =>

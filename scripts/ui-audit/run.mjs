@@ -24,7 +24,8 @@ import { SCREENS } from './screens.mjs';
 import { FIXED_TIME, buildSeed, writeSeed } from './seed.mjs';
 import { collectCandidates } from './checks.mjs';
 import { buildReport } from './report.mjs';
-import { appendRun, loadRuns } from './findings.mjs';
+import { appendRun, isDone, loadFindings, loadRuns, noteMeasured, noteMerged, saveFindings } from './findings.mjs';
+import { checkPictures } from './check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const AUDIT = path.join(ROOT, 'ui-audit');
@@ -145,6 +146,8 @@ async function main() {
   const seed = buildSeed();
   const shots = {};
   let failed = 0;
+  // Stamped on every screenshot, so the report can say when and from which code each one was taken.
+  const stamp = { at: new Date().toISOString(), commit: git('rev-parse --short HEAD'), dirty: git('status --porcelain -- src public index.html') !== '' };
 
   try {
     for (const [theme, device] of themes.flatMap((t) => devices.map((d) => [t, d]))) {
@@ -181,6 +184,7 @@ async function main() {
             file: `shots/${name}.webp`,
             thumb: `thumbs/${name}.webp`,
             hash,
+            ...stamp,
             changed: before ? before !== hash : null,
             note,
             candidates: candidates.map((c) => ({ ...c, fingerprint: `${screen.id}|${c.check}|${c.element}` })),
@@ -201,10 +205,10 @@ async function main() {
 
   // A filtered run keeps the rest of the last run's screenshots in the report.
   const manifest = {
-    runAt: new Date().toISOString(),
-    commit: git('rev-parse --short HEAD'),
+    runAt: stamp.at,
+    commit: stamp.commit,
     branch: git('rev-parse --abbrev-ref HEAD'),
-    dirty: git('status --porcelain -- src public index.html') !== '',
+    dirty: stamp.dirty,
     engine: engineName,
     devices: DEVICES,
     themes: THEMES,
@@ -215,13 +219,18 @@ async function main() {
     const [s, d, t = 'light'] = key.split('|');
     if (!SCREENS.some((x) => x.id === s) || !DEVICES.some((x) => x.id === d) || !THEMES.includes(t)) delete manifest.shots[key];
   }
-  await fs.writeFile(path.join(REPORT, 'manifest.json'), JSON.stringify(manifest, null, 2));
-
   if (!existsSync(FINDINGS)) await fs.writeFile(FINDINGS, JSON.stringify({ findings: [], ignored: [] }, null, 2) + '\n');
-  const { findings = [], ignored = [] } = await readJson(FINDINGS, {});
+  const record = await loadFindings();
+  const { findings, ignored } = record;
+  const measured = noteMeasured(findings, manifest);
+  const merged = noteMerged(findings);
+  if (measured || merged) await saveFindings(record);
   const evidence = await writeEvidence(findings, manifest);
   await fs.rm(path.join(REPORT, 'evidence'), { recursive: true, force: true });
   if (existsSync(EVIDENCE)) await fs.cp(EVIDENCE, path.join(REPORT, 'evidence'), { recursive: true });
+  // Make sure the report can only show the right picture in the right place.
+  manifest.check = await checkPictures({ manifest, findings });
+  await fs.writeFile(path.join(REPORT, 'manifest.json'), JSON.stringify(manifest, null, 2));
   const taken = Object.values(shots).filter((s) => s.file);
   const changed = taken.filter((s) => s.changed).length;
   const compared = taken.filter((s) => s.changed !== null).length;
@@ -242,7 +251,8 @@ async function main() {
       failed,
       changed: compared ? changed : null,
       flagged: taken.reduce((n, s) => n + s.candidates.length, 0),
-      findings: { proposed: count('proposed'), open: count('open'), fixed: count('fixed'), rejected: count('rejected') },
+      // "fixed" is fixed and waiting for its pull request to merge; "done" is merged
+      findings: { proposed: count('proposed'), open: count('open'), fixed: count('fixed') - findings.filter(isDone).length, done: findings.filter(isDone).length, rejected: count('rejected') },
     });
   }
   await buildReport({ manifest, findings, ignored, runs: await loadRuns(), outDir: REPORT, evidenceDir: EVIDENCE });
@@ -250,8 +260,11 @@ async function main() {
   if (compared) console.log(`${changed} of ${compared} screenshots differ from the last run.`);
   if (evidence) console.log(`${evidence} evidence image(s) added under ui-audit/evidence.`);
   if (full) console.log('Run added to ui-audit/runs.json.');
+  const { pictures, problems } = manifest.check;
+  if (problems.length) console.log(`Picture check: ${problems.length} problem(s) in ${pictures} pictures.\n${problems.map((p) => '  - ' + p).join('\n')}`);
+  else console.log(`Picture check: all ${pictures} pictures are present, the right size and in the right place.`);
   console.log(`Report: ${path.join(REPORT, 'index.html')}`);
-  process.exit(failed ? 1 : 0);
+  process.exit(failed || problems.length ? 1 : 0);
 }
 
 main().catch((e) => {

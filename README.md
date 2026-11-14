@@ -85,6 +85,7 @@ pnpm ui-audit:mark F002 fixed --pr=<link> --note="what the rerun showed"
 | `scripts/ui-audit/seed.mjs` | The fixed journal days, ink and to-do lists. |
 | `scripts/ui-audit/checks.mjs` | The automatic checks: page scrolls sideways, control cut off, text clipped, controls overlapping, tap target under 44px. |
 | `scripts/ui-audit/report.mjs` | Builds the report page. |
+| `scripts/ui-audit/check.mjs` | The picture check that ends every run. |
 | `scripts/ui-audit/review.mjs` | Review mode: serves the report and saves decisions and feedback. |
 | `scripts/ui-audit/mark.mjs` | Sets a finding's status from the command line and records the commit, pull request and proof. |
 | `scripts/ui-audit/findings.mjs` | Shared by the scripts: reads and writes the record and the run log, and adds history lines. |
@@ -103,7 +104,13 @@ pnpm ui-audit:mark F002 fixed --pr=<link> --note="what the rerun showed"
 pnpm ui-audit:mark F002 fixed --pr=https://github.com/owner/repo/pull/12 --note="Rerun no longer flags the switch; buttons are 44px tall."
 ```
 
+A fixed finding stays on the Findings tab as "Fixed, waiting for merge" until its pull request is merged. Once the commit recorded with the fix is part of `main`, the next `pnpm ui-audit` or `pnpm ui-audit:review` adds a "merged" line to its history and it moves to the **Done** tab, keeping its before and after pictures. This reads the local copy of `origin/main`, so fetch first.
+
 The report shows the history as a timeline on each finding, and its Runs tab lists every full run from `ui-audit/runs.json`, so the counts can be followed from the first run onwards. Together with the before and after pictures, a finding can be traced from the run that found it to the pull request that closed it. Whole-app screenshots from earlier runs are not kept; to see an old version, check out its commit and run the audit.
+
+**Showing the right picture.** Three things keep the report from showing a wrong or old picture. Every run ends with a picture check (`scripts/ui-audit/check.mjs`): each screenshot exists and is exactly its device's size, light and dark come in pairs, each finding has its before picture at every one of its sizes (and its after, once fixed), and each outline sits inside its screen. A problem fails the run and shows as a red notice at the top of the report. Each picture's address carries a version, so a browser never shows a copy it kept from an earlier run. And a finding's pictures open as themselves: "Before" opens the saved before picture, and the latest run's screenshot is labelled with when it was captured and at which commit. In review mode the open page reloads itself when the report is rebuilt.
+
+A finding that is still open, but that the latest run no longer detects, shows "Before" beside "Now, in the latest run". That only happens at sizes listed in the finding's `measuredOn`, the sizes where the script has itself detected it; at a size where it was logged by eye, the script's silence proves nothing.
 
 **Review flow.** The checks only raise candidates. After a run, each screenshot is looked at, and every candidate either joins a finding in `findings.json` (through its `fingerprints`) or goes into `ignored` with a reason; the report's "Checks to review" tab lists whatever is left. A finding starts as `proposed`, becomes `open` once accepted, and `fixed` when a rerun no longer detects it and the after image matches its `expected` line. `rejected` findings stay in the file so they are not raised again.
 

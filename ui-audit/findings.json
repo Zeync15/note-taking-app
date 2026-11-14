@@ -35,7 +35,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
         }
-      ]
+      ],
+      "measuredOn": ["phone-portrait"]
     },
     {
       "id": "F002",
@@ -44,7 +45,7 @@
       "expected": "A segmented control: four separate buttons at least 44px tall, with the current period highlighted.",
       "type": "tap-target",
       "severity": "high",
-      "status": "proposed",
+      "status": "open",
       "screen": "overview-week",
       "devices": ["ipad-landscape", "ipad-portrait", "phone-portrait", "phone-landscape", "desktop"],
       "source": "src/pages/overview/Overview.tsx:65, src/index.css (no rule for .tabs-inner or .tab)",
@@ -70,8 +71,14 @@
           "event": "updated",
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        },
+        {
+          "at": "2026-11-14T17:31:02.864Z",
+          "event": "accepted",
+          "commit": "eb16626"
         }
-      ]
+      ],
+      "measuredOn": ["phone-portrait", "phone-landscape", "ipad-portrait", "ipad-landscape", "desktop"]
     },
     {
       "id": "F003",
@@ -103,7 +110,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
         }
-      ]
+      ],
+      "measuredOn": ["phone-landscape"]
     },
     {
       "id": "F004",
@@ -171,7 +179,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
         }
-      ]
+      ],
+      "measuredOn": ["phone-landscape"]
     },
     {
       "id": "F006",
@@ -247,7 +256,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
         }
-      ]
+      ],
+      "measuredOn": ["phone-landscape"]
     },
     {
       "id": "F008",
@@ -286,7 +296,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated. Now also covers the phone held sideways."
         }
-      ]
+      ],
+      "measuredOn": ["phone-portrait"]
     },
     {
       "id": "F009",
@@ -387,7 +398,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
         }
-      ]
+      ],
+      "measuredOn": ["phone-portrait", "phone-landscape"]
     },
     {
       "id": "F012",
@@ -451,7 +463,8 @@
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
         }
-      ]
+      ],
+      "measuredOn": ["phone-portrait", "phone-landscape", "ipad-portrait", "ipad-landscape", "desktop"]
     }
   ],
   "ignored": [
