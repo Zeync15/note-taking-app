@@ -12,7 +12,7 @@ import path from 'node:path';
 import { exec } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildReport } from './report.mjs';
-import { EVIDENCE, REPORT, addHistory, loadFindings, loadRuns, noteMerged, saveFindings } from './findings.mjs';
+import { EVIDENCE, REPORT, addHistory, loadFindings, loadRuns, merges, saveFindings } from './findings.mjs';
 
 const PORT = 4518;
 const HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`];
@@ -22,7 +22,7 @@ const DECISIONS = ['proposed', 'open', 'rejected'];
 
 export async function rebuild(data) {
   const manifest = JSON.parse(await fs.readFile(path.join(REPORT, 'manifest.json'), 'utf8'));
-  await buildReport({ manifest, findings: data.findings, ignored: data.ignored, runs: await loadRuns(), outDir: REPORT, evidenceDir: EVIDENCE });
+  await buildReport({ manifest, findings: data.findings, ignored: data.ignored, merged: merges(data.findings), runs: await loadRuns(), outDir: REPORT, evidenceDir: EVIDENCE });
 }
 
 class Refused extends Error {}
@@ -103,9 +103,7 @@ export async function startReview({ open = true } = {}) {
     console.error('There is no report yet. Run `pnpm ui-audit` first.');
     process.exit(1);
   }
-  const data = await loadFindings();
-  if (noteMerged(data.findings)) await saveFindings(data); // fixes that have reached main move to the Done tab
-  await rebuild(data); // and pick up edits made to findings.json by hand
+  await rebuild(await loadFindings()); // pick up edits made to findings.json by hand, and fixes that have reached main
   // "localhost" can mean either address, so listen on both. Without this,
   // something else on the other one would answer the browser in our place.
   const listen = (host) =>

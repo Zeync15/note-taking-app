@@ -19,12 +19,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEVICES } from './devices.mjs';
+import { DEVICES, RETIRED } from './devices.mjs';
 import { SCREENS } from './screens.mjs';
 import { FIXED_TIME, buildSeed, writeSeed } from './seed.mjs';
 import { collectCandidates } from './checks.mjs';
 import { buildReport } from './report.mjs';
-import { appendRun, isDone, loadFindings, loadRuns, noteMeasured, noteMerged, saveFindings } from './findings.mjs';
+import { appendRun, loadFindings, loadRuns, merges, noteMeasured, saveFindings } from './findings.mjs';
 import { checkPictures } from './check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -211,6 +211,7 @@ async function main() {
     dirty: stamp.dirty,
     engine: engineName,
     devices: DEVICES,
+    retired: RETIRED,
     themes: THEMES,
     screens: SCREENS.map(({ id, group, title, path: p }) => ({ id, group, title, path: p })),
     shots: { ...(previous?.shots ?? {}), ...shots },
@@ -222,9 +223,8 @@ async function main() {
   if (!existsSync(FINDINGS)) await fs.writeFile(FINDINGS, JSON.stringify({ findings: [], ignored: [] }, null, 2) + '\n');
   const record = await loadFindings();
   const { findings, ignored } = record;
-  const measured = noteMeasured(findings, manifest);
-  const merged = noteMerged(findings);
-  if (measured || merged) await saveFindings(record);
+  if (noteMeasured(findings, manifest)) await saveFindings(record);
+  const merged = merges(findings); // fixes already in main, worked out from git; nothing is written for them
   const evidence = await writeEvidence(findings, manifest);
   await fs.rm(path.join(REPORT, 'evidence'), { recursive: true, force: true });
   if (existsSync(EVIDENCE)) await fs.cp(EVIDENCE, path.join(REPORT, 'evidence'), { recursive: true });
@@ -252,10 +252,10 @@ async function main() {
       changed: compared ? changed : null,
       flagged: taken.reduce((n, s) => n + s.candidates.length, 0),
       // "fixed" is fixed and waiting for its pull request to merge; "done" is merged
-      findings: { proposed: count('proposed'), open: count('open'), fixed: count('fixed') - findings.filter(isDone).length, done: findings.filter(isDone).length, rejected: count('rejected') },
+      findings: { proposed: count('proposed'), open: count('open'), fixed: count('fixed') - Object.keys(merged).length, done: Object.keys(merged).length, rejected: count('rejected') },
     });
   }
-  await buildReport({ manifest, findings, ignored, runs: await loadRuns(), outDir: REPORT, evidenceDir: EVIDENCE });
+  await buildReport({ manifest, findings, ignored, merged, runs: await loadRuns(), outDir: REPORT, evidenceDir: EVIDENCE });
   console.log(`\n${taken.length} screenshots, ${taken.reduce((n, s) => n + s.candidates.length, 0)} checks flagged, ${failed} failed.`);
   if (compared) console.log(`${changed} of ${compared} screenshots differ from the last run.`);
   if (evidence) console.log(`${evidence} evidence image(s) added under ui-audit/evidence.`);

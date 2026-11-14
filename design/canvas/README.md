@@ -54,5 +54,4 @@ Compared with `../LAYOUTS.md` and the screens the app has today:
 
 - **No phone boards except To Do.** The Library, journal and overviews have never been designed for a phone, which is where most of the audit's findings are.
 - **The phone boards are 390 × 844.** The owner's iPhone 17 is 402 × 874.
-- **No sideways phone boards at all.**
 - **No dark mode boards.**
