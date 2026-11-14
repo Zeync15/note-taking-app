@@ -79,14 +79,15 @@ Path `/journal/overview/week`, `month`, `quarter` or `year`. The top bar has "â€
 
 | Size | Controls row | Pages |
 |---|---|---|
-| iPhone upright | Period left, switch right. | Stacked, full width. The whole screen scrolls. |
+| iPhone upright | Period centred on its own row; the switch on the row below, full width, its four buttons sharing the width equally. | Stacked, full width. The whole screen scrolls. |
 | iPhone sideways | Period centred, switch right. | Side by side. Each page scrolls. |
 | iPad upright | Period left, switch right. | Stacked, full width. |
 | iPad sideways | Period centred, switch right. | Side by side, up to 1160 wide in total. Each page scrolls if it needs to. |
 
+The switch is a segmented control: four buttons 44 tall in a rounded, tinted track, with the current period on a raised pill (white in light mode, a lighter brown in dark mode). On the iPhone upright it cannot sit beside the period, which is why it takes its own row.
+
 Not right yet:
 
-- **F002** Every size: the switch has no styling. It should be a segmented control, four buttons at least 44 tall with the current one highlighted.
 - **F008** iPhone: the Week habits grid is wider than the page, cutting off Sunday and the totals.
 - **F010** iPhone sideways: each page is only 207 tall under its band. The pages should stack, as they do upright.
 - **F011** iPhone: long habit names in the Quarter view are clipped with no ellipsis.

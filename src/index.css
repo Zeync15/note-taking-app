@@ -15,6 +15,7 @@
   --ui-muted: #5f5b54;
   --chip: #ffffff;
   --chip-ink: #1e2b4a;
+  --seg-on: #ffffff; /* the selected button of a segmented control */
   --accent: #2b4c9b;
   --line: rgba(60, 50, 20, 0.14);
   --paper: #fff6c7;
@@ -30,12 +31,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
+    --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
+  --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
   color-scheme: dark;
 }
 
@@ -416,8 +417,19 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .ov-period { grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .ov-period strong { font-size: 20px; min-width: 180px; text-align: center; white-space: nowrap; }
 .ov-switch { grid-column: 3; justify-self: end; display: flex; }
+/* the Week / Month / Quarter / Year switch: a segmented control, each button a full 44 px target */
+.tabs-inner { display: flex; gap: 2px; padding: 4px; border-radius: 26px; background: rgba(120, 105, 80, 0.14); max-width: 100%; }
+.tab { height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 22px; border: none; background: transparent; color: var(--ui-ink); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.tab[aria-selected='true'] { background: var(--seg-on); font-weight: 600; box-shadow: 0 1px 3px rgba(30, 25, 15, 0.14); }
 .portrait .ov-controls { display: flex; justify-content: space-between; }
 .portrait .ov-period strong { min-width: 0; padding: 0 4px; }
+/* on a phone held upright the period and the switch do not fit side by side: the switch takes its own row, full width */
+@media (max-width: 600px) {
+  .portrait .ov-controls { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .portrait .ov-switch { flex: 1 1 100%; }
+  .portrait .tabs-inner { flex: 1; }
+  .portrait .tab { flex: 1; padding: 0 6px; }
+}
 .icon-btn.off { opacity: 0.3; cursor: default; }
 .icon-btn.off:hover { background: transparent; }
 .ov-stage { flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; }

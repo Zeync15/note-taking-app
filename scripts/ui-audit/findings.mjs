@@ -68,6 +68,86 @@ export function addHistory(finding, event, extra = {}) {
   return entry;
 }
 
+/** Does a pattern match a fingerprint? `*` stands for anything. (The report page has the same rule.) */
+export function matches(pattern, text) {
+  const parts = pattern.split('*');
+  if (parts.length === 1) return text === pattern;
+  let pos = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (i === 0) {
+      if (!text.startsWith(part)) return false;
+      pos = part.length;
+    } else if (i === parts.length - 1) {
+      return part === '' || (text.length - part.length >= pos && text.endsWith(part));
+    } else {
+      const at = text.indexOf(part, pos);
+      if (at < 0) return false;
+      pos = at + part.length;
+    }
+  }
+  return true;
+}
+
+/** Is this flagged check, seen at this size, one of the finding's own? A pattern may end in "@size". */
+export const detects = (finding, fingerprint, deviceId) =>
+  (finding.fingerprints ?? []).some((p) => matches(p, fingerprint) || matches(p, `${fingerprint}@${deviceId}`));
+
+/**
+ * Note, on each finding, the sizes at which the script itself has detected it.
+ * Only at those sizes can a later run say "no longer detected": elsewhere the
+ * finding was logged by eye and silence from the script proves nothing.
+ * Returns true if anything was added.
+ */
+export function noteMeasured(findings, manifest) {
+  let grew = false;
+  for (const f of findings) {
+    if (f.status === 'fixed' || f.status === 'rejected') continue;
+    const seen = new Set(f.measuredOn ?? []);
+    for (const [key, shot] of Object.entries(manifest.shots)) {
+      const deviceId = key.split('|')[1];
+      if (seen.has(deviceId) || !(f.devices ?? []).includes(deviceId)) continue;
+      if ((shot.candidates ?? []).some((c) => detects(f, c.fingerprint, deviceId))) {
+        seen.add(deviceId);
+        grew = true;
+      }
+    }
+    if (seen.size) f.measuredOn = manifest.devices.map((d) => d.id).filter((id) => seen.has(id));
+  }
+  return grew;
+}
+
+/** A finding is done once its fix is merged: the last of its fixed / merged / reopened events is "merged". */
+export function isDone(finding) {
+  if (finding.status !== 'fixed') return false;
+  const last = [...(finding.history ?? [])].reverse().find((h) => ['fixed', 'merged', 'reopened'].includes(h.event));
+  return last?.event === 'merged';
+}
+
+/**
+ * Notice fixes that have reached main: for each fixed finding, if the commit
+ * recorded with its fix is now part of main, add a "merged" line to its
+ * history. That moves it to the report's Done tab. It reads the local copy of
+ * origin/main, so fetch first. Returns true if anything was added.
+ */
+export function noteMerged(findings) {
+  const main = git('rev-parse --verify --quiet origin/main') ? 'origin/main' : 'main';
+  let changed = false;
+  for (const f of findings) {
+    if (f.status !== 'fixed' || isDone(f)) continue;
+    const fix = [...(f.history ?? [])].reverse().find((h) => h.event === 'fixed');
+    if (!fix?.commit) continue;
+    try {
+      execSync(`git merge-base --is-ancestor ${fix.commit} ${main}`, { cwd: ROOT, stdio: 'ignore' });
+    } catch {
+      continue; // not in main yet, or the commit is unknown here
+    }
+    addHistory(f, 'merged', { commit: git(`rev-parse --short ${main}`), note: 'The fix is in main.' });
+    changed = true;
+  }
+  return changed;
+}
+
 export const loadRuns = () => readJson(RUNS, []);
 export async function appendRun(entry) {
   const runs = await loadRuns();
