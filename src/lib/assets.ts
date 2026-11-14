@@ -9,6 +9,7 @@ export const MOODS: { value: Mood; label: string; icon: string; color: string }[
   { value: 1, label: 'Meh', icon: 'mood-meh', color: '#B59F5C' },
   { value: 2, label: 'Sad', icon: 'mood-sad', color: '#5B9BD5' },
   { value: 3, label: 'Angry', icon: 'mood-angry', color: '#DE5F3D' },
+  { value: 4, label: 'Sick', icon: 'mood-sick', color: '#7DB46C' },
 ];
 export const NOT_LOGGED_COLOR = '#D6C27A';
 

@@ -119,7 +119,7 @@ function MixList({ mix }: { mix: number[] }) {
     <div className="flex flex-col gap-2">
       {mix.map((n, i) => (
         <div key={i} className="mix-row">
-          {i < 4 ? <img src={iconSrc(MOODS[i].icon)} alt="" /> : <span className="emoji-circle empty" style={{ width: 20, height: 20 }} />}
+          {i < MOODS.length ? <img src={iconSrc(MOODS[i].icon)} alt="" /> : <span className="emoji-circle empty" style={{ width: 20, height: 20 }} />}
           <span>{MIX_LABELS[i]}</span>
           <span className="mix-bar">
             <span style={{ width: (n / max) * 100 + '%', background: MIX_COLORS[i] }} />

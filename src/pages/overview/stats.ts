@@ -1,3 +1,4 @@
+import { MOODS } from '@/lib/assets';
 import { addDays, DAY0, daysBetween, mondayOf, ymd } from '@/lib/dates';
 import { journal } from '@/lib/stores';
 import type { Habit, JournalDay } from '@/lib/types';
@@ -44,17 +45,17 @@ export function daysIn(from: Date, to: Date, today: Date): DayInfo[] {
   return out;
 }
 
-/** Days per mood (index 0-3) plus not logged (index 4), over real past days. */
+/** Days per mood (one per MOODS entry) plus not logged (last), over real past days. */
 export function moodMix(days: DayInfo[]) {
-  const c = [0, 0, 0, 0, 0];
-  for (const d of days) if (d.state === 'past') c[d.entry.mood ?? 4]++;
+  const c = Array<number>(MOODS.length + 1).fill(0);
+  for (const d of days) if (d.state === 'past') c[d.entry.mood ?? MOODS.length]++;
   return c;
 }
 
 export function topMood(mix: number[]): number | null {
   let best = -1;
   let idx: number | null = null;
-  mix.slice(0, 4).forEach((n, i) => {
+  mix.slice(0, MOODS.length).forEach((n, i) => {
     if (n > best && n > 0) {
       best = n;
       idx = i;
