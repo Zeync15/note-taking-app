@@ -1,6 +1,10 @@
 # Ze Yen Notebook: product and build spec
 
-This document compiles every decision made while designing the app. The visual source of truth is the design canvas (one board per screen; the board titles and the coloured sticky notes on the canvas are explanations, not app UI). The behavioural source of truth is the prototype in `docs/prototype/notebook-prototype.html`.
+This document compiles every decision made while designing the app. The visual source of truth is the design canvas (one board per screen; the board titles and the coloured sticky notes on the canvas are explanations, not app UI). The behavioural source of truth is the prototype in `design/prototype/notebook-prototype.html`.
+
+A copy of the canvas's boards is kept in `design/canvas/` (see its README for the date it was taken and how the boards map to screens).
+
+Where things sit on each screen on the owner's iPhone 17 and iPad 11, upright and sideways, is recorded in `design/LAYOUTS.md`. That file is kept in step with the code, so for layout it wins over the canvas when the two disagree.
 
 ## 1. What the app is
 
@@ -53,7 +57,7 @@ The **Daily journal cover** is a navy book (`#2A2C49`) with 14 px rounded corner
 
 The **Weekly To Do** is not a book. It is a square sticky-note pad: four notes in the peach, mint, sky and lilac planner colours sit slightly askew underneath, and the top note is the signpost photo with "Weekly" and "To Do" painted on the arms (`public/assets/covers/weekly-todo-note.jpg`), with a faint adhesive strip along its top and a lifted-corner shadow.
 
-Tapping the journal cover moves and grows that cover into the closed-book position on the journal screen and goes straight into the opening animation (section 5.6). Tapping the pad grows it into the current week's sticky note. Both use a shared-element transition; see `docs/FIXES-01.md` item 6 for timings and implementation.
+Tapping the journal cover moves and grows that cover into the closed-book position on the journal screen and goes straight into the opening animation (section 5.6). Tapping the pad grows it into the current week's sticky note. Both use a shared-element transition; see `design/FIXES-01.md` item 6 for timings and implementation.
 
 ## 5. Daily journal
 
@@ -255,11 +259,13 @@ The page-flip library sets its own display, width and height on every `.page`, s
 
 ## 13. Change log
 
+14 Nov 2026: this folder was renamed from `docs/` to `design/`. `design/LAYOUTS.md` was added to record each screen's layout on the iPhone 17 and iPad 11; the app is used on an iPhone as well as the iPad. A UI audit (`pnpm ui-audit`, results in `ui-audit/`) now checks the screens against it; see "UI audit" in the README. A copy of the design canvas was added in `design/canvas/`.
+
 30 Oct 2026: sign-in is with Google only, through Supabase; there is no email and password sign-in. The first Google sign-in creates the single user, after which sign-ups are turned off in Supabase.
 
-Round 2: see `docs/FIXES-02.md` (working overview arrows with real limits, centred navigator, no focus borders in lists, "+ List item" adds a row at once, upright and sideways layouts, opening-animation page jump).
+Round 2: see `design/FIXES-02.md` (working overview arrows with real limits, centred navigator, no focus borders in lists, "+ List item" adds a row at once, upright and sideways layouts, opening-animation page jump).
 
-27 Oct 2026, after the first iPad test: see `docs/FIXES-01.md` (closed-book edge, no ribbon gap, larger book with rounded cover and visible cover boards, overview header row, journal title, Library-to-notebook transitions, taller ruled lines).
+27 Oct 2026, after the first iPad test: see `design/FIXES-01.md` (closed-book edge, no ribbon gap, larger book with rounded cover and visible cover boards, overview header row, journal title, Library-to-notebook transitions, taller ruled lines).
 
 ## 14. Not decided yet
 

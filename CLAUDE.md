@@ -2,7 +2,9 @@
 
 A personal, single-user note-taking app for iPad, built as a PWA (installed to the iPad home screen from Safari; there is no Mac, so no native build). It has two notebooks: a **Daily journal** that looks and turns like a real book, and a **Weekly To Do** planner made of sticky notes that peel off a pad.
 
-The full product spec is in `docs/SPEC.md`. Read it before starting any milestone. Fix lists from iPad testing are in `docs/FIXES-01.md` and `docs/FIXES-02.md`; apply them in order. A working single-file prototype of the Library, the journal (page flip, Pencil ink, open and close animations) and the sticky-note planner (peel, lists) is in `docs/prototype/notebook-prototype.html`; port behaviour and timings from it rather than reinventing them.
+The full product spec is in `design/SPEC.md`. Read it before starting any milestone. Fix lists from iPad testing are in `design/FIXES-01.md` and `design/FIXES-02.md`; apply them in order. A working single-file prototype of the Library, the journal (page flip, Pencil ink, open and close animations) and the sticky-note planner (peel, lists) is in `design/prototype/notebook-prototype.html`; port behaviour and timings from it rather than reinventing them.
+
+`design/` is what the app should be; `ui-audit/` checks whether it is. `design/LAYOUTS.md` records where things sit on each screen on the owner's iPhone 17 (402 × 874) and iPad 11 (820 × 1180), upright and sideways. Any change that moves, resizes or hides something on screen updates that file in the same pull request, and a fixed audit finding replaces its "Not right yet" line there with the new rule. `design/canvas/` is a dated copy of the design canvas's boards, for reading only; never edit it by hand, and re-copy it from the link in its README when the canvas changes.
 
 ## Stack
 
@@ -16,11 +18,13 @@ Pages never call supabase-js directly; they go through a small data layer in `sr
 
 ## Rules that matter
 
-Build the smallest version that works first, then extend; the milestones in `docs/SPEC.md` are in order. The target device is an iPad in landscape and portrait, used with fingers and an Apple Pencil, so every tap target is at least 44 by 44 px. Apple Pencil only ever writes; fingers only ever turn pages or peel notes (check `PointerEvent.pointerType === 'pen'` and `Touch.touchType === 'stylus'`). Respect `prefers-reduced-motion` by replacing the long animations with a short fade. Never ship test-only controls such as "Reset test".
+Build the smallest version that works first, then extend; the milestones in `design/SPEC.md` are in order. The target device is an iPad in landscape and portrait, used with fingers and an Apple Pencil, so every tap target is at least 44 by 44 px. Apple Pencil only ever writes; fingers only ever turn pages or peel notes (check `PointerEvent.pointerType === 'pen'` and `Touch.touchType === 'stylus'`). Respect `prefers-reduced-motion` by replacing the long animations with a short fade. Never ship test-only controls such as "Reset test".
 
 ## Commands
 
 `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm preview`. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+`pnpm ui-audit` screenshots every screen at phone, iPad and desktop sizes and builds `ui-audit/report/index.html`; run it before opening a pull request that changes what is on screen. Findings are recorded in `ui-audit/findings.json`, each with a dated `history`. Never edit a finding's status by hand: the owner decides in `pnpm ui-audit:review`, and a fix is recorded with `pnpm ui-audit:mark <id> fixed --pr=<link> --note="what the rerun showed"` after the fix is committed, so the history names the commit and pull request. The owner's `feedback` on a finding wins over its `suggestedFix`. See "UI audit" in the README.
 
 ## Git
 

@@ -1,6 +1,18 @@
 # Ze Yen Notebook
 
-A personal iPad note-taking app, installed to the home screen as a PWA. Two notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, and a **Weekly To Do** planner of sticky notes that peel off a pad. The product spec is [docs/SPEC.md](docs/SPEC.md); the behavioural reference is the prototype in [docs/prototype/](docs/prototype/notebook-prototype.html).
+A personal iPad note-taking app, installed to the home screen as a PWA. Two notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, and a **Weekly To Do** planner of sticky notes that peel off a pad. It is also used on an iPhone.
+
+Two folders keep the app honest. [design/](design/) says what the app should be; [ui-audit/](ui-audit/) checks whether it is.
+
+| In `design/` | What it holds |
+|---|---|
+| [SPEC.md](design/SPEC.md) | What the app is and how it behaves: screens, colours, type, data, build order. |
+| [LAYOUTS.md](design/LAYOUTS.md) | Where things sit on each screen on the iPhone 17 and iPad 11, upright and sideways, including what is not right yet. |
+| [FIXES-01.md](design/FIXES-01.md), [FIXES-02.md](design/FIXES-02.md) | Decisions from the two rounds of iPad testing. |
+| [prototype/](design/prototype/notebook-prototype.html) | The working prototype: the reference for behaviour and timings. |
+| [canvas/](design/canvas/README.md) | A dated copy of the design canvas: one file per board. For reading and comparing; the live canvas is linked from its README. |
+
+A change that moves, resizes or hides something on screen updates `design/LAYOUTS.md` in the same pull request, so the design never trails the code.
 
 ## Running it
 
@@ -40,6 +52,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | `src/pages/overview/` | Week, month, quarter and year overviews, computed on the client from the daily entries. |
 | `supabase/migrations/` | Schema and RLS. |
 | `scripts/gen-icons.mjs` | Regenerates the app icons from the cover art (`pnpm gen:icons`). |
+| `scripts/ui-audit/` | The UI audit (`pnpm ui-audit`), described below. Its record is `ui-audit/findings.json`. |
 
 ### Behaviour worth knowing
 
@@ -48,6 +61,57 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 - **Ink format.** `journal_days.strokes` is an array of `{ tool: 'pen' | 'hl', color, points: [[x, y, pressure], ...] }`, with x and y normalised to 0..1 of the writing area so pages redraw at any size. Bare `[[x, y, p], ...]` arrays from the spec are read as navy pen strokes.
 - **Ordering.** Checklist items use a fractional `sort`, so a reorder updates one row.
 - **Reduced motion.** With `prefers-reduced-motion`, the book opens and closes with a short fade and the peel becomes a fade.
+
+## UI audit
+
+`pnpm ui-audit` screenshots every screen at five sizes (the owner's iPhone 17 at 402 × 874 and iPad 11 at 820 × 1180, each upright and sideways, plus a desktop window as an extra), in light and dark mode, measures what can be measured, and builds one page that shows each finding beside its screenshot: `ui-audit/report/index.html`. Open it straight from disk. The report's theme button switches the page and the screenshots together, so "Dark theme" shows the app as captured in dark mode.
+
+```bash
+pnpm exec playwright install webkit   # once per machine
+pnpm ui-audit                         # everything: 190 screenshots, about 9 minutes
+pnpm ui-audit --theme=light           # one theme, about half that
+pnpm ui-audit --only=journal          # screens whose id contains "journal"
+pnpm ui-audit --device=phone-portrait # one size
+pnpm ui-audit:review                  # open the report with Accept, Reject and feedback
+pnpm ui-audit:mark F002 fixed --pr=<link> --note="what the rerun showed"
+```
+
+**How it works.** The script starts the app in local mode on port 4517, so there is no sign-in, and fills it with fixed data under a pinned clock (Saturday 14 November 2026). Two runs of the same code therefore give identical screenshots, and the report says how many changed since the last run. It drives WebKit through Playwright, the closest thing to iPad Safari on Windows. Nothing under `src/` is involved.
+
+| File | What it holds |
+|---|---|
+| `scripts/ui-audit/devices.mjs` | The five sizes. Change them here if the devices change; an iPad Pro 11-inch (M4 or later) is 834 × 1210. |
+| `scripts/ui-audit/screens.mjs` | Every screen and state captured, and how to reach it (open a menu, scroll to the end). Add new screens here. |
+| `scripts/ui-audit/seed.mjs` | The fixed journal days, ink and to-do lists. |
+| `scripts/ui-audit/checks.mjs` | The automatic checks: page scrolls sideways, control cut off, text clipped, controls overlapping, tap target under 44px. |
+| `scripts/ui-audit/report.mjs` | Builds the report page. |
+| `scripts/ui-audit/review.mjs` | Review mode: serves the report and saves decisions and feedback. |
+| `scripts/ui-audit/mark.mjs` | Sets a finding's status from the command line and records the commit, pull request and proof. |
+| `scripts/ui-audit/findings.mjs` | Shared by the scripts: reads and writes the record and the run log, and adds history lines. |
+| `ui-audit/findings.json` | The record, kept in git: one entry per finding with its dated history, plus the checks set aside with a reason. |
+| `ui-audit/runs.json` | The run log, kept in git: one line per full run with the date, commit, screenshot count and findings by status. |
+| `ui-audit/evidence/` | Before and after images for each finding, in both themes, kept in git. Written once and never overwritten. |
+| `ui-audit/report/` | The generated report and full screenshots. Not in git; rebuilt by every run. |
+
+**How it ties to the design.** A finding's `expected` line is the rule the screen should follow. Each open finding is listed under "Not right yet" in the matching section of `design/LAYOUTS.md`; when it is fixed, that line is replaced by the rule in the section's table, in the same pull request as the fix.
+
+**Giving feedback in the report.** `pnpm ui-audit:review` opens the report at http://localhost:4518 with three buttons on every finding (Accept, Reject, Undecided) and a "Your feedback" box. Each choice is saved into `ui-audit/findings.json` as it is made: the finding's `status`, and your words in its `feedback` field. Feedback is the owner's instruction and wins over `suggestedFix`. Opened from disk, the same report is read-only and shows the feedback as text. The command only listens on this computer and stops with Ctrl+C; `scripts/ui-audit/review.mjs` is the whole of it.
+
+**Tracing a finding.** Every finding carries a `history`: one dated line each time it is found, accepted, rejected, given feedback, re-rated, updated or fixed, with the commit the repo was at. Review mode and `pnpm ui-audit:mark` write these lines; nothing else should change a status. A fix is recorded after it is committed, with the pull request and a note of what the rerun showed, which `mark` insists on:
+
+```bash
+pnpm ui-audit:mark F002 fixed --pr=https://github.com/owner/repo/pull/12 --note="Rerun no longer flags the switch; buttons are 44px tall."
+```
+
+The report shows the history as a timeline on each finding, and its Runs tab lists every full run from `ui-audit/runs.json`, so the counts can be followed from the first run onwards. Together with the before and after pictures, a finding can be traced from the run that found it to the pull request that closed it. Whole-app screenshots from earlier runs are not kept; to see an old version, check out its commit and run the audit.
+
+**Review flow.** The checks only raise candidates. After a run, each screenshot is looked at, and every candidate either joins a finding in `findings.json` (through its `fingerprints`) or goes into `ignored` with a reason; the report's "Checks to review" tab lists whatever is left. A finding starts as `proposed`, becomes `open` once accepted, and `fixed` when a rerun no longer detects it and the after image matches its `expected` line. `rejected` findings stay in the file so they are not raised again.
+
+**Severity.** High: something cannot be used (a control is hidden, covered or cut off), or the screen looks broken at a glance (things overlapping, cut off or out of line). Medium: everything works and nothing looks broken, but it is cramped or awkward. Low: polish most people would not notice, such as a tap target a few pixels under 44. How often a size is used does not lower the severity; a broken layout on a phone held sideways is still high.
+
+**When to run it.** Before opening a pull request for any branch that changes what is on screen, so a broken layout is fixed in the same pull request and the before and after images can go in its description.
+
+**What it cannot see.** WebKit on Windows is not the iPad: home-screen mode, safe-area insets and Apple Pencil behaviour still need the device. The sign-in screen is not covered, because it only shows with Supabase configured. The checks measure layout, not colour, so contrast problems in either theme are only caught by looking.
 
 ## Status against the spec's milestones
 

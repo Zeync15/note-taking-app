@@ -1,6 +1,6 @@
 # Fixes after the first iPad test (27 Oct 2026)
 
-The owner tested the build on an iPad in Safari. These are the changes to make, in this order. `docs/SPEC.md` has been updated to match, so where this file and the old behaviour disagree, this file and the spec win.
+The owner tested the build on an iPad in Safari. These are the changes to make, in this order. `design/SPEC.md` has been updated to match, so where this file and the old behaviour disagree, this file and the spec win.
 
 ## 1. Closed journal shows a yellow border
 

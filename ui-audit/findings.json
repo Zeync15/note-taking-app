@@ -1,0 +1,467 @@
+{
+  "findings": [
+    {
+      "id": "F001",
+      "title": "Journal top bar: controls overlap and run off the page",
+      "description": "On an iPhone 17 held upright the single page is 369px wide, and its top row holds everything: back, four Pencil tools, undo, redo, the month button, calendar and menu. Undo and redo sit on top of the month button, the calendar button is squeezed to 22px with a 6px sliver showing, and the menu button is off the page.",
+      "expected": "Every control in the top row is fully visible, at least 44px wide, and not touching its neighbour.",
+      "type": "overlap",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "journal-today",
+      "devices": ["phone-portrait"],
+      "source": "src/index.css:212 (.band-bar), src/pages/journal/JournalPage.tsx:29 (upright pages draw both groups)",
+      "suggestedFix": "On phone widths, give the Pencil tools their own row under back, month, calendar and menu; or fold them behind one tool button.",
+      "marks": {
+        "phone-portrait": [233, 223, 153, 44]
+      },
+      "fingerprints": [
+        "journal-*|overlap|div.bar-side > div.ink-toolbar*@phone-portrait",
+        "journal-*|cut-off|div.band-bar > div.bar-side*@phone-portrait",
+        "journal-*|tap-target|div.band-bar > div.bar-side*@phone-portrait",
+        "journal-*|cut-off|div.bar-side > div.ink-toolbar*@phone-portrait"
+      ],
+      "notes": "In the run, the menu button could not be tapped at this size.",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F002",
+      "title": "Overview: the Week / Month / Quarter / Year switch has lost its styling",
+      "description": "The four period buttons render as bare text run together (\"WeekMonthQuarterYear\"), 24px tall, with nothing showing which one is selected. On an iPhone held upright they wrap onto two lines. This happens at every size, the iPad included. The styles for .tabs-inner and .tab were removed in commit da17853 (To Do on iPad), but the Overview still uses those class names.",
+      "expected": "A segmented control: four separate buttons at least 44px tall, with the current period highlighted.",
+      "type": "tap-target",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "overview-week",
+      "devices": ["ipad-landscape", "ipad-portrait", "phone-portrait", "phone-landscape", "desktop"],
+      "source": "src/pages/overview/Overview.tsx:65, src/index.css (no rule for .tabs-inner or .tab)",
+      "suggestedFix": "Restore the segmented-control styles for .tabs-inner and .tab (the prototype has them at design/prototype/notebook-prototype.html:125), at 44px tall.",
+      "marks": {
+        "ipad-landscape": [982, 72, 182, 24],
+        "ipad-portrait": [622, 72, 182, 24],
+        "phone-portrait": [277, 62, 92, 48],
+        "phone-landscape": [676, 72, 182, 24],
+        "desktop": [1242, 72, 182, 24]
+      },
+      "fingerprints": ["overview-*|tap-target|nav.ov-switch*"],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F003",
+      "title": "Library: both notebooks are cut off on an iPhone held sideways",
+      "description": "The covers keep their 260px width on a 402px-tall screen, so they are 411px tall with the caption. The bottom 94px, including both captions, is below the screen, and the journal cover rides up over the \"Notebooks\" heading.",
+      "expected": "Both notebooks and their captions fit on screen, clear of the heading.",
+      "type": "cut-off",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "library",
+      "devices": ["phone-landscape"],
+      "source": "src/index.css:136 (.shelf), src/index.css:141 (.book .holder width)",
+      "suggestedFix": "Size the covers by the available height as well as the width, so they shrink on short screens.",
+      "marks": {
+        "phone-landscape": [146, 85, 582, 317]
+      },
+      "fingerprints": ["library|cut-off|*"],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F004",
+      "title": "Journal on an iPhone: the book fills only about half the screen",
+      "description": "The page keeps its 530:660 shape, so on a 402 × 874 screen it is 369 × 460 and sits in the middle with empty desk above and below. The writing area is 330px tall.",
+      "expected": "On a phone the page uses most of the screen's height.",
+      "type": "visual",
+      "severity": "medium",
+      "status": "proposed",
+      "screen": "journal-today",
+      "devices": ["phone-portrait"],
+      "source": "src/pages/journal/Journal.tsx:23 (bookLayout)",
+      "suggestedFix": "Let the page grow taller than 530:660 on phone-sized screens. Ink is stored against the page width, so handwriting keeps its shape.",
+      "marks": {},
+      "fingerprints": [],
+      "notes": "A design decision as much as a defect: the fixed shape is what makes it read as a book.",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F005",
+      "title": "Journal sideways on an iPhone: undo and redo are cut off at the spine",
+      "description": "Each page of the spread is 297px wide. Back plus the Pencil tools need more than that, so undo loses 20 of its 44px to the spine and redo is hidden behind it.",
+      "expected": "Undo and redo are fully visible on the left page.",
+      "type": "cut-off",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "journal-today",
+      "devices": ["phone-landscape"],
+      "source": "src/index.css:264 (.ink-toolbar)",
+      "suggestedFix": "Tighten the tool buttons' spacing below a set page width, or move undo and redo to the right-hand page.",
+      "marks": {
+        "phone-landscape": [409, 30, 28, 48]
+      },
+      "fingerprints": ["journal-*|cut-off|div.bar-side > div.ink-toolbar*@phone-landscape"],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "severity",
+          "commit": "b7d50b1",
+          "note": "Raised from medium to high after the owner reviewed it: it breaks the layout."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F006",
+      "title": "Journal sideways on an iPhone: the two pages' headers are different heights",
+      "description": "On the right page the mood and habit icons wrap onto two rows, making its yellow band 166px tall against 122px on the left page. The ruled lines and the writing no longer line up across the spread.",
+      "expected": "Both bands are the same height, so a day reads as one sheet across the two pages.",
+      "type": "visual",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "journal-filled",
+      "devices": ["phone-landscape"],
+      "source": "src/index.css:219 (.band-main), src/index.css:225 (.trackers flex-wrap)",
+      "suggestedFix": "Keep the trackers on one row at this width (smaller buttons), or give both bands the taller height.",
+      "marks": {
+        "phone-landscape": [437, 138, 297, 44]
+      },
+      "fingerprints": [],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "severity",
+          "commit": "b7d50b1",
+          "note": "Raised from medium to high after the owner reviewed it: it breaks the layout."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F007",
+      "title": "Go to date: the calendar runs off the bottom on an iPhone held sideways",
+      "description": "The calendar opens 82px down a 402px-tall screen and is 378px tall, so its last row is clipped and the Today button is below the screen. Scrolling inside the calendar does not bring them back.",
+      "expected": "The whole calendar, including Today, is reachable.",
+      "type": "cut-off",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "journal-calendar",
+      "devices": ["phone-landscape"],
+      "source": "src/components/SettingsMenu.tsx:30 (popover top), src/index.css:102 (.popover max-height)",
+      "suggestedFix": "Limit the popover's height to the space below its top edge, so it scrolls inside the screen.",
+      "marks": {
+        "phone-landscape": [380, 366, 280, 36]
+      },
+      "fingerprints": ["journal-calendar|cut-off|div.cal-grid*", "journal-calendar|cut-off|div.popover*"],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "severity",
+          "commit": "b7d50b1",
+          "note": "Raised from medium to high when the written severity rule was applied."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F008",
+      "title": "Week overview: the Sunday habit column and the totals are cut off on an iPhone",
+      "description": "The habits grid is wider than the page. Upright, 14 of each Sunday dot's 30px is hidden by the page edge and the weekly totals after it are off the screen. Sideways, the totals are cut to \"4/\".",
+      "expected": "All seven days and the totals fit inside the page.",
+      "type": "cut-off",
+      "severity": "high",
+      "status": "proposed",
+      "screen": "overview-week-end",
+      "devices": ["phone-portrait", "phone-landscape"],
+      "source": "src/index.css:461 (.hgrid)",
+      "suggestedFix": "Let the day columns shrink on narrow pages, or shorten the habit-name column.",
+      "marks": {
+        "phone-portrait": [366, 650, 20, 184],
+        "phone-landscape": [836, 186, 24, 170]
+      },
+      "fingerprints": ["overview-week*|cut-off|div.ov-body > div.hgrid*"],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "severity",
+          "commit": "b7d50b1",
+          "note": "Raised from medium to high when the written severity rule was applied."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated. Now also covers the phone held sideways."
+        }
+      ]
+    },
+    {
+      "id": "F009",
+      "title": "To Do sideways on an iPhone: room for only one list item",
+      "description": "The note's head (92px), the add box (67px) and the horizon bar (71px) take most of a 402px-tall screen, leaving 74px for the list. One item shows at a time; the rest scroll.",
+      "expected": "At least three or four items visible without scrolling.",
+      "type": "visual",
+      "severity": "medium",
+      "status": "proposed",
+      "screen": "todo-week",
+      "devices": ["phone-landscape"],
+      "source": "src/index.css:348 (.note-head), src/index.css:360 (.hz-bar)",
+      "suggestedFix": "On short screens, put the title and its sub-row on one line and make the horizon bar shorter.",
+      "marks": {
+        "phone-landscape": [18, 177, 838, 74]
+      },
+      "fingerprints": [],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F010",
+      "title": "Overview sideways on an iPhone: two short pages that each scroll",
+      "description": "Mood and Habits stay side by side, each 207px tall under its band, so only the first few lines of each show and both scroll separately.",
+      "expected": "One page at a time, or pages tall enough to read without scrolling each one.",
+      "type": "visual",
+      "severity": "medium",
+      "status": "proposed",
+      "screen": "overview-week",
+      "devices": ["phone-landscape"],
+      "source": "src/index.css:424 (.ov-spread)",
+      "suggestedFix": "Stack the two pages on phone-sized screens whichever way up, as the upright layout already does.",
+      "marks": {},
+      "fingerprints": [],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "severity",
+          "commit": "b7d50b1",
+          "note": "Raised from low to medium when the written severity rule was applied."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F011",
+      "title": "Quarter overview: habit names are clipped on an iPhone",
+      "description": "\"Enough sleep\" is cut to \"Enough\" with no ellipsis: 27px short of its text upright, 11px sideways.",
+      "expected": "The full name shows, or it ends with an ellipsis.",
+      "type": "text-clipped",
+      "severity": "low",
+      "status": "proposed",
+      "screen": "overview-quarter",
+      "devices": ["phone-portrait", "phone-landscape"],
+      "source": "src/index.css:462 (.hname)",
+      "suggestedFix": "Add text-overflow: ellipsis on the name, or give the name column more room on narrow pages.",
+      "marks": {
+        "phone-portrait": [44, 680, 80, 20],
+        "phone-landscape": [465, 366, 96, 20]
+      },
+      "fingerprints": ["overview-*|text-clipped|*"],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    },
+    {
+      "id": "F012",
+      "title": "Choose a month: the current month is out of view on an iPhone held sideways",
+      "description": "The sheet shows three rows, January to September. November, the selected month, is in the fourth row and needs a scroll to see.",
+      "expected": "The sheet opens with the selected month in view.",
+      "type": "visual",
+      "severity": "low",
+      "status": "proposed",
+      "screen": "todo-jump",
+      "devices": ["phone-landscape"],
+      "source": "src/pages/planner/Pickers.tsx:33 (PeriodSheet)",
+      "suggestedFix": "Scroll the selected cell into view when the sheet opens.",
+      "marks": {},
+      "fingerprints": [],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        }
+      ]
+    },
+    {
+      "id": "F013",
+      "title": "Tap targets under 44px: calendar days and overview day buttons",
+      "description": "Calendar days are 40 × 40 at every size. In the Week overview the habit dots are 32px tall (30px wide on an iPhone), and on an iPhone the day columns are 41px wide. CLAUDE.md sets 44 × 44 as the minimum.",
+      "expected": "Every tappable day is at least 44 × 44.",
+      "type": "tap-target",
+      "severity": "low",
+      "status": "proposed",
+      "screen": "journal-calendar",
+      "devices": ["ipad-landscape", "ipad-portrait", "phone-portrait", "phone-landscape", "desktop"],
+      "source": "src/index.css:130 (.cal-day), src/pages/overview/Overview.tsx:430 (habit dots, minHeight 32)",
+      "suggestedFix": "Make calendar cells 44px. For the habit dots, raise the row height to 44px or stop them being buttons.",
+      "marks": {
+        "ipad-landscape": [809, 203, 280, 80],
+        "ipad-portrait": [450, 250, 280, 80],
+        "phone-portrait": [104, 357, 280, 80],
+        "phone-landscape": [380, 166, 280, 80],
+        "desktop": [1063, 166, 280, 80]
+      },
+      "fingerprints": [
+        "journal-calendar|tap-target|div.cal-grid*",
+        "overview-*|tap-target|div.ov-body > div.hgrid*",
+        "overview-*|tap-target|div.ov-body > div.week-cols*"
+      ],
+      "notes": "",
+      "history": [
+        {
+          "at": "2026-11-14",
+          "event": "found",
+          "commit": "b7d50b1",
+          "note": "First audit run."
+        },
+        {
+          "at": "2026-11-14",
+          "event": "updated",
+          "commit": "b7d50b1",
+          "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        }
+      ]
+    }
+  ],
+  "ignored": [
+    {
+      "match": "journal-closed|cut-off|*",
+      "reason": "The ribbon's tap area is larger than the ribbon and hangs past the book. Nothing the reader needs is cut, and the closed book only shows for a moment while the journal opens."
+    },
+    {
+      "match": "overview-year|tap-target|div.year-wrap > div.pixels*",
+      "reason": "A year of days cannot fit at 44px each. The 13px squares are the point of the year view; the Month view is where a day is opened."
+    }
+  ]
+}

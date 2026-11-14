@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily journal: year overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*,*::before,*::after{box-sizing:border-box}
+button{font:inherit;color:inherit}
+img{display:block}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; box-sizing: border-box; overflow: hidden; background: #ECE9E3; font-family: 'Instrument Sans', system-ui, sans-serif; line-height: 1.5; color: #1E2B4A; display: flex; flex-direction: column">
+
+  <!-- top bar (TopBar) -->
+  <header style="flex-shrink: 0; min-height: 60px; padding: 0 12px 0 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px">
+    <div style="display: flex; align-items: center; min-width: 0">
+      <a href="Notebook.dc.html" style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px 0 4px; color: #2B4C9B; font-size: 17px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+        Daily journal
+      </a>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center">
+      <strong style="height: 44px; display: flex; align-items: center; font-size: 17px; font-weight: 600; line-height: 1">Overview</strong>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px"></div>
+  </header>
+
+  <!-- controls: period navigator centred, range switch right. 2026 holds both 1 October and today, so both chevrons are off. -->
+  <div style="flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 2px 16px 0">
+    <div style="grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 4px">
+      <button type="button" aria-label="Previous year" aria-disabled="true" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #1E2B4A; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.3; cursor: default"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button>
+      <strong style="font-size: 20px; font-weight: 700; min-width: 180px; text-align: center; white-space: nowrap">{{rangeTitle}}</strong>
+      <button type="button" aria-label="Next year" aria-disabled="true" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #1E2B4A; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.3; cursor: default"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg></button>
+    </div>
+    <nav aria-label="Overview period" style="grid-column: 3; justify-self: end; display: flex">
+      <div role="tablist" style="display: flex; gap: 2px; padding: 4px; border-radius: 24px; background: rgba(120,105,80,0.14)">
+        <a href="Overview.dc.html" role="tab" aria-selected="false" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: transparent; color: #1E2B4A; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none">Week</a>
+        <a href="OverviewMonth.dc.html" role="tab" aria-selected="false" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: transparent; color: #1E2B4A; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none">Month</a>
+        <a href="OverviewQuarter.dc.html" role="tab" aria-selected="false" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: transparent; color: #1E2B4A; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none">Quarter</a>
+        <a href="OverviewYear.dc.html" role="tab" aria-selected="true" style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(30,25,15,0.14); color: #1E2B4A; font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: none">Year</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- the spread -->
+  <main style="flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center">
+    <div style="width: 100%; max-width: 1160px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); box-shadow: 0 18px 40px rgba(40,35,25,0.22); border-radius: 4px; overflow: hidden">
+
+      <!-- Mood page: year in pixels -->
+      <section aria-label="Mood" style="background: #FFF6C7; color: #1E2B4A; min-height: 0; display: flex; flex-direction: column">
+        <div style="background: #FBE591; padding: 18px 16px 8px 40px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+          <h2 style="margin: 0 0 4px; font-size: 21px; font-weight: 700; color: #3A2E0A">Mood</h2>
+        </div>
+        <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 24px 28px; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start">
+            <div role="grid" aria-label="{{pixelsAria}}" style="display: grid; grid-template-columns: 18px repeat(12, 13px); gap: 2px; font-size: 9px; color: #6B5414">
+              <div role="row" style="display: contents">
+                <span style="text-align: center"></span>
+                <sc-for list="{{monthLetters}}" as="m" hint-placeholder-count="12"><span style="text-align: center">{{m.l}}</span></sc-for>
+              </div>
+              <sc-for list="{{pixelRows}}" as="r" hint-placeholder-count="31">
+                <div role="row" style="display: contents">
+                  <span style="text-align: center">{{r.label}}</span>
+                  <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12">
+                    <sc-if value="{{c.btn}}" hint-placeholder-val="{{true}}">
+                      <button type="button" aria-label="{{c.aria}}" style="width: 13px; height: 13px; border-radius: 2px; border: none; padding: 0; cursor: pointer; background: {{c.bg}}"></button>
+                    </sc-if>
+                    <sc-if value="{{c.box}}" hint-placeholder-val="{{false}}">
+                      <span style="width: 13px; height: 13px; border-radius: 2px; background: {{c.bg}}; box-shadow: {{c.shadow}}"></span>
+                    </sc-if>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <h3 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5414">Most common so far</h3>
+              <sc-if value="{{hasTop}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <img src="{{topSrc}}" alt="" width="34" height="34" style="width: 34px; height: 34px">
+                  <strong style="font-weight: 700">{{topName}}</strong>
+                </div>
+              </sc-if>
+              <sc-if value="{{noTop}}" hint-placeholder-val="{{false}}">
+                <span>Nothing logged yet</span>
+              </sc-if>
+              <div style="display: flex; flex-direction: column; flex-wrap: wrap; gap: 6px 14px; font-size: 13px">
+                <sc-for list="{{legend}}" as="l" hint-placeholder-count="5">
+                  <span style="display: inline-flex; align-items: center; gap: 6px"><i style="width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: {{l.color}}"></i>{{l.text}}</span>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Habits page -->
+      <section aria-label="Habits" style="background: #FFF6C7; color: #1E2B4A; min-height: 0; display: flex; flex-direction: column; box-shadow: inset 12px 0 18px -14px rgba(60,50,30,0.35)">
+        <div style="background: #FBE591; padding: 18px 16px 8px 40px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+          <h2 style="margin: 0 0 4px; font-size: 21px; font-weight: 700; color: #3A2E0A">Habits</h2>
+        </div>
+        <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 24px 28px; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; align-items: center; gap: 18px">
+            <svg role="img" aria-label="{{ringAria}}" width="88" height="88" viewBox="0 0 88 88">
+              <circle cx="44" cy="44" r="34" fill="none" stroke="rgba(201,151,28,0.18)" stroke-width="10"></circle>
+              <circle cx="44" cy="44" r="34" fill="none" stroke="#C9971C" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 44 44)"></circle>
+              <text x="44" y="49" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif" font-size="17" font-weight="700" fill="#3A2E0A">{{pctText}}</text>
+            </svg>
+            <div>
+              <p style="margin: 2px 0; font-size: 14px"><b style="font-weight: 600">{{total}}</b> of {{possible}} check-ins so far</p>
+              <sc-if value="{{hasBest}}" hint-placeholder-val="{{true}}">
+                <p style="margin: 2px 0; font-size: 14px">Best: <b style="font-weight: 600">{{bestName}}</b> ({{bestCount}})</p>
+              </sc-if>
+              <sc-if value="{{hasWeak}}" hint-placeholder-val="{{true}}">
+                <p style="margin: 2px 0; font-size: 14px">Needs love: <b style="font-weight: 600">{{weakName}}</b> ({{weakCount}})</p>
+              </sc-if>
+            </div>
+          </div>
+
+          <div role="table" aria-label="Habits by month" style="display: grid; grid-template-columns: 1.4fr auto 44px; gap: 6px 4px; align-items: center; font-size: 13px">
+            <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
+              <div role="row" style="display: contents">
+                <span role="rowheader" style="display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden"><img src="{{h.src}}" alt="" style="width: 20px; height: 20px; flex-shrink: 0">{{h.name}}</span>
+                <span aria-hidden="true" style="display: flex; align-items: flex-end; gap: 3px; height: 34px">
+                  <sc-for list="{{h.bars}}" as="b" hint-placeholder-count="12"><span title="{{b.title}}" style="width: 10px; min-height: 1px; border-radius: 2px 2px 0 0; height: {{b.h}}; background: {{b.bg}}; box-shadow: {{b.shadow}}"></span></sc-for>
+                </span>
+                <span role="cell" style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{h.total}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Mood and habit order, names and colours as in src/lib/assets.ts and the default habits in src/lib/api.ts.
+    const M = [
+      { name: 'Happy', src: '/_blob/16f4d5285a24c726a1a4a4e1647dc07b', color: '#E3B12C' },
+      { name: 'Meh', src: '/_blob/8b5a95b938dec1d0abf676f80653cd41', color: '#B59F5C' },
+      { name: 'Sad', src: '/_blob/e305723a6c92d9113d795c7c0032c6e2', color: '#5B9BD5' },
+      { name: 'Angry', src: '/_blob/d215835ce83d032c0ccf055f616ebd01', color: '#DE5F3D' }
+    ];
+    const NOT_LOGGED = '#D6C27A';
+    const H = [
+      { name: 'Exercise', src: '/_blob/f4588e02aa150201b05efab290858ebe' },
+      { name: 'Water', src: '/_blob/18963e471cbcee16b185df4567fb6941' },
+      { name: 'Enough sleep', src: '/_blob/98488d6c06bf56bad1baa2fb032e0c0f' },
+      { name: 'Read', src: '/_blob/bf3e5ee8f6f1c5b7eff9eede0736977f' },
+      { name: 'Chores', src: '/_blob/4589ce4f98cd283877a3858db5488cf8' }
+    ];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const START = new Date(2026, 9, 1), TODAY = new Date(2026, 9, 25);
+    // Same sample entries as the journal pages and the test app.
+    const SAMPLE = { '2026-10-23': [1, [0]], '2026-10-24': [0, [0, 1, 2, 3]], '2026-10-25': [null, [1]] };
+    const entry = (d) => {
+      const i = Math.round((d - START) / 864e5), k = iso(d);
+      if (SAMPLE[k]) return { mood: SAMPLE[k][0], done: SAMPLE[k][1] };
+      if (k === '2026-10-22' || i % 6 === 5) return { mood: null, done: [] };
+      const m = (i * 7) % 5;
+      return { mood: m === 4 ? 0 : m, done: [0, 1, 2, 3, 4].filter((h) => (i + h * 3) % 4 !== 0) };
+    };
+    // stats.ts: daysIn, moodMix, topMood, habitStats
+    const daysIn = (from, to) => {
+      const out = [];
+      for (let d = new Date(from); d <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+        const state = d < START ? 'pre' : d > TODAY ? 'future' : 'past';
+        const e = state === 'past' ? entry(d) : { mood: null, done: [] };
+        out.push({ date: d, key: iso(d), state, isToday: iso(d) === iso(TODAY), mood: e.mood, done: e.done });
+      }
+      return out;
+    };
+    const moodMix = (days) => {
+      const c = [0, 0, 0, 0, 0];
+      days.forEach((d) => { if (d.state === 'past') c[d.mood === null ? 4 : d.mood]++; });
+      return c;
+    };
+    const topMood = (mix) => {
+      let best = -1, idx = null;
+      mix.slice(0, 4).forEach((n, i) => { if (n > best && n > 0) { best = n; idx = i; } });
+      return idx;
+    };
+    const habitStats = (days) => {
+      const past = days.filter((d) => d.state === 'past');
+      const per = H.map((h, i) => ({ name: h.name, done: past.filter((d) => d.done.includes(i)).length, of: past.length }));
+      const total = per.reduce((s, x) => s + x.done, 0);
+      const possible = H.length * past.length;
+      const ranked = per.filter((x) => x.of > 0).sort((a, b) => b.done - a.done);
+      const split = ranked.length > 1 && ranked[0].done > ranked[ranked.length - 1].done;
+      const best = split ? ranked[0] : ranked.length === 1 ? ranked[0] : null;
+      const weak = split ? ranked[ranked.length - 1] : null;
+      const ratio = possible ? total / possible : 0;
+      const C = 2 * Math.PI * 34;
+      const pctText = Math.round(ratio * 100) + '%';
+      return {
+        per,
+        ringVals: {
+          pctText, ringAria: pctText + ' of habits done', dash: (C * ratio).toFixed(1) + ' ' + C.toFixed(1),
+          total: String(total), possible: String(possible),
+          hasBest: !!best, bestName: best ? best.name : '', bestCount: best ? best.done + '/' + best.of : '',
+          hasWeak: !!weak, weakName: weak ? weak.name : '', weakCount: weak ? weak.done + '/' + weak.of : ''
+        }
+      };
+    };
+    const LABELS = M.map((m) => m.name).concat('Not logged');
+    const COLORS = M.map((m) => m.color).concat(NOT_LOGGED);
+    const pct = (n) => Math.round(n * 100) + '%';
+
+    // 2026
+    const y = 2026;
+    const from = new Date(y, 0, 1), to = new Date(y, 11, 31);
+    const all = daysIn(from, to);
+    const byKey = {};
+    all.forEach((d) => { byKey[d.key] = d; });
+
+    // year in pixels: a row per day of the month, a column per month
+    const pixelRows = [];
+    for (let r = 0; r < 31; r++) {
+      const cells = [];
+      for (let m = 0; m < 12; m++) {
+        if (r + 1 > new Date(y, m + 1, 0).getDate()) { cells.push({ btn: false, box: true, bg: 'transparent', shadow: 'none' }); continue; }
+        const d = byKey[y + '-' + pad(m + 1) + '-' + pad(r + 1)];
+        if (d.state === 'pre') cells.push({ btn: false, box: true, bg: 'rgba(214,194,122,0.15)', shadow: 'none' });
+        else if (d.state === 'future') cells.push({ btn: false, box: true, bg: 'transparent', shadow: 'inset 0 0 0 1px #E3D38F' });
+        else cells.push({ btn: true, box: false, aria: d.date.toDateString(), bg: d.mood !== null ? M[d.mood].color : 'rgba(214,194,122,0.45)' });
+      }
+      pixelRows.push({ label: (r + 1) % 5 === 0 || r === 0 ? String(r + 1) : '', cells });
+    }
+
+    const mix = moodMix(all);
+    const top = topMood(mix);
+
+    const s = habitStats(all);
+    const habits = H.map((h, i) => ({
+      name: h.name, src: h.src, total: s.per[i].done + ' d',
+      bars: MON.map((name, m) => {
+        const inMonth = all.filter((d) => d.date.getMonth() === m);
+        const past = inMonth.filter((d) => d.state === 'past');
+        if (!past.length) {
+          const fut = inMonth.some((d) => d.state === 'future');
+          return { title: '', h: '34px', bg: fut ? 'transparent' : 'rgba(201,151,28,0.12)', shadow: fut ? 'inset 0 0 0 1px rgba(201,151,28,0.35)' : 'none' };
+        }
+        const r = past.filter((d) => d.done.includes(i)).length / past.length;
+        return { title: name + ': ' + pct(r), h: Math.max(1, r * 34) + 'px', bg: '#C9971C', shadow: 'none' };
+      })
+    }));
+
+    return Object.assign({
+      rangeTitle: String(y),
+      pixelsAria: 'Year in pixels, ' + y,
+      monthLetters: MON.map((m) => ({ l: m[0] })),
+      pixelRows,
+      hasTop: top !== null, noTop: top === null,
+      topSrc: top !== null ? M[top].src : '', topName: top !== null ? M[top].name : '',
+      legend: mix.map((n, i) => ({ text: LABELS[i] + ' ' + n, color: COLORS[i] })),
+      habits
+    }, s.ringVals);
+  }
+}
+</script>
+</body>
+</html>

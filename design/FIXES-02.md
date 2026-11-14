@@ -1,6 +1,6 @@
 # Fixes, round 2
 
-Changes agreed after `docs/FIXES-01.md`. Do FIXES-01 first if it is not finished. `docs/SPEC.md` and the prototype in `docs/prototype/notebook-prototype.html` have been updated to match; where FIXES-01 and this file disagree, this file wins (item 2 replaces the navigator position in FIXES-01 item 4).
+Changes agreed after `design/FIXES-01.md`. Do FIXES-01 first if it is not finished. `design/SPEC.md` and the prototype in `design/prototype/notebook-prototype.html` have been updated to match; where FIXES-01 and this file disagree, this file wins (item 2 replaces the navigator position in FIXES-01 item 4).
 
 ## 1. Overview arrows must work
 

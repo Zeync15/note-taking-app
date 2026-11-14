@@ -1,0 +1,349 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "PhoneTodo.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "Phone: To do, week",
+      "w": 390,
+      "x": 0,
+      "y": 5660
+    },
+    "PhoneTodoPicker.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "Phone: To do, jump to a month",
+      "w": 390,
+      "x": 470,
+      "y": 5660
+    },
+    "PhoneTodoLong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "Phone: To do, long term",
+      "w": 390,
+      "x": 940,
+      "y": 5660
+    },
+    "JournalV.dc.html": {
+      "h": 1180,
+      "radius": 18,
+      "title": "Upright: Daily journal, one page",
+      "w": 820,
+      "x": 900,
+      "y": 4100
+    },
+    "LibraryV.dc.html": {
+      "h": 1180,
+      "radius": 18,
+      "title": "Upright: Library",
+      "w": 820,
+      "x": 0,
+      "y": 4100
+    },
+    "Login.dc.html": {
+      "h": 820,
+      "radius": 18,
+      "title": "Sign in",
+      "w": 1180,
+      "x": 3780,
+      "y": 0
+    },
+    "LongTerm.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "To do: long term",
+      "w": 1180,
+      "x": 6300,
+      "y": 2491
+    },
+    "Main.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "Library",
+      "w": 1180,
+      "x": 0,
+      "y": 0
+    },
+    "Monthly.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "To do: month",
+      "w": 1180,
+      "x": 2520,
+      "y": 2491
+    },
+    "Notebook.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "Daily journal: one page per day",
+      "w": 1180,
+      "x": 1260,
+      "y": 0
+    },
+    "Overview.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "Daily journal: week overview",
+      "w": 1180,
+      "x": 1260,
+      "y": 1360
+    },
+    "OverviewMonth.dc.html": {
+      "h": 820,
+      "radius": 18,
+      "title": "Daily journal: month overview",
+      "w": 1180,
+      "x": 2520,
+      "y": 1360
+    },
+    "OverviewQuarter.dc.html": {
+      "h": 820,
+      "radius": 18,
+      "title": "Daily journal: quarter overview",
+      "w": 1180,
+      "x": 3780,
+      "y": 1360
+    },
+    "OverviewV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "Upright: week overview",
+      "w": 820,
+      "x": 1800,
+      "y": 4100
+    },
+    "OverviewYear.dc.html": {
+      "h": 820,
+      "radius": 18,
+      "title": "Daily journal: year overview",
+      "w": 1180,
+      "x": 5040,
+      "y": 1360
+    },
+    "Quarterly.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "To do: quarter",
+      "w": 1180,
+      "x": 3780,
+      "y": 2491
+    },
+    "Turning.dc.html": {
+      "h": 820,
+      "radius": 18,
+      "title": "Turning: finger drags the page",
+      "w": 1180,
+      "x": 2520,
+      "y": 0
+    },
+    "WeekNoteV.dc.html": {
+      "h": 1180,
+      "radius": 18,
+      "title": "Upright: Weekly To Do, week",
+      "w": 820,
+      "x": 2700,
+      "y": 4100
+    },
+    "Weekly.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "To do: week",
+      "w": 1180,
+      "x": 1260,
+      "y": 2491
+    },
+    "YearPicker.dc.html": {
+      "h": 820,
+      "radius": 18,
+      "title": "To do: jump to a year",
+      "w": 1180,
+      "x": 7560,
+      "y": 2491
+    },
+    "Yearly.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "radius": 18,
+      "title": "To do: year",
+      "w": 1180,
+      "x": 5040,
+      "y": 2491
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-24T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "daily",
+    "finger",
+    "horizons",
+    "jump",
+    "library",
+    "overview",
+    "pencil",
+    "phone",
+    "phoneTitle",
+    "signin",
+    "title",
+    "weekly",
+    "vertical",
+    "vnote"
+  ],
+  "notes": {
+    "daily": {
+      "fill": "teal",
+      "size": 24,
+      "text": "Every day from 1 October 2026 gets its own page with the template, even days you skip, so you can swipe back and fill them in. Opening the journal goes straight to today; the calendar button jumps to any day, and the month pill opens that month’s overview.",
+      "w": 380,
+      "x": 1680,
+      "y": 940
+    },
+    "finger": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Fingers never draw. Swipe sideways across a page to turn it (400 ms); swipe up or down to scroll the page’s writing room. The turning page stays inside the book, and the toolbar stays put.",
+      "w": 380,
+      "x": 2520,
+      "y": 940
+    },
+    "horizons": {
+      "fill": "pink",
+      "size": 24,
+      "text": "Each horizon has its own note colour, so you always know which one you are in: lemon week, peach month, mint quarter, sky year, lilac long term.",
+      "w": 380,
+      "x": 2520,
+      "y": 3431
+    },
+    "jump": {
+      "fill": "blue",
+      "size": 24,
+      "text": "Two ways to move far: tap an index tab on the note’s left edge (months, quarters, years or long-term topics; the week tab opens a calendar), or tap the ▾ beside the note’s title to open a picker.",
+      "w": 380,
+      "x": 7560,
+      "y": 3431
+    },
+    "library": {
+      "fill": "green",
+      "size": 24,
+      "text": "Tap a cover to open it: the journal opens to today, the to-do pad to this week. The ⋯ menu exports all data as JSON or signs out.",
+      "w": 380,
+      "x": 0,
+      "y": 940
+    },
+    "overview": {
+      "fill": "green",
+      "size": 24,
+      "text": "Opened from the month pill (bar-chart icon) in the journal’s top bar. It reads the mood and habits you ticked each day, so there is nothing extra to fill in.",
+      "w": 380,
+      "x": 1260,
+      "y": 2240
+    },
+    "pencil": {
+      "fill": "blue",
+      "size": 24,
+      "text": "Apple Pencil only ever writes, always in black. The floating toolbar at the bottom holds pen, highlighter, eraser, lasso, undo and redo.",
+      "w": 380,
+      "x": 1260,
+      "y": 940
+    },
+    "phone": {
+      "fill": "orange",
+      "size": 24,
+      "text": "On the phone the To Do pad comes first. The sticky note fills the screen, the five horizons sit in a bottom bar under your thumb, and the add box is pinned to the foot of the note, so adding an item never needs a scroll. Swipe the note sideways or tap ‹ › for the previous or next period; tap the title to jump. Long-press an item to drag it into a new order.",
+      "w": 400,
+      "x": 1410,
+      "y": 5660
+    },
+    "phoneTitle": {
+      "kind": "title1",
+      "maxW": 1810,
+      "text": "Phone: To Do",
+      "w": 240,
+      "x": 0,
+      "y": 5360
+    },
+    "signin": {
+      "fill": "gray",
+      "size": 24,
+      "text": "Google sign-in only. Supabase keeps the notebooks, and each person only ever sees their own.",
+      "w": 380,
+      "x": 3780,
+      "y": 940
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Notebook: iPad PWA",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "vertical": {
+      "kind": "title1",
+      "maxW": 3500,
+      "text": "iPad upright",
+      "w": 240,
+      "x": 0,
+      "y": 3800
+    },
+    "vnote": {
+      "fill": "teal",
+      "size": 24,
+      "text": "Turned upright, the journal shows one page and every turn moves one day; turned sideways it shows the two-page spread. Overviews stack Mood above Habits, and sticky notes grow taller.",
+      "w": 380,
+      "x": 3600,
+      "y": 4100
+    },
+    "weekly": {
+      "fill": "purple",
+      "size": 24,
+      "text": "Each plan is one sticky note. Swipe left or right for the previous or next week, month, quarter or year; the tabs switch between horizons. Tick an item and it drops into “completed”, like Google Keep.",
+      "w": 380,
+      "x": 1260,
+      "y": 3431
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Notebook.dc.html",
+    "Overview.dc.html",
+    "OverviewMonth.dc.html",
+    "OverviewQuarter.dc.html",
+    "OverviewYear.dc.html",
+    "Turning.dc.html",
+    "Login.dc.html",
+    "Weekly.dc.html",
+    "Monthly.dc.html",
+    "Quarterly.dc.html",
+    "Yearly.dc.html",
+    "LongTerm.dc.html",
+    "YearPicker.dc.html",
+    "LibraryV.dc.html",
+    "JournalV.dc.html",
+    "OverviewV.dc.html",
+    "WeekNoteV.dc.html",
+    "PhoneTodo.dc.html",
+    "PhoneTodoPicker.dc.html",
+    "PhoneTodoLong.dc.html"
+  ],
+  "pages": [],
+  "title": "Notebook App"
+}
