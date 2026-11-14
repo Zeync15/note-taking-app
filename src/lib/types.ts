@@ -1,4 +1,4 @@
-export type Mood = 0 | 1 | 2 | 3; // happy, meh, sad, angry
+export type Mood = 0 | 1 | 2 | 3 | 4; // happy, meh, sad, angry, sick
 
 export interface Habit {
   id: string;

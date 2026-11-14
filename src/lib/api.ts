@@ -21,6 +21,7 @@ export const DEFAULT_HABITS: Omit<Habit, 'id'>[] = [
   { name: 'Enough sleep', icon: 'habit-sleep', sort: 1, archived: false },
   { name: 'Read', icon: 'habit-read', sort: 2, archived: false },
   { name: 'Chores', icon: 'habit-chores', sort: 3, archived: false },
+  { name: 'Travel', icon: 'habit-travel', sort: 4, archived: false },
 ];
 
 export const DEFAULT_TOPICS: Omit<GoalTopic, 'id'>[] = [
@@ -154,10 +155,12 @@ export async function deleteNoteItem(id: string) {
 }
 
 // ─── first run and export ─────────────────────────────────────────────────────
-/** Seed the default habits and goal topics for a new user. */
+/** Seed the default habits and goal topics. Default habits added later (matched by
+ *  icon, archived ones included) also reach users who already have habits. */
 export async function ensureDefaults(): Promise<{ habits: Habit[]; topics: GoalTopic[] }> {
   let [habits, topics] = await Promise.all([listHabits(), listGoalTopics()]);
-  if (!habits.length) habits = await createHabits(DEFAULT_HABITS);
+  const missing = DEFAULT_HABITS.filter((d) => !habits.some((h) => h.icon === d.icon));
+  if (missing.length) habits = [...habits, ...(await createHabits(missing))];
   if (!topics.length) {
     topics = DEFAULT_TOPICS.map((t) => ({ ...t, id: uuid() }));
     await Promise.all(topics.map(saveGoalTopic));

@@ -41,7 +41,7 @@ Every screen except the Library has a "‹ Notebooks" back control at the top le
 | Quarter note | `#D4F0DA`, strip `#BFE6C8`, ink `#2E6143` | Mint |
 | Year note | `#D6E8FB`, strip `#C2DBF6`, ink `#24497A` | Sky |
 | Long-term note | `#E6DDF8`, strip `#D7CAF1`, ink `#4E3A82` | Lilac |
-| Mood colours (charts) | happy `#E3B12C`, meh `#B59F5C`, sad `#5B9BD5`, angry `#DE5F3D`, not logged `#D6C27A` | Overviews |
+| Mood colours (charts) | happy `#E3B12C`, meh `#B59F5C`, sad `#5B9BD5`, angry `#DE5F3D`, sick `#7DB46C`, not logged `#D6C27A` | Overviews |
 
 Typography is Instrument Sans (Google Fonts) for all UI text. Caveat appears only as stand-in "handwriting" in mockups; real handwriting is Pencil ink. Minimum touch target is 44 by 44 px everywhere. Support light and dark system appearance for the desk and chrome; the paper, notes and covers keep their colours in dark mode.
 
@@ -71,11 +71,11 @@ The book is as large as fits: page height = `min(available height, (available wi
 
 Each page has a honey header band and a writing area. The band's top row holds the journal's controls (section 5.5). Below that, a day's first page has the date and its second page the tracker row (right-aligned when sideways); the writing area runs across both pages.
 
-The **band** shows the date on one line in the format `Saturday, 24/10/2026` (weekday, comma, DD/MM/YYYY), in 21 px bold `#3A2E0A`, and a brown "Today" tag beside it on today's page only. The tracker row has the four **mood** buttons, a thin vertical divider (`#D9B94A`), then the **habit** buttons.
+The **band** shows the date on one line in the format `Saturday, 24/10/2026` (weekday, comma, DD/MM/YYYY), in 21 px bold `#3A2E0A`, and a brown "Today" tag beside it on today's page only. The tracker row has the five **mood** buttons, a thin vertical divider (`#D9B94A`), then the **habit** buttons.
 
-Moods are a radio group with no visible radio circles; the emoji themselves are the options. In order: happy (`mood-happy.svg`, Noto U+1F642), meh (`mood-meh.svg`, U+1F611, "-_-"), sad (`mood-sad.svg`, U+1F622, ":'("), angry (`mood-angry.svg`, U+1F621, the red one). When nothing is picked all four are full colour; once one is picked, the others turn grey and 30% opaque. Tapping the picked one again clears it.
+Moods are a radio group with no visible radio circles; the emoji themselves are the options. In order: happy (`mood-happy.svg`, Noto U+1F642), meh (`mood-meh.svg`, U+1F611, "-_-"), sad (`mood-sad.svg`, U+1F622, ":'("), angry (`mood-angry.svg`, U+1F621, the red one), sick (`mood-sick.svg`, U+1F927, the sneezing face). When nothing is picked all five are full colour; once one is picked, the others turn grey and 30% opaque. Tapping the picked one again clears it.
 
-Habits are toggles. Default list, in order: exercise (`habit-exercise.svg`, a person running), enough sleep (`habit-sleep.svg`, a person in the lotus position, for waking up energised), read (`habit-read.svg`), chores (`habit-chores.svg`, a bucket). Water (`habit-water.svg`) was dropped in November 2026; it is archived, not deleted. A done habit sits on a 36 px paper-coloured disc at full colour; a not-done habit is grey and 30% opaque with no disc. The habit list must be editable later (add, rename, reorder, archive), so store habits in their own table rather than hard-coding them; archived habits keep their history.
+Habits are toggles. Default list, in order: exercise (`habit-exercise.svg`, a man running), enough sleep (`habit-sleep.svg`, a bed), read (`habit-read.svg`), chores (`habit-chores.svg`, a broom), travel (`habit-travel.svg`, an airplane; added November 2026 and seeded for existing users too, since defaults missing by icon are created on load). Water (`habit-water.svg`) was dropped in November 2026; it is archived, not deleted. A done habit sits on a 36 px paper-coloured disc at full colour; a not-done habit is grey and 30% opaque with no disc. The habit list must be editable later (add, rename, reorder, archive), so store habits in their own table rather than hard-coding them; archived habits keep their history.
 
 The **writing area** is lined paper: 80 px line pitch on a 530 px wide page, scaled with the real page width, rule colour `#EAD98E`. Grid and dotted paper use 40 px spacing, scaled the same way. A day's two writing areas scroll together. Paper style (lined, grid, dotted, blank) is a per-user setting reached from the ⋯ menu.
 
@@ -178,7 +178,7 @@ create table habits (
 create table journal_days (
   user_id uuid not null default auth.uid() references auth.users,
   day date not null,
-  mood smallint check (mood between 0 and 3),   -- 0 happy, 1 meh, 2 sad, 3 angry, null = not logged
+  mood smallint check (mood between 0 and 4),   -- 0 happy, 1 meh, 2 sad, 3 angry, 4 sick, null = not logged
   habits_done uuid[] not null default '{}',     -- habit ids done that day
   strokes jsonb not null default '[]',          -- [[ [x,y,p], ... ], ...] normalised 0..1
   updated_at timestamptz not null default now(),
@@ -248,7 +248,8 @@ The page-flip library sets its own display, width and height on every `.page`, s
 
 | File | Source | Licence |
 |---|---|---|
-| `public/assets/emoji/mood-*.svg`, `habit-exercise.svg` (U+1F3C3), `habit-water.svg`, `habit-sleep.svg` (U+1F9D8), `habit-read.svg`, `habit-chores.svg` (U+1FAA3) | Google Noto Emoji, 2D SVGs from github.com/googlefonts/noto-emoji (the book icon was cleaned of Illustrator metadata) | Apache 2.0 |
+| `public/assets/emoji/mood-*.svg`, `habit-water.svg` | Google Noto Emoji, 2D SVGs from github.com/googlefonts/noto-emoji | Apache 2.0 |
+| `public/assets/emoji/habit-exercise.svg` (man running, U+1F3C3 U+200D U+2642), `habit-sleep.svg` (bed, U+1F6CF), `habit-read.svg` (open book, U+1F4D6), `habit-chores.svg` (broom, U+1F9F9), `habit-travel.svg` (airplane, U+2708) | Microsoft Fluent Emoji, Flat SVGs from github.com/microsoft/fluentui-emoji (the Windows 11 emoji design) | MIT |
 | `public/assets/covers/ze-yen-signature.png` | Owner's own signature logo, recoloured to `#F3D836` on transparency | Owner's |
 | `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
 
