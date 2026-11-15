@@ -4,7 +4,7 @@ This document compiles every decision made while designing the app. The visual s
 
 A copy of the canvas's boards is kept in `design/canvas/` (see its README for the date it was taken and how the boards map to screens).
 
-Where things sit on each screen on the owner's iPhone 17 and iPad 11, upright and sideways, is recorded in `design/LAYOUTS.md`. That file is kept in step with the code, so for layout it wins over the canvas when the two disagree.
+Where things sit on each screen on the owner's iPhone 17 and iPad 11, upright and sideways, is recorded in `design/LAYOUTS.md`. That file writes down the measurements the canvas's boards show. Since 16 November 2026 the canvas wins: where it and anything else disagree, including this document and the code, the canvas is right and the others are brought into line.
 
 ## 1. What the app is
 
@@ -62,6 +62,8 @@ Tapping the journal cover moves and grows that cover into the closed-book positi
 ## 5. Daily journal
 
 ### 5.1 Pages
+
+**Changed on 16 November 2026, on the canvas (not built yet):** a day is one page across the whole width at every size, never a left and a right half. Sideways the whole wide page turns over in one turn; upright the same page is fitted to the width, so one turn is still one day. One yellow band runs across the page (controls on the top row; the date, then the moods and habits, below), and ink spans the full width as it does today (x from 0 to 2), so existing writing keeps its place. The phone has no Pencil tools, shows the page fitted to its width, and zooms with a pinch or double-tap; zoomed in, a drag pans along the line instead of turning the page. The canvas boards `Journal*` and the "Daily journal" section of `LAYOUTS.md` are the design; where the paragraphs below still describe a two-page spread or a first and second page, they describe what is built today and the canvas wins.
 
 The journal starts on **1 October 2026**. There is one page per calendar day from that date up to and including 31 December of the current year, created automatically even if the owner writes nothing that day, so a missed day can be filled in later by turning back and days ahead can be written in by turning forward. Opening the journal always lands on today's page. Treat days as virtual: do not insert a database row until something on that day changes.
 
@@ -230,7 +232,7 @@ Seed the five default habits and three goal topics for a new user on first sign-
 
 ## 9. Saving and offline
 
-Milestone 1: save to Supabase one to two seconds after the last change (debounced per day or per note) and flash "Saved". Later: make it local-first with Dexie (IndexedDB) as the store the UI reads and writes, with a background push to Supabase when online; resolve conflicts per row by latest `updated_at`, which is enough for a single user. Call `navigator.storage.persist()` on first launch. Settings ⋯ should eventually offer an export of all data as JSON.
+Milestone 1: save to Supabase one to two seconds after the last change (debounced per day or per note), silently: no "Saved" notice anywhere in the app (decided 16 November 2026; only a quiet warning when a save fails). Later: make it local-first with Dexie (IndexedDB) as the store the UI reads and writes, with a background push to Supabase when online; resolve conflicts per row by latest `updated_at`, which is enough for a single user. Call `navigator.storage.persist()` on first launch. Settings ⋯ should eventually offer an export of all data as JSON.
 
 ## 10. Build order
 

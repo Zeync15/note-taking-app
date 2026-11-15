@@ -1,57 +1,57 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 14 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794664240-c96c). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 16 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794771049-95e6). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+
+**The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
 - **It goes stale.** Copy it again after any change to the canvas, and update the date and version above.
-- **It is for reading, not viewing.** Each board is the canvas's own source file. Opened from here it will not display properly: the boards need the canvas's runtime, and ten of them use images that live on the canvas and were not copied.
+- **It is for reading, not viewing.** Each board is the canvas's own source file. Opened from here it will not display properly: the boards need the canvas's runtime, and the mood, habit and cover images live on the canvas and were not copied.
 - **Do not edit these files by hand.** A change made here does not reach the canvas.
 
-`canvas.json` holds the canvas itself: where each board sits, the three row titles and eleven sticky notes of design commentary.
+`canvas.json` holds the canvas itself: its two pages, where each board sits, the section titles and the sticky notes of design commentary.
 
-## Boards
+## How the boards are built
 
-Names in the first column are the titles shown on the canvas.
+Each area is one component board that draws every state at every size, chosen by props (`size` is `phone`, `ipadV` or `ipadH`). The other boards are small wrappers that mount it with different props, so a design change to an area is made once, in its component. Every board also has a `theme` prop, `dark` (the default) or `light`, switched in its Tweaks.
 
-### Notebook: iPad PWA (sideways, 1180 × 820)
+| Area | Component | Its own props | Shows by default |
+|---|---|---|---|
+| Sign in | `SignIn.dc.html` | `size` | iPad sideways |
+| Library | `Main.dc.html` | `size` | iPad sideways |
+| Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle, grow; with `opening`) | iPad sideways, a day's page |
+| Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year) | iPad sideways, week |
+| To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year, long), `picker` (none, jump) | iPad sideways, week |
 
-| Board | File |
-|---|---|
-| Library | `Main.dc.html` |
-| Daily journal: one page per day | `Notebook.dc.html` |
-| Turning: finger drags the page | `Turning.dc.html` |
-| Sign in | `Login.dc.html` |
-| Daily journal: week overview | `Overview.dc.html` |
-| Daily journal: month overview | `OverviewMonth.dc.html` |
-| Daily journal: quarter overview | `OverviewQuarter.dc.html` |
-| Daily journal: year overview | `OverviewYear.dc.html` |
-| To do: week | `Weekly.dc.html` |
-| To do: month | `Monthly.dc.html` |
-| To do: quarter | `Quarterly.dc.html` |
-| To do: year | `Yearly.dc.html` |
-| To do: long term | `LongTerm.dc.html` |
-| To do: jump to a year | `YearPicker.dc.html` |
+## Boards on the Design page
 
-### iPad upright (820 × 1180)
+Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sideways 1180 × 820. The iPad sideways boards also stand for a desktop window, which uses the same layout. The iPhone held sideways is not designed for. Wrapper files are named `<Area>-<state>-<size>.dc.html`.
 
-| Board | File |
-|---|---|
-| Upright: Library | `LibraryV.dc.html` |
-| Upright: Daily journal, one page | `JournalV.dc.html` |
-| Upright: week overview | `OverviewV.dc.html` |
-| Upright: Weekly To Do, week | `WeekNoteV.dc.html` |
+| Screen | iPhone | iPad upright | iPad sideways |
+|---|---|---|---|
+| Sign in | `SignIn-phone` | `SignIn-ipadV` | `SignIn` |
+| Library | `Library-phone` | `Library-ipadV` | `Main` |
+| Journal, a day's page | `Journal-day-phone` | `Journal-day-ipadV` | `Journal` |
+| Journal, pinch-zoomed | `Journal-zoom-phone` | | |
+| Journal, go to date | `Journal-calendar-phone` | `Journal-calendar-ipadV` | `Journal-calendar-ipadH` |
+| Journal, settings menu | `Journal-menu-phone` | `Journal-menu-ipadV` | `Journal-menu-ipadH` |
+| Opening the journal, 1 · closed (tap to play the opening) | `Journal-closed-phone` | `Journal-closed-ipadV` | `Journal-closed-ipadH` |
+| Opening the journal, 2 · strap off | `Journal-open-strap-phone` | `Journal-open-strap-ipadV` | `Journal-open-strap-ipadH` |
+| Opening the journal, 3 · cover turning | `Journal-open-cover-phone` | `Journal-open-cover-ipadV` | `Journal-open-cover-ipadH` |
+| Opening the journal, 4 · pages riffling | `Journal-open-riffle-phone` | `Journal-open-riffle-ipadV` | `Journal-open-riffle-ipadH` |
+| Opening the journal, 5 · page growing to full height | `Journal-open-grow-phone` | `Journal-open-grow-ipadV` | `Journal-open-grow-ipadH` |
+| Overview, week | `Overview-week-phone` | `Overview-week-ipadV` | `Overview` |
+| Overview, month, quarter, year | `Overview-<range>-phone` | `Overview-<range>-ipadV` | `Overview-<range>-ipadH` |
+| To Do, week | `Todo-week-phone` | `Todo-week-ipadV` | `Todo` |
+| To Do, month, quarter, year, long term | `Todo-<horizon>-phone` | `Todo-<horizon>-ipadV` | `Todo-<horizon>-ipadH` |
+| To Do, jump to a week | `Todo-jump-week-phone` | `Todo-jump-week-ipadV` | `Todo-jump-week-ipadH` |
+| To Do, jump to a month | `Todo-jump-month-phone` | `Todo-jump-month-ipadV` | `Todo-jump-month-ipadH` |
 
-### Phone: To Do (390 × 844)
+The sample data is one consistent story: "today" is Monday 16 November 2026, the journal starts on 1 October 2026, and the habits are the app's five defaults.
 
-| Board | File |
-|---|---|
-| Phone: To do, week | `PhoneTodo.dc.html` |
-| Phone: To do, jump to a month | `PhoneTodoPicker.dc.html` |
-| Phone: To do, long term | `PhoneTodoLong.dc.html` |
+## Old designs page
+
+The October boards, drawn before the fix lists and audit rounds changed the design, are kept on the Old designs page for reference. They are not the design. Two kept new names because their file names were reused: `Old-Library.dc.html` (was `Main.dc.html`) and `Old-Overview.dc.html` (was `Overview.dc.html`). The rest keep their names: `Notebook`, `Turning`, `Login`, `OverviewMonth`, `OverviewQuarter`, `OverviewYear`, `Weekly`, `Monthly`, `Quarterly`, `Yearly`, `LongTerm`, `YearPicker`, `LibraryV`, `JournalV`, `OverviewV`, `WeekNoteV`, `PhoneTodo`, `PhoneTodoPicker`, `PhoneTodoLong`.
 
 ## What the canvas does not cover
 
-Compared with `../LAYOUTS.md` and the screens the app has today:
-
-- **No phone boards except To Do.** The Library, journal and overviews have never been designed for a phone, which is where most of the audit's findings are.
-- **The phone boards are 390 × 844.** The owner's iPhone 17 is 402 × 874.
-- **No dark mode boards.**
+- **No motion.** The page turn, the book opening and closing, and the sticky-note peel are described in `../SPEC.md` and timed in `../prototype/notebook-prototype.html`.

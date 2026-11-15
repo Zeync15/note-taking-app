@@ -2,43 +2,158 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "PhoneTodo.dc.html": {
-      "h": 844,
+    "Journal-calendar-ipadH.dc.html": {
+      "h": 820,
       "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, go to date",
+      "w": 1180,
+      "x": 1260,
+      "y": 6428
+    },
+    "Journal-calendar-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, go to date",
+      "w": 820,
+      "x": 900,
+      "y": 5128
+    },
+    "Journal-calendar-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
       "radius": 36,
-      "title": "Phone: To do, week",
-      "w": 390,
+      "title": "iPhone: Daily journal, go to date",
+      "w": 402,
+      "x": 964,
+      "y": 4134
+    },
+    "Journal-closed-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Opening the journal, 1 · closed",
+      "w": 1180,
       "x": 0,
-      "y": 5660
+      "y": 10262
     },
-    "PhoneTodoPicker.dc.html": {
-      "h": 844,
+    "Journal-closed-ipadV.dc.html": {
+      "h": 1180,
       "is_interactive": true,
-      "radius": 36,
-      "title": "Phone: To do, jump to a month",
-      "w": 390,
-      "x": 470,
-      "y": 5660
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Opening the journal, 1 · closed",
+      "w": 820,
+      "x": 0,
+      "y": 8962
     },
-    "PhoneTodoLong.dc.html": {
-      "h": 844,
+    "Journal-closed-phone.dc.html": {
+      "h": 874,
       "is_interactive": true,
+      "page": "design",
       "radius": 36,
-      "title": "Phone: To do, long term",
-      "w": 390,
-      "x": 940,
-      "y": 5660
+      "title": "iPhone: Opening the journal, 1 · closed",
+      "w": 402,
+      "x": 0,
+      "y": 7968
+    },
+    "Journal-day-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, a day's page",
+      "w": 820,
+      "x": 0,
+      "y": 5128
+    },
+    "Journal-day-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, a day's page",
+      "w": 402,
+      "x": 0,
+      "y": 4134
+    },
+    "Journal-menu-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, settings menu",
+      "w": 1180,
+      "x": 2520,
+      "y": 6428
+    },
+    "Journal-menu-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, settings menu",
+      "w": 820,
+      "x": 1800,
+      "y": 5128
+    },
+    "Journal-menu-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, settings menu",
+      "w": 402,
+      "x": 1446,
+      "y": 4134
+    },
+    "Journal.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, a day's page",
+      "w": 1180,
+      "x": 0,
+      "y": 6428
     },
     "JournalV.dc.html": {
       "h": 1180,
+      "page": "old",
       "radius": 18,
       "title": "Upright: Daily journal, one page",
       "w": 820,
       "x": 900,
       "y": 4100
     },
+    "Library-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Library",
+      "w": 820,
+      "x": 900,
+      "y": 1294
+    },
+    "Library-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Library",
+      "w": 402,
+      "x": 482,
+      "y": 300
+    },
     "LibraryV.dc.html": {
       "h": 1180,
+      "page": "old",
       "radius": 18,
       "title": "Upright: Library",
       "w": 820,
@@ -47,6 +162,7 @@
     },
     "Login.dc.html": {
       "h": 820,
+      "page": "old",
       "radius": 18,
       "title": "Sign in",
       "w": 1180,
@@ -56,6 +172,7 @@
     "LongTerm.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "To do: long term",
       "w": 1180,
@@ -65,15 +182,17 @@
     "Main.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "design",
       "radius": 18,
-      "title": "Library",
+      "title": "iPad sideways: Library",
       "w": 1180,
-      "x": 0,
-      "y": 0
+      "x": 1260,
+      "y": 2594
     },
     "Monthly.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "To do: month",
       "w": 1180,
@@ -83,23 +202,156 @@
     "Notebook.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "Daily journal: one page per day",
       "w": 1180,
       "x": 1260,
       "y": 0
     },
-    "Overview.dc.html": {
+    "Old-Library.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
-      "title": "Daily journal: week overview",
+      "title": "Old design: Library",
+      "w": 1180,
+      "x": 0,
+      "y": 0
+    },
+    "Old-Overview.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "old",
+      "radius": 18,
+      "title": "Old design: week overview",
       "w": 1180,
       "x": 1260,
       "y": 1360
     },
+    "Overview-month-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, month overview",
+      "w": 1180,
+      "x": 1260,
+      "y": 14096
+    },
+    "Overview-month-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, month overview",
+      "w": 820,
+      "x": 900,
+      "y": 12796
+    },
+    "Overview-month-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, month overview",
+      "w": 402,
+      "x": 482,
+      "y": 11802
+    },
+    "Overview-quarter-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, quarter overview",
+      "w": 1180,
+      "x": 2520,
+      "y": 14096
+    },
+    "Overview-quarter-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, quarter overview",
+      "w": 820,
+      "x": 1800,
+      "y": 12796
+    },
+    "Overview-quarter-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, quarter overview",
+      "w": 402,
+      "x": 964,
+      "y": 11802
+    },
+    "Overview-week-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, week overview",
+      "w": 820,
+      "x": 0,
+      "y": 12796
+    },
+    "Overview-week-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, week overview",
+      "w": 402,
+      "x": 0,
+      "y": 11802
+    },
+    "Overview-year-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, year overview",
+      "w": 1180,
+      "x": 3780,
+      "y": 14096
+    },
+    "Overview-year-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Daily journal, year overview",
+      "w": 820,
+      "x": 2700,
+      "y": 12796
+    },
+    "Overview-year-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, year overview",
+      "w": 402,
+      "x": 1446,
+      "y": 11802
+    },
+    "Overview.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Daily journal, week overview",
+      "w": 1180,
+      "x": 0,
+      "y": 14096
+    },
     "OverviewMonth.dc.html": {
       "h": 820,
+      "page": "old",
       "radius": 18,
       "title": "Daily journal: month overview",
       "w": 1180,
@@ -108,6 +360,7 @@
     },
     "OverviewQuarter.dc.html": {
       "h": 820,
+      "page": "old",
       "radius": 18,
       "title": "Daily journal: quarter overview",
       "w": 1180,
@@ -117,6 +370,7 @@
     "OverviewV.dc.html": {
       "h": 1180,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "Upright: week overview",
       "w": 820,
@@ -125,23 +379,296 @@
     },
     "OverviewYear.dc.html": {
       "h": 820,
+      "page": "old",
       "radius": 18,
       "title": "Daily journal: year overview",
       "w": 1180,
       "x": 5040,
       "y": 1360
     },
+    "PhoneTodo.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "old",
+      "radius": 36,
+      "title": "Phone: To do, week",
+      "w": 390,
+      "x": 0,
+      "y": 5660
+    },
+    "PhoneTodoLong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "old",
+      "radius": 36,
+      "title": "Phone: To do, long term",
+      "w": 390,
+      "x": 940,
+      "y": 5660
+    },
+    "PhoneTodoPicker.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "old",
+      "radius": 36,
+      "title": "Phone: To do, jump to a month",
+      "w": 390,
+      "x": 470,
+      "y": 5660
+    },
     "Quarterly.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "To do: quarter",
       "w": 1180,
       "x": 3780,
       "y": 2491
     },
+    "SignIn-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Sign in",
+      "w": 820,
+      "x": 0,
+      "y": 1294
+    },
+    "SignIn-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Sign in",
+      "w": 402,
+      "x": 0,
+      "y": 300
+    },
+    "SignIn.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Sign in",
+      "w": 1180,
+      "x": 0,
+      "y": 2594
+    },
+    "Todo-jump-month-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, jump to a month",
+      "w": 1180,
+      "x": 7560,
+      "y": 17930
+    },
+    "Todo-jump-month-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, jump to a month",
+      "w": 820,
+      "x": 5400,
+      "y": 16630
+    },
+    "Todo-jump-month-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, jump to a month",
+      "w": 402,
+      "x": 2892,
+      "y": 15636
+    },
+    "Todo-jump-week-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, jump to a week",
+      "w": 1180,
+      "x": 6300,
+      "y": 17930
+    },
+    "Todo-jump-week-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, jump to a week",
+      "w": 820,
+      "x": 4500,
+      "y": 16630
+    },
+    "Todo-jump-week-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, jump to a week",
+      "w": 402,
+      "x": 2410,
+      "y": 15636
+    },
+    "Todo-long-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, long term",
+      "w": 1180,
+      "x": 5040,
+      "y": 17930
+    },
+    "Todo-long-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, long term",
+      "w": 820,
+      "x": 3600,
+      "y": 16630
+    },
+    "Todo-long-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, long term",
+      "w": 402,
+      "x": 1928,
+      "y": 15636
+    },
+    "Todo-month-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, month",
+      "w": 1180,
+      "x": 1260,
+      "y": 17930
+    },
+    "Todo-month-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, month",
+      "w": 820,
+      "x": 900,
+      "y": 16630
+    },
+    "Todo-month-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, month",
+      "w": 402,
+      "x": 482,
+      "y": 15636
+    },
+    "Todo-quarter-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, quarter",
+      "w": 1180,
+      "x": 2520,
+      "y": 17930
+    },
+    "Todo-quarter-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, quarter",
+      "w": 820,
+      "x": 1800,
+      "y": 16630
+    },
+    "Todo-quarter-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, quarter",
+      "w": 402,
+      "x": 964,
+      "y": 15636
+    },
+    "Todo-week-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, week",
+      "w": 820,
+      "x": 0,
+      "y": 16630
+    },
+    "Todo-week-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, week",
+      "w": 402,
+      "x": 0,
+      "y": 15636
+    },
+    "Todo-year-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, year",
+      "w": 1180,
+      "x": 3780,
+      "y": 17930
+    },
+    "Todo-year-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: To Do, year",
+      "w": 820,
+      "x": 2700,
+      "y": 16630
+    },
+    "Todo-year-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: To Do, year",
+      "w": 402,
+      "x": 1446,
+      "y": 15636
+    },
+    "Todo.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: To Do, week",
+      "w": 1180,
+      "x": 0,
+      "y": 17930
+    },
     "Turning.dc.html": {
       "h": 820,
+      "page": "old",
       "radius": 18,
       "title": "Turning: finger drags the page",
       "w": 1180,
@@ -150,6 +677,7 @@
     },
     "WeekNoteV.dc.html": {
       "h": 1180,
+      "page": "old",
       "radius": 18,
       "title": "Upright: Weekly To Do, week",
       "w": 820,
@@ -159,6 +687,7 @@
     "Weekly.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "To do: week",
       "w": 1180,
@@ -167,6 +696,7 @@
     },
     "YearPicker.dc.html": {
       "h": 820,
+      "page": "old",
       "radius": 18,
       "title": "To do: jump to a year",
       "w": 1180,
@@ -176,11 +706,142 @@
     "Yearly.dc.html": {
       "h": 820,
       "is_interactive": true,
+      "page": "old",
       "radius": 18,
       "title": "To do: year",
       "w": 1180,
       "x": 5040,
       "y": 2491
+    },
+    "Journal-zoom-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Daily journal, pinch-zoomed to 250%",
+      "w": 402,
+      "x": 482,
+      "y": 4134
+    },
+    "Journal-open-strap-phone.dc.html": {
+      "x": 482,
+      "y": 7968,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": false,
+      "title": "iPhone: Opening the journal, 2 · strap off",
+      "page": "design"
+    },
+    "Journal-open-cover-phone.dc.html": {
+      "x": 964,
+      "y": 7968,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": false,
+      "title": "iPhone: Opening the journal, 3 · cover turning",
+      "page": "design"
+    },
+    "Journal-open-riffle-phone.dc.html": {
+      "x": 1446,
+      "y": 7968,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": false,
+      "title": "iPhone: Opening the journal, 4 · pages riffling",
+      "page": "design"
+    },
+    "Journal-open-strap-ipadV.dc.html": {
+      "x": 900,
+      "y": 8962,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad upright: Opening the journal, 2 · strap off",
+      "page": "design"
+    },
+    "Journal-open-cover-ipadV.dc.html": {
+      "x": 1800,
+      "y": 8962,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad upright: Opening the journal, 3 · cover turning",
+      "page": "design"
+    },
+    "Journal-open-riffle-ipadV.dc.html": {
+      "x": 2700,
+      "y": 8962,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad upright: Opening the journal, 4 · pages riffling",
+      "page": "design"
+    },
+    "Journal-open-strap-ipadH.dc.html": {
+      "x": 1260,
+      "y": 10262,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad sideways: Opening the journal, 2 · strap off",
+      "page": "design"
+    },
+    "Journal-open-cover-ipadH.dc.html": {
+      "x": 2520,
+      "y": 10262,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad sideways: Opening the journal, 3 · cover turning",
+      "page": "design"
+    },
+    "Journal-open-riffle-ipadH.dc.html": {
+      "x": 3780,
+      "y": 10262,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad sideways: Opening the journal, 4 · pages riffling",
+      "page": "design"
+    },
+    "Journal-open-grow-phone.dc.html": {
+      "x": 1928,
+      "y": 7968,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": false,
+      "title": "iPhone: Opening the journal, 5 · page growing to full height",
+      "page": "design"
+    },
+    "Journal-open-grow-ipadV.dc.html": {
+      "x": 3600,
+      "y": 8962,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad upright: Opening the journal, 5 · page growing to full height",
+      "page": "design"
+    },
+    "Journal-open-grow-ipadH.dc.html": {
+      "x": 5040,
+      "y": 10262,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad sideways: Opening the journal, 5 · page growing to full height",
+      "page": "design"
     }
   },
   "createdOnFiles": {
@@ -189,6 +850,7 @@
   },
   "designSystems": [],
   "launch": {
+    "page": "design",
     "view": "canvas"
   },
   "noteOrder": [
@@ -205,19 +867,39 @@
     "title",
     "weekly",
     "vertical",
-    "vnote"
+    "vnote",
+    "oldTitle",
+    "designIntro",
+    "secAccess",
+    "secJournal",
+    "secOverview",
+    "secTodo",
+    "journalOnePage",
+    "secOpening",
+    "openingNote"
   ],
   "notes": {
     "daily": {
       "fill": "teal",
+      "page": "old",
       "size": 24,
       "text": "Every day from 1 October 2026 gets its own page with the template, even days you skip, so you can swipe back and fill them in. Opening the journal goes straight to today; the calendar button jumps to any day, and the month pill opens that month’s overview.",
       "w": 380,
       "x": 1680,
       "y": 940
     },
+    "designIntro": {
+      "fill": "orange",
+      "page": "design",
+      "size": 24,
+      "text": "This page is the design, and the code follows it. Every screen has a board for the iPhone 17 held upright (402 × 874) and the iPad 11 upright (820 × 1180) and sideways (1180 × 820); the iPad sideways boards also stand for a desktop window. Boards open in dark mode; switch any board to light in its Tweaks. A change to what is on screen is drawn here first, then built to match. Where this canvas and anything else disagree, the canvas wins. The iPhone held sideways is not designed for. The old October boards are on the Old designs page.",
+      "w": 560,
+      "x": 0,
+      "y": -620
+    },
     "finger": {
       "fill": "orange",
+      "page": "old",
       "size": 24,
       "text": "Fingers never draw. Swipe sideways across a page to turn it (400 ms); swipe up or down to scroll the page’s writing room. The turning page stays inside the book, and the toolbar stays put.",
       "w": 380,
@@ -226,6 +908,7 @@
     },
     "horizons": {
       "fill": "pink",
+      "page": "old",
       "size": 24,
       "text": "Each horizon has its own note colour, so you always know which one you are in: lemon week, peach month, mint quarter, sky year, lilac long term.",
       "w": 380,
@@ -234,6 +917,7 @@
     },
     "jump": {
       "fill": "blue",
+      "page": "old",
       "size": 24,
       "text": "Two ways to move far: tap an index tab on the note’s left edge (months, quarters, years or long-term topics; the week tab opens a calendar), or tap the ▾ beside the note’s title to open a picker.",
       "w": 380,
@@ -242,14 +926,25 @@
     },
     "library": {
       "fill": "green",
+      "page": "old",
       "size": 24,
       "text": "Tap a cover to open it: the journal opens to today, the to-do pad to this week. The ⋯ menu exports all data as JSON or signs out.",
       "w": 380,
       "x": 0,
       "y": 940
     },
+    "oldTitle": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "old",
+      "text": "Old designs, October 2026: kept for reference, not the design",
+      "w": 240,
+      "x": 0,
+      "y": -600
+    },
     "overview": {
       "fill": "green",
+      "page": "old",
       "size": 24,
       "text": "Opened from the month pill (bar-chart icon) in the journal’s top bar. It reads the mood and habits you ticked each day, so there is nothing extra to fill in.",
       "w": 380,
@@ -258,6 +953,7 @@
     },
     "pencil": {
       "fill": "blue",
+      "page": "old",
       "size": 24,
       "text": "Apple Pencil only ever writes, always in black. The floating toolbar at the bottom holds pen, highlighter, eraser, lasso, undo and redo.",
       "w": 380,
@@ -266,6 +962,7 @@
     },
     "phone": {
       "fill": "orange",
+      "page": "old",
       "size": 24,
       "text": "On the phone the To Do pad comes first. The sticky note fills the screen, the five horizons sit in a bottom bar under your thumb, and the add box is pinned to the foot of the note, so adding an item never needs a scroll. Swipe the note sideways or tap ‹ › for the previous or next period; tap the title to jump. Long-press an item to drag it into a new order.",
       "w": 400,
@@ -275,13 +972,51 @@
     "phoneTitle": {
       "kind": "title1",
       "maxW": 1810,
+      "page": "old",
       "text": "Phone: To Do",
       "w": 240,
       "x": 0,
       "y": 5360
     },
+    "secAccess": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Sign in and Library",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "secJournal": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Daily journal",
+      "w": 240,
+      "x": 0,
+      "y": 3834
+    },
+    "secOverview": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Daily journal: overview",
+      "w": 240,
+      "x": 0,
+      "y": 11502
+    },
+    "secTodo": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Weekly To Do",
+      "w": 240,
+      "x": 0,
+      "y": 15336
+    },
     "signin": {
       "fill": "gray",
+      "page": "old",
       "size": 24,
       "text": "Google sign-in only. Supabase keeps the notebooks, and each person only ever sees their own.",
       "w": 380,
@@ -291,6 +1026,7 @@
     "title": {
       "kind": "title1",
       "maxW": 8000,
+      "page": "old",
       "text": "Notebook: iPad PWA",
       "w": 240,
       "x": 0,
@@ -299,6 +1035,7 @@
     "vertical": {
       "kind": "title1",
       "maxW": 3500,
+      "page": "old",
       "text": "iPad upright",
       "w": 240,
       "x": 0,
@@ -306,6 +1043,7 @@
     },
     "vnote": {
       "fill": "teal",
+      "page": "old",
       "size": 24,
       "text": "Turned upright, the journal shows one page and every turn moves one day; turned sideways it shows the two-page spread. Overviews stack Mood above Habits, and sticky notes grow taller.",
       "w": 380,
@@ -314,17 +1052,109 @@
     },
     "weekly": {
       "fill": "purple",
+      "page": "old",
       "size": 24,
       "text": "Each plan is one sticky note. Swipe left or right for the previous or next week, month, quarter or year; the tabs switch between horizons. Tick an item and it drops into “completed”, like Google Keep.",
       "w": 380,
       "x": 1260,
       "y": 3431
+    },
+    "journalOnePage": {
+      "fill": "teal",
+      "size": 24,
+      "w": 560,
+      "x": 3300,
+      "y": 4134,
+      "page": "design",
+      "text": "One page per day at every size: the whole width is one sheet, never a left and a right half. Handwriting is a drawing, so it never re-wraps; you choose where each line ends. On the iPad upright and the iPhone the same page is fitted to the width, so the same lines show smaller (on the iPhone about a third of iPad size); pinch or double-tap to zoom in. The phone has no Pencil tools: it reads, the iPad writes. Navy boards show on all four sides."
+    },
+    "secOpening": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Opening the journal",
+      "w": 240,
+      "x": 0,
+      "y": 7668,
+      "page": "design"
+    },
+    "openingNote": {
+      "fill": "teal",
+      "size": 24,
+      "w": 520,
+      "x": 3300,
+      "y": 7968,
+      "page": "design",
+      "text": "The closed book always keeps the book’s own shape (530 : 660), like the Library cover. Sideways it is half the open page wide: the cover swings open to the left while the book slides right, so its two open halves become the one full page. Upright it is the page’s width and the cover swings away off the left edge. Read each row left to right: closed, strap off, cover turning, leaves riffling, the open book growing smoothly to the page2019s full height, then the open page (the last frame is the Daily journal board above). Tap the closed book in Play to watch it open."
     }
   },
   "order": [
+    "SignIn-phone.dc.html",
+    "Library-phone.dc.html",
+    "SignIn-ipadV.dc.html",
+    "Library-ipadV.dc.html",
+    "SignIn.dc.html",
     "Main.dc.html",
-    "Notebook.dc.html",
+    "Journal-day-phone.dc.html",
+    "Journal-zoom-phone.dc.html",
+    "Journal-calendar-phone.dc.html",
+    "Journal-menu-phone.dc.html",
+    "Journal-day-ipadV.dc.html",
+    "Journal-calendar-ipadV.dc.html",
+    "Journal-menu-ipadV.dc.html",
+    "Journal.dc.html",
+    "Journal-calendar-ipadH.dc.html",
+    "Journal-menu-ipadH.dc.html",
+    "Journal-closed-phone.dc.html",
+    "Journal-open-strap-phone.dc.html",
+    "Journal-open-cover-phone.dc.html",
+    "Journal-open-riffle-phone.dc.html",
+    "Journal-open-grow-phone.dc.html",
+    "Journal-closed-ipadV.dc.html",
+    "Journal-open-strap-ipadV.dc.html",
+    "Journal-open-cover-ipadV.dc.html",
+    "Journal-open-riffle-ipadV.dc.html",
+    "Journal-open-grow-ipadV.dc.html",
+    "Journal-closed-ipadH.dc.html",
+    "Journal-open-strap-ipadH.dc.html",
+    "Journal-open-cover-ipadH.dc.html",
+    "Journal-open-riffle-ipadH.dc.html",
+    "Journal-open-grow-ipadH.dc.html",
+    "Overview-week-phone.dc.html",
+    "Overview-month-phone.dc.html",
+    "Overview-quarter-phone.dc.html",
+    "Overview-year-phone.dc.html",
+    "Overview-week-ipadV.dc.html",
+    "Overview-month-ipadV.dc.html",
+    "Overview-quarter-ipadV.dc.html",
+    "Overview-year-ipadV.dc.html",
     "Overview.dc.html",
+    "Overview-month-ipadH.dc.html",
+    "Overview-quarter-ipadH.dc.html",
+    "Overview-year-ipadH.dc.html",
+    "Todo-week-phone.dc.html",
+    "Todo-month-phone.dc.html",
+    "Todo-quarter-phone.dc.html",
+    "Todo-year-phone.dc.html",
+    "Todo-long-phone.dc.html",
+    "Todo-jump-week-phone.dc.html",
+    "Todo-jump-month-phone.dc.html",
+    "Todo-week-ipadV.dc.html",
+    "Todo-month-ipadV.dc.html",
+    "Todo-quarter-ipadV.dc.html",
+    "Todo-year-ipadV.dc.html",
+    "Todo-long-ipadV.dc.html",
+    "Todo-jump-week-ipadV.dc.html",
+    "Todo-jump-month-ipadV.dc.html",
+    "Todo.dc.html",
+    "Todo-month-ipadH.dc.html",
+    "Todo-quarter-ipadH.dc.html",
+    "Todo-year-ipadH.dc.html",
+    "Todo-long-ipadH.dc.html",
+    "Todo-jump-week-ipadH.dc.html",
+    "Todo-jump-month-ipadH.dc.html",
+    "Old-Library.dc.html",
+    "Old-Overview.dc.html",
+    "Notebook.dc.html",
     "OverviewMonth.dc.html",
     "OverviewQuarter.dc.html",
     "OverviewYear.dc.html",
@@ -344,6 +1174,15 @@
     "PhoneTodoPicker.dc.html",
     "PhoneTodoLong.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "design",
+      "name": "Design"
+    },
+    {
+      "id": "old",
+      "name": "Old designs"
+    }
+  ],
   "title": "Notebook App"
 }

@@ -10,7 +10,7 @@ Two folders keep the app honest. [design/](design/) says what the app should be;
 | [LAYOUTS.md](design/LAYOUTS.md) | Where things sit on each screen on the iPhone 17 (upright) and the iPad 11 (upright and sideways), including what is not right yet. |
 | [FIXES-01.md](design/FIXES-01.md), [FIXES-02.md](design/FIXES-02.md) | Decisions from the two rounds of iPad testing. |
 | [prototype/](design/prototype/notebook-prototype.html) | The working prototype: the reference for behaviour and timings. |
-| [canvas/](design/canvas/README.md) | A dated copy of the design canvas: one file per board. For reading and comparing; the live canvas is linked from its README. |
+| [canvas/](design/canvas/README.md) | A dated copy of the design canvas: one file per board. The live canvas, linked from its README, is the design: every screen at every size, and the code follows it. |
 
 A change that moves, resizes or hides something on screen updates `design/LAYOUTS.md` in the same pull request, so the design never trails the code.
 
