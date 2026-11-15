@@ -5,7 +5,7 @@ import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { DAY0, MONTHS, dayAt, dayIndex, journalLastDay, journalToday, parseYmd, ymd } from '@/lib/dates';
 import { reducedMotion } from '@/lib/assets';
 import { flushAll } from '@/lib/save';
-import { shelfRects } from '@/lib/viewport';
+import { isPhone, shelfRects, usePhone } from '@/lib/viewport';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { BarChart, Calendar, ChevronLeft } from '@/components/Icons';
@@ -19,10 +19,15 @@ type Layout = { portrait: boolean; pw: number; ph: number };
 
 const MARGIN = 16; // around the book; the 10 px cover boards sit inside it
 
-/** As large as fits: one page upright, a two-page spread sideways, centred, always 530 : 660. */
-function bookLayout(w: number, h: number): Layout {
+/**
+ * As large as fits: one page upright, a two-page spread sideways, centred, 530 : 660.
+ * A phone held upright is too narrow for that shape to use its height, so there the
+ * page fills the screen; ink is measured against the page width, so it keeps its shape.
+ */
+function bookLayout(w: number, h: number, phone: boolean): Layout {
   const portrait = w < h;
   const availW = portrait ? w - 2 * MARGIN : (w - 2 * MARGIN) / 2;
+  if (portrait && phone) return { portrait, pw: Math.floor(availW), ph: Math.floor(Math.max(300, h - 2 * MARGIN)) };
   const ph = Math.floor(Math.max(300, Math.min(h - 2 * MARGIN, (availW * 660) / 530)));
   return { portrait, ph, pw: Math.floor((ph * 530) / 660) };
 }
@@ -248,6 +253,7 @@ export default function Journal() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
+  const phone = usePhone(); // a phone has no Apple Pencil, so it shows no Pencil tools
 
   const today = useMemo(journalToday, []);
   const lastDay = useMemo(journalLastDay, []);
@@ -276,7 +282,7 @@ export default function Journal() {
   useLayoutEffect(() => {
     const stage = stageRef.current!;
     const update = () => {
-      const next = bookLayout(stage.clientWidth, stage.clientHeight);
+      const next = bookLayout(stage.clientWidth, stage.clientHeight, isPhone());
       setLayout((l) => (l && l.portrait === next.portrait && l.pw === next.pw && l.ph === next.ph ? l : next));
     };
     update();
@@ -433,7 +439,7 @@ export default function Journal() {
         <button className="jback" type="button" aria-label="Back to Notebooks" onClick={goBack}>
           <ChevronLeft size={24} />
         </button>
-        <InkToolbar fallbackDay={ymd(curDay)} />
+        {!phone && <InkToolbar fallbackDay={ymd(curDay)} />}
       </>
     ),
     right: (

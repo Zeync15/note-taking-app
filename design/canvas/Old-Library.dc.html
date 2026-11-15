@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Old design: Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #ECE9E3; font-family: 'Instrument Sans', system-ui, sans-serif; color: #1E2B4A; display: flex; flex-direction: column">
+  <header style="padding: 28px 32px 0 44px; display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em">Notebooks</h1>
+    <button aria-label="Settings" aria-haspopup="dialog" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: #1E2B4A; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+    </button>
+  </header>
+
+  <div style="flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 80px; padding: 0 20px 56px">
+    <sc-for list="{{notebooks}}" as="nb" hint-placeholder-count="2">
+      <a href="{{nb.href}}" aria-label="{{nb.aria}}" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: #1E2B4A">
+        <div style="position: relative; width: 260px; height: 347px">
+          <sc-if value="{{nb.journal}}" hint-placeholder-val="{{false}}">
+            <div aria-hidden="true" style="position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1B1C22"></div>
+            <div style="position: absolute; inset: 0; border-radius: 14px; background: #2A2C49; box-shadow: 0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.20); overflow: hidden">
+              <div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></div>
+              <sc-for list="{{nb.speckles}}" as="sp" hint-placeholder-count="0">
+                <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
+              </sc-for>
+              <div style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></div>
+            </div>
+            <div aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.10), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.30)"></div>
+          </sc-if>
+          <sc-if value="{{nb.pad}}" hint-placeholder-val="{{true}}">
+            <div style="position: absolute; left: 3.9px; bottom: 5.2px; width: 252.2px; height: 252.2px">
+              <div aria-hidden="true" style="position: absolute; inset: 0; background: #E6DDF8; border-radius: 3px; transform: translate(4%, -3.4%) rotate(4.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
+              <div aria-hidden="true" style="position: absolute; inset: 0; background: #D6E8FB; border-radius: 3px; transform: translate(-3.4%, -2%) rotate(-3.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
+              <div aria-hidden="true" style="position: absolute; inset: 0; background: #D4F0DA; border-radius: 3px; transform: translate(2.4%, -1%) rotate(2deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
+              <div aria-hidden="true" style="position: absolute; inset: 0; background: #FFDDC2; border-radius: 3px; transform: translate(-1.4%, -0.3%) rotate(-1.4deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
+              <div aria-hidden="true" style="position: absolute; right: 5%; bottom: 2%; width: 46%; height: 6%; transform: rotate(3deg); box-shadow: 0 14px 12px rgba(40,30,10,0.26)"></div>
+              <div style="position: absolute; inset: 0; border-radius: 3px; overflow: hidden; transform: rotate(-0.6deg); box-shadow: 0 1px 2px rgba(60,50,20,0.12), 0 10px 22px rgba(60,50,20,0.18)">
+                <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover">
+              </div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-left: 4px">
+          <strong style="font-size: 17px">{{nb.title}}</strong>
+          <span style="font-size: 15px; color: #5F5B54">{{nb.opens}}</span>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      notebooks: [
+        { title: 'Daily journal', opens: 'Opens to today', aria: 'Open Daily journal', href: 'Notebook.dc.html', journal: true, pad: false, speckles: this.speckles() },
+        { title: 'Weekly To Do', opens: 'Opens to this week', aria: 'Open Weekly To Do', href: 'Weekly.dc.html', journal: false, pad: true, speckles: [] }
+      ]
+    };
+  }
+  speckles() {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const out = [];
+    for (let i = 0; i < 150; i++) {
+      const gold = rnd() < 0.42;
+      const big = rnd() < 0.18;
+      const w = (big ? 2.6 : 1.4) + rnd() * 1.4;
+      out.push({
+        x: (4 + rnd() * 94).toFixed(2) + '%',
+        y: (1 + rnd() * 97.5).toFixed(2) + '%',
+        w: w.toFixed(1) + 'px',
+        h: (w * (0.6 + rnd() * 0.6)).toFixed(1) + 'px',
+        r: rnd() < 0.5 ? '1px' : '50%',
+        rot: Math.round(rnd() * 180) + 'deg',
+        c: gold ? '#C9A85A' : '#8FD3E8',
+        o: (0.65 + rnd() * 0.35).toFixed(2)
+      });
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: To Do, week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}
+a:hover{color:#1E3A7B}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: {{z.w}}px; height: {{z.h}}px; box-sizing: border-box; padding-top: {{z.top}}px; background: {{T.desk}}; color: {{T.uiInk}}; font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column">
+
+  <header style="flex-shrink: 0; min-height: 60px; box-sizing: border-box; padding: 0 12px 0 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px">
+    <div style="display: flex; align-items: center; min-width: 0">
+      <sc-if value="{{isIpadH}}" hint-placeholder-val="{{ true }}">
+        <a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px 0 4px; color: {{T.accent}}; font-size: 17px; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+          Notebooks
+        </a>
+      </sc-if>
+      <sc-if value="{{isIpadV}}" hint-placeholder-val="{{ false }}">
+        <a href="Library-ipadV.dc.html" style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px 0 4px; color: {{T.accent}}; font-size: 17px; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+          Notebooks
+        </a>
+      </sc-if>
+      <sc-if value="{{isPhone}}" hint-placeholder-val="{{ false }}">
+        <a href="Library-phone.dc.html" style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 10px 0 4px; color: {{T.accent}}; font-size: 17px; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+          Notebooks
+        </a>
+      </sc-if>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center">
+      <strong style="display: flex; align-items: center; height: 44px; font-size: 17px; font-weight: 600; line-height: 1">To Do</strong>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px"></div>
+  </header>
+
+  <sc-if value="{{showPopover}}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Close" onClick="{{closePicker}}" style="position: absolute; inset: 0; z-index: 20; padding: 0; border: none; background: transparent; cursor: default"></button>
+  </sc-if>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; justify-content: center; padding: {{z.stagePad}}">
+    <div style="position: relative; flex: 1; min-width: 0; max-width: {{z.padMax}}; display: flex; align-items: stretch">
+      <div style="position: relative; flex: 1; min-width: 0">
+        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; box-shadow: {{T.decorShadow}}; background: {{H.decorA}}; transform: {{z.decorA}}"></div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; box-shadow: {{T.decorShadow}}; background: {{H.decorB}}; transform: {{z.decorB}}"></div>
+
+        <section aria-label="{{p.title}}" style="position: absolute; inset: 0; border-radius: 3px; transform: rotate(-0.4deg); box-shadow: {{T.noteShadow}}; display: flex; flex-direction: column; overflow: hidden; color: #1E2B4A; background: {{H.note}}">
+          <div aria-hidden="true" style="height: {{z.strip}}px; flex-shrink: 0; background: {{H.strip}}"></div>
+
+          <div style="flex-shrink: 0; padding: {{z.headPad}}">
+            <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; gap: 4px; min-width: 0">
+                <span style="flex: 0 1 auto; min-width: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: #1E2B4A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.title}}</span>
+                <button type="button" aria-label="{{chooseLabel}}" aria-expanded="{{pickerAttr}}" onClick="{{togglePicker}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <sc-if value="{{isNow}}" hint-placeholder-val="{{ true }}">
+                  <span style="flex-shrink: 0; margin-left: 4px; font-size: 12px; font-weight: 600; color: #FFF6C7; background: #6B4A1F; border-radius: 10px; padding: 3px 9px; white-space: nowrap">{{tagText}}</span>
+                </sc-if>
+                <span style="flex: 1; min-width: 8px"></span>
+                <button type="button" aria-label="Previous {{label}}" disabled="{{prevOff}}" onClick="{{prev}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{prevOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+                </button>
+                <button type="button" aria-label="Next {{label}}" disabled="{{nextOff}}" onClick="{{next}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{nextOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+            <sc-if value="{{isPhone}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 2px; min-width: 0">
+                <button type="button" aria-label="Choose {{label}}: {{p.title}}" aria-expanded="{{pickerAttr}}" onClick="{{togglePicker}}" style="flex: 1; min-width: 0; min-height: 44px; padding: 0; border: none; background: transparent; color: #1E2B4A; font-family: inherit; display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer">
+                  <span style="min-width: 0; font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.title}}</span>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <button type="button" aria-label="Previous {{label}}" disabled="{{prevOff}}" onClick="{{prev}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{prevOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+                </button>
+                <button type="button" aria-label="Next {{label}}" disabled="{{nextOff}}" onClick="{{next}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{nextOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+            <div style="min-height: 32px; display: flex; align-items: center; gap: 8px; padding-right: 10px">
+              <span style="font-size: {{z.subSize}}px; color: #6B6656; white-space: nowrap">{{p.sub}}</span>
+              <sc-if value="{{phoneTag}}" hint-placeholder-val="{{ false }}">
+                <span style="flex-shrink: 0; font-size: 12px; font-weight: 600; color: #FFF6C7; background: #6B4A1F; border-radius: 10px; padding: 3px 9px; white-space: nowrap">{{tagText}}</span>
+              </sc-if>
+              <span style="margin-left: auto; font-size: 14px; font-weight: 600; color: {{H.ink}}; white-space: nowrap">{{progress}}</span>
+            </div>
+          </div>
+
+          <div style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: {{z.bodyPad}}; scrollbar-width: none">
+            <ul style="list-style: none; margin: 12px 0 0; padding: 0">
+              <sc-for list="{{openItems}}" as="it" hint-placeholder-count="6">
+                <li style="min-height: 44px; display: flex; align-items: center; gap: 2px; border-radius: 6px">
+                  <span aria-hidden="true" style="width: 22px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: grab">
+                    <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill="#9A927F"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="9" r="1.6"></circle><circle cx="10" cy="9" r="1.6"></circle><circle cx="4" cy="14" r="1.6"></circle><circle cx="10" cy="14" r="1.6"></circle></svg>
+                  </span>
+                  <button type="button" aria-label="Mark done: {{it.text}}" onClick="{{it.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 5px; border: 2px solid {{H.ink}}"></span>
+                  </button>
+                  <span style="flex: 1; min-width: 0; padding: 8px 0; font-size: {{z.text}}px; line-height: 1.3; color: #1E2B4A">{{it.text}}</span>
+                  <button type="button" aria-label="Delete: {{it.text}}" onClick="{{it.remove}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; color: #6E6858; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+                </li>
+              </sc-for>
+            </ul>
+            <sc-if value="{{hasDone}}" hint-placeholder-val="{{ true }}">
+              <div>
+                <div style="height: 1px; background: rgba(60,50,20,0.14); margin: 10px 0 4px"></div>
+                <button type="button" aria-expanded="{{expandedAttr}}" onClick="{{toggleDone}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 500; color: #6B6656; cursor: pointer">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s; transform: rotate({{chevron}})"><path d="m6 9 6 6 6-6"></path></svg>
+                  <span>{{doneLabel}}</span>
+                </button>
+                <sc-if value="{{expanded}}" hint-placeholder-val="{{ false }}">
+                  <ul style="list-style: none; margin: 0; padding: 0">
+                    <sc-for list="{{doneItems}}" as="it" hint-placeholder-count="3">
+                      <li style="min-height: 40px; padding-left: 22px; display: flex; align-items: center; gap: 2px; border-radius: 6px">
+                        <button type="button" aria-label="Mark not done: {{it.text}}" onClick="{{it.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                          <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 5px; background: {{H.ink}}; opacity: 0.75; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+                          </span>
+                        </button>
+                        <span style="flex: 1; min-width: 0; padding: 8px 0; font-size: {{z.doneText}}px; line-height: 1.3; color: #6B6656; text-decoration: line-through">{{it.text}}</span>
+                        <button type="button" aria-label="Delete: {{it.text}}" onClick="{{it.remove}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; color: #6E6858; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+                      </li>
+                    </sc-for>
+                  </ul>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="position: relative; flex-shrink: 0; padding: {{z.addPad}}; border-top: 1.5px dashed rgba(60,50,20,0.22); display: flex; align-items: center; gap: 4px">
+            <label for="todo-add-item" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Add an item</label>
+            <input id="todo-add-item" type="text" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="{{placeholder}}" enterkeyhint="done" autocomplete="off" style="flex: 1; min-width: 0; height: {{z.inputH}}px; box-sizing: border-box; padding: 0 10px; border: none; background: transparent; color: #1E2B4A; font-family: inherit; font-size: {{z.inputSize}}px; outline: none">
+            <button type="button" aria-label="Add item" onClick="{{add}}" style="flex-shrink: 0; width: {{z.btn}}px; height: {{z.btn}}px; padding: 0; border: none; border-radius: {{z.btnR}}px; background: {{H.ink}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(60,50,20,0.22); cursor: pointer">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <sc-if value="{{showPopover}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; z-index: 30; pointer-events: none">
+            <div style="height: {{z.strip}}px"></div>
+            <div style="padding: {{z.headPad}}; display: flex; align-items: center; gap: 4px">
+              <span aria-hidden="true" style="visibility: hidden; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap">{{p.title}}</span>
+              <div style="position: relative; flex-shrink: 0; width: 44px; height: 44px">
+                <div role="dialog" aria-label="Choose period" style="position: absolute; top: 50px; left: 0; pointer-events: auto; box-sizing: border-box; min-width: 240px; padding: 10px; border-radius: 16px; background: {{T.chip}}; color: {{T.chipInk}}; box-shadow: {{T.popShadow}}">
+                  <div style="display: flex; flex-direction: column; gap: 6px">
+
+                    <sc-if value="{{popWeek}}" hint-placeholder-val="{{ true }}">
+                      <div style="width: 308px">
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px">
+                          <button type="button" aria-label="Previous month" onClick="{{calPrev}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{T.chipInk}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+                          </button>
+                          <strong style="font-size: 16px">{{calTitle}}</strong>
+                          <button type="button" aria-label="Next month" onClick="{{calNext}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{T.chipInk}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+                          </button>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">M</span>
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">T</span>
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">W</span>
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">T</span>
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">F</span>
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">S</span>
+                          <span aria-hidden="true" style="text-align: center; font-size: 12px; color: {{T.muted}}; padding: 4px 0">S</span>
+                          <sc-for list="{{calRows}}" as="r" hint-placeholder-count="6">
+                            <button type="button" aria-label="{{r.label}}" onClick="{{r.pick}}" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0; border: none; border-radius: 12px; background: {{r.bg}}; color: {{T.chipInk}}; font-family: inherit; cursor: pointer">
+                              <sc-for list="{{r.days}}" as="d" hint-placeholder-count="7">
+                                <span style="position: relative; height: 44px; min-width: 44px; border-radius: 22px; font-size: 15px; display: flex; align-items: center; justify-content: center; color: {{d.color}}">{{d.n}}<sc-if value="{{d.nowMark}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 2px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 2px; background: {{d.nowColor}}"></span></sc-if><sc-if value="{{d.dot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: currentColor; opacity: 0.6"></span></sc-if></span>
+                              </sc-for>
+                            </button>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{popGrid}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-direction: column; gap: 6px">
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px">
+                          <button type="button" aria-label="Earlier" onClick="{{navPrev}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{T.chipInk}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
+                          </button>
+                          <strong style="font-size: 16px">{{navLabel}}</strong>
+                          <button type="button" aria-label="Later" onClick="{{navNext}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{T.chipInk}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+                          </button>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat({{gridCols}}, minmax(0, 1fr)); gap: 6px; width: 280px">
+                          <sc-for list="{{gridCells}}" as="c" hint-placeholder-count="12">
+                            <button type="button" aria-current="{{c.current}}" onClick="{{c.pick}}" style="position: relative; min-height: 48px; border: none; border-radius: 12px; background: {{c.bg}}; color: {{c.color}}; box-shadow: {{c.ring}}; font-family: inherit; font-size: 15px; font-weight: {{c.weight}}; cursor: pointer">{{c.label}}<sc-if value="{{c.hasSmall}}" hint-placeholder-val="{{ false }}"><small style="margin-left: 0.25em">{{c.small}}</small></sc-if><sc-if value="{{c.dot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: currentColor; opacity: 0.6"></span></sc-if></button>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+
+                    <button type="button" onClick="{{snap}}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: none; background: {{T.chip}}; color: {{T.chipInk}}; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; box-shadow: {{T.pillShadow}}; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; cursor: pointer">{{snapLabel}}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+
+  <nav aria-label="Planning horizon" role="tablist" style="flex-shrink: 0; display: flex; justify-content: {{z.hzJustify}}; padding: {{z.hzPad}}; background: {{T.hzBg}}; border-top: 1px solid {{T.line}}">
+    <button type="button" role="tab" aria-selected="{{t0.sel}}" onClick="{{t0.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t0.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t0.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+      <span aria-hidden="true" style="width: {{t0.w}}px; height: {{t0.h}}px; border-radius: 5px; background: #FFF3A6; transform: {{t0.tilt}}; box-shadow: {{t0.shadow}}"></span>
+      Week
+    </button>
+    <button type="button" role="tab" aria-selected="{{t1.sel}}" onClick="{{t1.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t1.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t1.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+      <span aria-hidden="true" style="width: {{t1.w}}px; height: {{t1.h}}px; border-radius: 5px; background: #FFDDC2; transform: {{t1.tilt}}; box-shadow: {{t1.shadow}}"></span>
+      Month
+    </button>
+    <button type="button" role="tab" aria-selected="{{t2.sel}}" onClick="{{t2.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t2.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t2.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+      <span aria-hidden="true" style="width: {{t2.w}}px; height: {{t2.h}}px; border-radius: 5px; background: #D4F0DA; transform: {{t2.tilt}}; box-shadow: {{t2.shadow}}"></span>
+      Quarter
+    </button>
+    <button type="button" role="tab" aria-selected="{{t3.sel}}" onClick="{{t3.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t3.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t3.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+      <span aria-hidden="true" style="width: {{t3.w}}px; height: {{t3.h}}px; border-radius: 5px; background: #D6E8FB; transform: {{t3.tilt}}; box-shadow: {{t3.shadow}}"></span>
+      Year
+    </button>
+    <button type="button" role="tab" aria-selected="{{t4.sel}}" onClick="{{t4.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t4.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t4.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+      <span aria-hidden="true" style="width: {{t4.w}}px; height: {{t4.h}}px; border-radius: 5px; background: #E6DDF8; transform: {{t4.tilt}}; box-shadow: {{t4.shadow}}"></span>
+      Long term
+    </button>
+  </nav>
+
+  <sc-if value="{{showSheet}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column">
+      <button type="button" aria-label="Close" onClick="{{closePicker}}" style="position: absolute; inset: 0; padding: 0; border: none; background: rgba(0,0,0,0.45); cursor: pointer"></button>
+      <div role="dialog" aria-label="{{sheetTitle}}" style="position: relative; margin-top: auto; align-self: center; flex-shrink: 0; width: {{sheetW}}; max-height: 75%; box-sizing: border-box; display: flex; flex-direction: column; padding: 8px 16px {{sheetPadB}}px; background: {{T.chip}}; color: {{T.chipInk}}; border-radius: 18px 18px 0 0; box-shadow: {{T.sheetShadow}}">
+        <div aria-hidden="true" style="align-self: center; flex-shrink: 0; width: 38px; height: 5px; border-radius: 3px; background: {{T.grab}}; margin-bottom: 4px"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 8px 4px">
+          <strong style="font-size: 18px">{{sheetTitle}}</strong>
+          <button type="button" onClick="{{closePicker}}" style="min-width: 44px; height: 44px; padding: 0 6px; border: none; background: transparent; color: {{T.accent}}; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">Done</button>
+        </div>
+        <sc-if value="{{showSheetYear}}" hint-placeholder-val="{{ false }}">
+          <span style="padding: 0 0 8px 4px; font-size: 14px; color: {{T.muted}}">{{sheetYear}}</span>
+        </sc-if>
+        <div style="min-height: 0; overflow-y: auto; display: grid; gap: 8px; grid-template-columns: repeat({{sheetCols}}, minmax(0, 1fr))">
+          <sc-for list="{{sheetCells}}" as="c" hint-placeholder-count="8">
+            <button type="button" aria-current="{{c.current}}" onClick="{{c.pick}}" style="min-height: 52px; box-sizing: border-box; padding: 6px 14px; border: {{c.border}}; border-radius: 12px; background: {{c.bg}}; color: {{c.color}}; font-family: inherit; display: flex; flex-direction: column; align-items: {{c.align}}; justify-content: center; gap: 2px; text-align: left; cursor: pointer">
+              <span style="font-size: 16px; font-weight: {{c.weight}}; line-height: 1.2; white-space: nowrap">{{c.lbl}}</span>
+              <span style="font-size: 12px; line-height: 1.2; color: {{c.metaColor}}; white-space: nowrap">{{c.meta}}</span>
+            </button>
+          </sc-for>
+          <sc-if value="{{showNew}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{newGoal}}" style="min-height: 52px; box-sizing: border-box; padding: 6px 14px; border: 1px dashed {{T.line}}; border-radius: 12px; background: {{T.cellBg}}; color: {{T.muted}}; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer">
+              <span style="font-size: 16px; font-weight: 500; line-height: 1.2; white-space: nowrap">+ New goal</span>
+            </button>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"horizon":{"editor":"enum","options":["week","month","quarter","year","long"],"default":"week"},"picker":{"editor":"enum","options":["none","jump"],"default":"none"},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ items: this.seedItems(), topics: ['Home & coffee', 'Health', 'Skills'], expanded: {}, draft: '' }, this.seedView(props));
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.horizon !== this.props.horizon || prev.picker !== this.props.picker) this.setState(this.seedView(this.props));
+  }
+
+  // Which horizon and picker the board opens on; "today" is Monday 16 November 2026, offset 0 everywhere.
+  seedView(props) {
+    const hs = ['week', 'month', 'quarter', 'year', 'long'];
+    const h = hs.indexOf(props.horizon) >= 0 ? props.horizon : 'week';
+    return { h, offs: { week: 0, month: 0, quarter: 0, year: 0, long: 0 }, picker: props.picker === 'jump', calY: 2026, calM: 10, navYear: 2026, yearPage: 2022 };
+  }
+
+  // Keys are horizon:offset from the current period (long:index for goals). Open items first, then completed ones.
+  seedItems() {
+    const L = (open, done) => open.map((t) => ({ text: t, done: false })).concat(done.map((t) => ({ text: t, done: true })));
+    return {
+      'week:0': L(['Book dentist check-up', 'Renew car road tax', 'Pick up the dry cleaning', 'Call Mum on Sunday', 'Buy a birthday gift for Wei Ling', 'Back up iPad photos'], ['Pay credit card bill', 'Return library books', 'Weekly grocery run']),
+      'week:-1': L(['Send rent receipt to landlord'], ['Haircut', 'Top up Touch n Go card', 'Water the balcony plants', 'Fix squeaky door hinge']),
+      'week:-2': L([], ['Change bedsheets', 'Order coffee beans', 'Reply to Aunt Mei about dinner']),
+      'week:1': L(['Service the car', 'Dinner with Jason on Friday'], []),
+      'week:3': L(['Wrap Christmas presents'], []),
+      'month:0': L(['Plan year-end trip to Penang', 'Cancel unused gym membership', 'Get new running shoes', 'Clear out the storeroom', 'Set up a monthly budget sheet'], ['Renew passport', 'Fix the leaking kitchen tap']),
+      'month:1': L(['Buy Christmas presents', 'Book flights for the trip'], []),
+      'month:-1': L([], ['Switch electricity bill to e-statement', 'Deep clean the fridge']),
+      'month:-2': L([], ['Sell the old monitor']),
+      'quarter:0': L(['Run 10 km in under an hour', 'Read four books', 'Move savings into a fixed deposit', 'Learn to bake sourdough'], ['Switch to a cheaper phone plan', 'Repaint the bedroom']),
+      'quarter:-1': L([], ['Sort out home insurance', 'Buy a standing desk']),
+      'quarter:-2': L(['Frame the travel photos'], ['Get the aircon serviced']),
+      'year:0': L(['Build a six-month emergency fund', 'Read 20 books', 'Take a proper holiday abroad', 'Learn basic Japanese'], ['Full health screening', 'Declutter the whole flat', 'Start strength training']),
+      'year:1': L(['Run a half marathon', 'Visit Japan'], []),
+      'year:-1': L([], ['Move into the new flat', 'Buy a coffee machine']),
+      'long:0': L(['Buy a proper espresso grinder', 'Set up a coffee corner by the window', 'Find a flat with a balcony'], ['Get a good pour-over kettle']),
+      'long:1': L(['Cook at home five days a week', 'Sleep seven hours most nights', 'Run a half marathon'], ['Quit sugary drinks']),
+      'long:2': L(['Draw with the Apple Pencil every week', 'Hold a simple conversation in Japanese', 'Build a small app of my own'], [])
+    };
+  }
+
+  renderVals() {
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const HZ = {
+      week: { note: '#FFF3A6', strip: '#F6E486', ink: '#7A5C0E', decorA: '#FBEA92', decorB: '#FFF6BC', now: 'This week' },
+      month: { note: '#FFDDC2', strip: '#F7CBA9', ink: '#8A4520', decorA: '#F9CFAE', decorB: '#FFE6D2', now: 'This month' },
+      quarter: { note: '#D4F0DA', strip: '#BFE6C8', ink: '#2E6143', decorA: '#C3E7CB', decorB: '#E0F5E5', now: 'This quarter' },
+      year: { note: '#D6E8FB', strip: '#C2DBF6', ink: '#24497A', decorA: '#C6DDF7', decorB: '#E2EFFC', now: 'This year' },
+      long: { note: '#E6DDF8', strip: '#D7CAF1', ink: '#4E3A82', decorA: '#D9CDF3', decorB: '#EEE8FB', now: '' }
+    };
+    const PHONE = { w: 402, h: 874, top: 62, wide: false, stagePad: '10px 18px 16px', padMax: 'none', decorA: 'translate(7px, 6px) rotate(1.6deg)', decorB: 'translate(-5px, 4px) rotate(-1.1deg)', strip: 24, headPad: '8px 6px 2px 14px', subSize: 14, bodyPad: '4px 6px 12px 4px', text: 17, doneText: 16, addPad: '6px 10px 10px 4px', inputH: 44, inputSize: 17, btn: 44, btnR: 22, hzJustify: 'flex-start', hzPad: '4px 6px 34px', tabFlex: '1 1 0%', tabH: 58, tabSize: 12, swW: 26, swH: 18, swSelW: 32, swSelH: 22, sheetPadB: 34 };
+    const IPAD = { w: 820, h: 1180, top: 24, wide: true, stagePad: '14px 36px 22px', padMax: '760px', decorA: 'translate(12px, 9px) rotate(1.8deg)', decorB: 'translate(-9px, 6px) rotate(-1.2deg)', strip: 32, headPad: '12px 10px 4px 24px', subSize: 15, bodyPad: '8px 14px 16px 12px', text: 18, doneText: 17, addPad: '10px 16px 14px 12px', inputH: 48, inputSize: 18, btn: 48, btnR: 24, hzJustify: 'center', hzPad: '4px 24px 20px', tabFlex: '0 1 128px', tabH: 64, tabSize: 13, swW: 30, swH: 20, swSelW: 38, swSelH: 26, sheetPadB: 24 };
+    const size = this.props.size === 'phone' || this.props.size === 'ipadV' ? this.props.size : 'ipadH';
+    const z = size === 'phone' ? PHONE : size === 'ipadV' ? IPAD : Object.assign({}, IPAD, { w: 1180, h: 820 });
+    const wide = z.wide;
+    // Only the chrome flips with the theme (src/index.css dark tokens); the notes, their strips, tabs and ink keep their colours.
+    const LIGHT = { desk: '#ECE9E3', uiInk: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', chipInk: '#1E2B4A', accent: '#2B4C9B', line: 'rgba(60,50,20,0.14)', hzBg: '#F7F6F4', cellBg: '#F6F7F8', gridCell: 'rgba(30,43,74,0.05)', grab: 'rgba(30,43,74,0.25)', outDay: 'rgba(30,43,74,0.4)', now: '#6B4A1F', decorShadow: '0 6px 16px rgba(60,50,20,0.12)', noteShadow: '0 1px 2px rgba(60,50,20,0.1), 0 12px 28px rgba(60,50,20,0.16)', popShadow: '0 10px 34px rgba(30,25,15,0.22)', pillShadow: '0 1px 2px rgba(30,43,74,0.1)', swShadow: '0 2px 6px rgba(30,25,15,0.3)', sheetShadow: '0 -8px 24px rgba(0,0,0,0.3)' };
+    // Dark: hzBg is color-mix(--chip 60%, --desk), cellBg is color-mix(--chip-ink 4%, --chip); the "now" ring lightens to honey-strong so it shows on the dark chip.
+    const DARK = { desk: '#1E1C19', uiInk: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', chipInk: '#EFE9DC', accent: '#9DB5F0', line: 'rgba(255,245,220,0.14)', hzBg: '#262420', cellBg: '#34312C', gridCell: 'rgba(239,233,220,0.05)', grab: 'rgba(239,233,220,0.25)', outDay: 'rgba(239,233,220,0.4)', now: '#C9971C', decorShadow: '0 10px 22px rgba(0,0,0,0.22)', noteShadow: '0 2px 4px rgba(0,0,0,0.22), 0 18px 40px rgba(0,0,0,0.32)', popShadow: '0 14px 40px rgba(0,0,0,0.45)', pillShadow: '0 1px 3px rgba(0,0,0,0.35)', swShadow: '0 3px 8px rgba(0,0,0,0.45)', sheetShadow: '0 -10px 30px rgba(0,0,0,0.45)' };
+    const dark = (this.props.theme ?? 'dark') !== 'light';
+    const T = dark ? DARK : LIGHT;
+
+    const s = this.state;
+    const h = s.h;
+    const off = s.offs[h];
+    const H = HZ[h];
+    const topics = s.topics;
+
+    const day = (y, m, d) => new Date(y, m, d);
+    const mondayOf = (d) => day(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const NOWMON = day(2026, 10, 16);
+    const weekOff = (m) => Math.round((mondayOf(m) - NOWMON) / (7 * 864e5));
+    const isoWeek = (d) => {
+      const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+      const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+      return [t.getUTCFullYear(), Math.ceil(((t - y0) / 864e5 + 1) / 7)];
+    };
+    const period = (hz, o) => {
+      if (hz === 'week') {
+        const m = day(2026, 10, 16 + 7 * o);
+        const e = day(m.getFullYear(), m.getMonth(), m.getDate() + 6);
+        const title = m.getMonth() === e.getMonth() ? m.getDate() + ' – ' + e.getDate() + ' ' + MON[m.getMonth()] : m.getDate() + ' ' + MON[m.getMonth()] + ' – ' + e.getDate() + ' ' + MON[e.getMonth()];
+        const w = isoWeek(m);
+        return { title, sub: 'Week ' + w[1] + ', ' + w[0], year: m.getFullYear(), index: 0, monday: m };
+      }
+      if (hz === 'month') {
+        const d = day(2026, 10 + o, 1);
+        const y = d.getFullYear(), mo = d.getMonth();
+        return { title: MONTHS[mo] + ' ' + y, sub: '1 – ' + day(y, mo + 1, 0).getDate() + ' ' + MON[mo], year: y, index: mo };
+      }
+      if (hz === 'quarter') {
+        const q0 = 3 + o;
+        const y = 2026 + Math.floor(q0 / 4);
+        const q = ((q0 % 4) + 4) % 4;
+        return { title: 'Q' + (q + 1) + ' ' + y, sub: MON[q * 3] + ' – ' + MON[q * 3 + 2], year: y, index: q };
+      }
+      if (hz === 'year') {
+        const y = 2026 + o;
+        return { title: String(y), sub: 'Jan – Dec ' + y, year: y, index: 0 };
+      }
+      const t = topics[o];
+      if (t === undefined) return null;
+      return { title: t, sub: 'Long-term goal, ' + (o + 1) + ' of ' + topics.length, year: 0, index: o };
+    };
+
+    const p = period(h, off) || period(h, 0);
+    const key = h + ':' + off;
+    const items = s.items[key] || [];
+    const label = h === 'long' ? 'goal' : h;
+    const isNow = off === 0 && !!H.now;
+    const listOf = (k) => s.items[k] || [];
+    const has = (k) => listOf(k).length > 0;
+    const left = (k) => listOf(k).filter((i) => !i.done && i.text.trim()).length;
+
+    const setList = (list) => this.setState({ items: Object.assign({}, this.state.items, { [key]: list }) });
+    const setOff = (o) => this.setState({ offs: Object.assign({}, this.state.offs, { [h]: o }), picker: false, draft: '' });
+    const add = () => {
+      const text = this.state.draft.trim();
+      if (!text) return;
+      this.setState({ items: Object.assign({}, this.state.items, { [key]: items.concat([{ text, done: false }]) }), draft: '' });
+    };
+
+    // Ticking moves an item to the end of the completed list; unticking moves it back to the end of the open list.
+    const rows = items.map((x, i) => ({
+      text: x.text,
+      done: x.done,
+      toggle: () => setList(items.filter((y, j) => j !== i).concat([{ text: x.text, done: !x.done }])),
+      remove: () => setList(items.filter((y, j) => j !== i))
+    }));
+    const openItems = rows.filter((x) => !x.done);
+    const doneItems = rows.filter((x) => x.done);
+    const filled = items.filter((i) => i.text.trim());
+    const expanded = !!s.expanded[key];
+
+    const prevOff = h === 'long' && off <= 0;
+    const nextOff = h === 'long' && off >= topics.length - 1;
+
+    const tab = (k) => {
+      const sel = k === h;
+      return {
+        sel: sel ? 'true' : 'false',
+        color: sel ? T.uiInk : T.muted,
+        weight: sel ? 700 : 500,
+        w: sel ? z.swSelW : z.swW,
+        h: sel ? z.swSelH : z.swH,
+        tilt: sel ? 'rotate(-4deg)' : 'none',
+        shadow: sel ? T.swShadow : 'inset 0 0 0 1px rgba(0,0,0,0.14)',
+        pick: () => { if (k !== this.state.h) this.setState({ h: k, picker: false, draft: '' }); }
+      };
+    };
+
+    // ─── pickers ───
+    const openPicker = () => {
+      const st = { picker: true };
+      if (h === 'week') { st.calY = p.monday.getFullYear(); st.calM = p.monday.getMonth(); }
+      if (h === 'month' || h === 'quarter') st.navYear = p.year;
+      if (h === 'year') st.yearPage = 2026 + off - 4;
+      this.setState(st);
+    };
+    const togglePicker = () => (this.state.picker ? this.setState({ picker: false }) : openPicker());
+    const jump = (o) => setOff(o);
+
+    // iPad week popover: a Monday-first month calendar where whole weeks are the picking unit.
+    const first = day(s.calY, s.calM, 1);
+    const firstMon = mondayOf(first);
+    const nRows = Math.ceil((day(s.calY, s.calM + 1, 0).getDate() + ((first.getDay() + 6) % 7)) / 7);
+    const calRows = Array.from({ length: nRows }, (_, r) => {
+      const mon = day(firstMon.getFullYear(), firstMon.getMonth(), firstMon.getDate() + 7 * r);
+      const wo = weekOff(mon);
+      const dot = has('week:' + wo);
+      // On the dark chip the honey row would put light text on yellow, so the picked week's days take the honey ink.
+      const picked = h === 'week' && wo === off;
+      const inDay = dark && picked ? '#3A2E0A' : T.chipInk;
+      const outDay = dark && picked ? 'rgba(58,46,10,0.55)' : T.outDay;
+      return {
+        label: 'Week of ' + mon.toDateString(),
+        bg: picked ? 'rgba(255,224,122,0.7)' : 'transparent',
+        days: Array.from({ length: 7 }, (_, c) => {
+          const d = day(mon.getFullYear(), mon.getMonth(), mon.getDate() + c);
+          return { n: d.getDate(), color: d.getMonth() !== s.calM ? outDay : inDay, nowMark: c === 0 && wo === 0, nowColor: picked ? '#6B4A1F' : T.now, dot: c === 0 && dot };
+        }),
+        pick: () => jump(wo)
+      };
+    });
+    const shiftCal = (n) => {
+      const d = day(this.state.calY, this.state.calM + n, 1);
+      this.setState({ calY: d.getFullYear(), calM: d.getMonth() });
+    };
+
+    // iPad month, quarter and year popovers: a grid with a year (or nine-year page) switcher.
+    const cell = (lbl, small, o, k) => ({
+      label: lbl,
+      small,
+      hasSmall: !!small,
+      current: o === off ? 'true' : 'false',
+      bg: o === off ? '#FFE07A' : T.gridCell,
+      color: o === off ? '#3A2E0A' : T.chipInk,
+      weight: o === off ? 700 : 500,
+      ring: o === 0 ? 'inset 0 0 0 2px ' + (o === off ? '#6B4A1F' : T.now) : 'none',
+      dot: has(k),
+      pick: () => jump(o)
+    });
+    let gridCells = [];
+    let gridCols = 3;
+    let navLabel = String(s.navYear);
+    let navShift = (n) => this.setState({ navYear: this.state.navYear + n });
+    if (h === 'month') gridCells = MON.map((m, i) => { const o = (s.navYear - 2026) * 12 + (i - 10); return cell(m, '', o, 'month:' + o); });
+    if (h === 'quarter') {
+      gridCols = 2;
+      gridCells = [0, 1, 2, 3].map((q) => { const o = (s.navYear - 2026) * 4 + (q - 3); return cell('Q' + (q + 1), MON[q * 3] + ' – ' + MON[q * 3 + 2], o, 'quarter:' + o); });
+    }
+    if (h === 'year') {
+      navLabel = s.yearPage + ' – ' + (s.yearPage + 8);
+      navShift = (n) => this.setState({ yearPage: this.state.yearPage + 9 * n });
+      gridCells = Array.from({ length: 9 }, (_, i) => s.yearPage + i).map((y) => { const o = y - 2026; return cell(String(y), '', o, 'year:' + o); });
+    }
+
+    // Phone (every horizon) and long-term goals on the iPad: the jump list as a bottom sheet.
+    let sheetOffs = [];
+    if (h === 'week') sheetOffs = [-3, -2, -1, 0, 1, 2, 3, 4].map((d) => off + d);
+    else if (h === 'month') sheetOffs = MON.map((m, i) => (p.year - 2026) * 12 + (i - 10));
+    else if (h === 'quarter') sheetOffs = [0, 1, 2, 3].map((q) => (p.year - 2026) * 4 + (q - 3));
+    else if (h === 'year') sheetOffs = [-1, 0, 1, 2].map((d) => off + d);
+    else sheetOffs = topics.map((t, i) => i);
+    const sheetCols = h === 'month' ? 3 : h === 'quarter' || h === 'year' ? 2 : 1;
+    const sheetCells = sheetOffs.map((o) => {
+      const sp = period(h, o);
+      const n = left(h + ':' + o);
+      const meta = [h !== 'long' && o === 0 ? 'Now' : '', n ? n + ' to do' : ''].filter(Boolean).join(' · ') || (h === 'month' || h === 'quarter' ? 'Empty' : sp.sub);
+      const sel = o === off;
+      return {
+        lbl: h === 'month' ? MON[sp.index] : h === 'quarter' ? 'Q' + (sp.index + 1) : sp.title,
+        meta,
+        current: sel ? 'true' : 'false',
+        bg: sel ? H.note : T.cellBg,
+        border: sel ? '2px solid ' + H.ink : '1px solid ' + T.line,
+        color: sel ? '#1E2B4A' : T.chipInk,
+        metaColor: sel ? '#5F5B54' : T.muted,
+        weight: sel ? 700 : 500,
+        align: sheetCols > 1 ? 'center' : 'flex-start',
+        pick: () => jump(o)
+      };
+    });
+    const SHEET_TITLES = { week: 'Jump to a week', month: 'Jump to a month', quarter: 'Jump to a quarter', year: 'Jump to a year', long: 'Long-term goals' };
+    const newGoal = () => {
+      const t = this.state.topics.concat(['New goal']);
+      this.setState({ topics: t, offs: Object.assign({}, this.state.offs, { long: t.length - 1 }), picker: false, draft: '' });
+    };
+
+    const popover = wide && h !== 'long' && s.picker;
+    return {
+      z, H, T, p, wide, label,
+      isPhone: size === 'phone',
+      isIpadV: size === 'ipadV',
+      isIpadH: size === 'ipadH',
+      isNow,
+      phoneTag: !wide && isNow,
+      tagText: H.now,
+      progress: filled.length ? filled.filter((i) => i.done).length + ' of ' + filled.length + ' done' : '',
+      chooseLabel: h === 'long' ? 'Choose goal' : 'Choose period',
+      pickerAttr: s.picker ? 'true' : 'false',
+      togglePicker,
+      closePicker: () => this.setState({ picker: false }),
+      prev: () => { if (!prevOff) setOff(off - 1); },
+      next: () => { if (!nextOff) setOff(off + 1); },
+      prevOff, nextOff,
+      prevOpacity: prevOff ? 0.3 : 1,
+      nextOpacity: nextOff ? 0.3 : 1,
+      openItems, doneItems,
+      hasDone: doneItems.length > 0,
+      doneLabel: doneItems.length + ' completed',
+      expanded,
+      expandedAttr: expanded ? 'true' : 'false',
+      chevron: expanded ? '0deg' : '-90deg',
+      toggleDone: () => this.setState({ expanded: Object.assign({}, this.state.expanded, { [key]: !expanded }) }),
+      draft: s.draft,
+      placeholder: 'Add to ' + (isNow ? H.now.toLowerCase() : p.title),
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } },
+      add,
+      t0: tab('week'), t1: tab('month'), t2: tab('quarter'), t3: tab('year'), t4: tab('long'),
+      showPopover: popover,
+      popWeek: popover && h === 'week',
+      popGrid: popover && h !== 'week',
+      calTitle: MONTHS[s.calM] + ' ' + s.calY,
+      calRows,
+      calPrev: () => shiftCal(-1),
+      calNext: () => shiftCal(1),
+      gridCells, gridCols, navLabel,
+      navPrev: () => navShift(-1),
+      navNext: () => navShift(1),
+      snapLabel: H.now,
+      snap: () => jump(0),
+      showSheet: s.picker && (!wide || h === 'long'),
+      sheetW: wide ? '560px' : '100%',
+      sheetPadB: z.sheetPadB,
+      sheetTitle: SHEET_TITLES[h],
+      showSheetYear: h === 'month' || h === 'quarter',
+      sheetYear: String(p.year),
+      sheetCols, sheetCells,
+      showNew: wide && h === 'long',
+      newGoal
+    };
+  }
+}
+</script>
+</body>
+</html>

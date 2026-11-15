@@ -7,7 +7,7 @@
       "expected": "Every control in the top row is fully visible, at least 44px wide, and not touching its neighbour.",
       "type": "overlap",
       "severity": "high",
-      "status": "proposed",
+      "status": "fixed",
       "screen": "journal-today",
       "devices": ["phone-portrait"],
       "source": "src/index.css:212 (.band-bar), src/pages/journal/JournalPage.tsx:29 (upright pages draw both groups)",
@@ -34,6 +34,12 @@
           "event": "updated",
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        },
+        {
+          "at": "2026-11-15T19:34:43.472Z",
+          "event": "fixed",
+          "commit": "f0a7c1e",
+          "note": "Rerun on the iPhone 17 upright: the journal top row is back, the month button, calendar and menu, each fully visible and 44 wide; no Pencil tools on a phone. No overlap, cut-off or tap-target flags on the journal screens."
         }
       ],
       "measuredOn": ["phone-portrait"]
@@ -138,7 +144,7 @@
       "expected": "On a phone the page uses most of the screen's height.",
       "type": "visual",
       "severity": "medium",
-      "status": "proposed",
+      "status": "fixed",
       "screen": "journal-today",
       "devices": ["phone-portrait"],
       "source": "src/pages/journal/Journal.tsx:23 (bookLayout)",
@@ -158,6 +164,12 @@
           "event": "updated",
           "commit": "b7d50b1",
           "note": "Re-measured at the iPhone 17 size (402 × 874); numbers and outlines updated."
+        },
+        {
+          "at": "2026-11-15T19:34:45.907Z",
+          "event": "fixed",
+          "commit": "f0a7c1e",
+          "note": "Rerun on the iPhone 17 upright: the journal page fills the screen's height (370 x 842 on the bare screen, about 370 x 750 on the device) instead of 369 x 460; handwriting keeps its shape."
         }
       ]
     },

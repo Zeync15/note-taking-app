@@ -2,7 +2,7 @@
 
 How each screen is laid out on the owner's two devices: the iPhone held upright, and the iPad upright and sideways. `SPEC.md` says what the app is and how it behaves; this file says where things sit at each size. It starts as a record of what is built today (14 November 2026), including the parts that are not right yet.
 
-**Keeping it true.** When a change moves, resizes or hides something on screen, update the screen's section here in the same pull request. When a finding in `ui-audit/findings.json` is fixed, replace its line under "Not right yet" with the new rule in the table above it. The design canvas is for trying ideas; once an idea is chosen it is written here, and where the canvas and this folder disagree, this folder wins.
+**Keeping it true.** When a change moves, resizes or hides something on screen, update the screen's section here in the same pull request. When a finding in `ui-audit/findings.json` is fixed, replace its line under "Not right yet" with the new rule in the table above it. The design canvas is the design: every screen has a board there at each of these sizes, and this file writes down the measurements those boards show. A change to a screen is drawn on the canvas first and recorded here in the same pull request. Where the canvas and this file disagree, the canvas wins and this file is corrected.
 
 ## Devices
 
@@ -18,7 +18,7 @@ Sizes are in CSS points, full screen, as the app runs from the home screen. On t
 Two switches in `src/lib/viewport.ts` choose the layout, both from the available size and never from the device name:
 
 - **Upright or sideways** (`usePortrait`): upright when the width is less than the height.
-- **Phone or iPad** (`usePhone`): phone when the width is at most 600 or the height is at most 500. Only the To Do uses this today.
+- **Phone or iPad** (`usePhone`): phone when the width is at most 600 or the height is at most 500. The To Do switches to its phone layout, and the journal drops its Pencil tools and lets the page fill the height.
 
 Every tap target is at least 44 × 44 at every size.
 
@@ -34,29 +34,36 @@ Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The tw
 
 ## Daily journal
 
-Path `/journal`. The book is as large as fits inside a 16 margin, and every page keeps a 530:660 shape (`bookLayout` in `src/pages/journal/Journal.tsx`). Upright shows one page; sideways shows a two-page spread. Navy cover boards show 10 beyond the pages.
+Path `/journal`. Designed on the canvas on 16 November 2026 (boards `Journal*`); **not built yet**: the code still draws a two-page spread sideways and a first and second page upright.
 
-| Size | Pages |
-|---|---|
-| iPhone upright | One page, 369 × 460. |
-| iPad upright | One page, 787 × 981. |
-| iPad sideways | Two pages, 573 × 714 each. |
+**One page per day, at every size.** A day is one sheet across the whole width of the book, never a left and a right half. The book is as large as fits inside the safe areas and a margin (16 upright; sideways the book stands clear of the edges, 56 left and right and 24 above and below), and navy cover boards show 10 beyond the page on all four sides, the left edge included.
 
-Each page has a yellow band at the top, then the ruled writing area. The band's top row, 52 tall, holds the controls:
+| Size | Page (left, top) | Ruled line pitch | Handwriting |
+|---|---|---|---|
+| iPhone upright | 370 × 746 (16, 78) | 27.92 | fitted to the width: about a third of iPad sideways size |
+| iPad upright | 788 × 1104 (16, 40) | 59.47 | fitted to the width: about 70% of iPad sideways size |
+| iPad sideways | 1068 × 728 (56, 48) | 80.60 | full size |
 
-- **Left group:** back, then the Pencil tools (pen, highlighter, eraser, lasso), a divider, undo and redo.
-- **Right group:** the month button, calendar and ⋯ menu.
+Sizes are on the real devices, after the safe areas (62 top and 34 bottom on the iPhone, 24 and 20 on the iPad). A desktop window uses the iPad sideways layout.
 
-Sideways, the left group is on the left page and the right group on the right page. Upright, both groups share the one page's row.
+**Ink is a drawing and never re-wraps.** It is measured against the page width, and a day's ink spans the full width (the same span as the old two pages side by side, so writing made before this change keeps its place). Ruled lines are 80 apart for every 1060 of page width. On a narrower page the same lines show smaller, with the same line breaks. On the iPhone a pinch or double-tap zooms in (the canvas shows 250%) and pans across the line; another double-tap returns to fit. Decided on 16 November 2026: the phone fits the width (option A) rather than scrolling sideways at a readable size, so a sideways swipe always turns the page at fit, and only pans the line when zoomed in.
 
-Under the top row, a day's first page shows the date (with a "Today" tag on today) and its second page shows five mood buttons and five habit buttons. These are 44 sideways and 52 upright. Both bands are meant to be the same height.
+**The yellow band runs across the whole page.**
 
-Ruled lines are 80 apart on a 530-wide page and scale with the page width, as does the ink.
+- **Top row, left:** back, then the Pencil tools (pen, highlighter, eraser, lasso), a divider, undo and redo.
+- **Top row, right:** the month button, calendar and ⋯ menu.
+- **Second row:** the date (with a Today tag on today). Sideways, the five moods, a divider and the five habits sit at its right, 44 each.
+- **Upright:** the moods and habits drop to their own row, 52 each, on the iPad; on the iPhone the moods take one row and the habits another, 52 each.
 
-Not right yet:
+Band heights: 122 sideways, 178 on the iPad upright, 230 on the iPhone.
 
-- **F001** iPhone upright: both control groups need about 560 in a row that is about 340 wide. Undo and redo overlap the month button, and the calendar and menu run off the page.
-- **F004** iPhone upright: the page fills about half the screen's height.
+**The iPhone reads; the iPad writes.** An iPhone has no Apple Pencil and only the Pencil writes, so the phone has no Pencil tools and no undo or redo: its top row is back on the left and the month button, calendar and ⋯ on the right. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad.
+
+**Turning.** A finger swipe turns the whole page over, sideways as well as upright; there is no half-page leaf.
+
+**The closed book keeps the book's own shape.** Its cover is always 530 : 660, like the Library cover, never the open page's shape. Sideways it is 534 × 665, half the open page's width, centred: as it opens the cover swings to the left while the book slides right, so its two open halves become the one full page. Upright it is the page's width (788 × 981 on the iPad, 370 × 461 on the iPhone), centred, and the cover swings away off the left edge. Once the last leaf has landed, the open book grows smoothly (0.55 s) from its own height to the page's full height, so the page takes over without a jump. The canvas section "Opening the journal" shows the frames (closed, strap off, cover turning, pages riffling, page growing, open page), with the timings from `SPEC.md`.
+
+**Dark mode** (the canvas default): the desk and the popovers go dark; the paper, the band, its controls and the cover keep their colours.
 
 ## Go to date and the ⋯ menu
 
@@ -85,7 +92,7 @@ On the iPhone the Mood page's seven day columns also sit with no gap, for the sa
 
 ## To Do
 
-Path `/todo/week`, `month`, `quarter`, `year` or `long`. The top bar has "‹ Notebooks", the title and the saved indicator. One sticky note fills the space below it, and a bar of the five horizons sits at the bottom of the screen.
+Path `/todo/week`, `month`, `quarter`, `year` or `long`. The top bar has "‹ Notebooks" and the title; there is no "Saved" notice (the canvas removed it on 16 November 2026; the code still shows one until this is built). One sticky note fills the space below it, and a bar of the five horizons sits at the bottom of the screen.
 
 The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›, then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
 

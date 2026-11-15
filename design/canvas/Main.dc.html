@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Notebook library</title>
+<title>iPad sideways: Library</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,62 +14,102 @@ body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
-<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #ECE9E3; font-family: 'Instrument Sans', system-ui, sans-serif; color: #1E2B4A; display: flex; flex-direction: column">
+<div style="width: {{W}}px; height: {{H}}px; box-sizing: border-box; padding-top: {{safeTop}}px; padding-bottom: {{safeBot}}px; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column">
   <header style="padding: 28px 32px 0 44px; display: flex; align-items: center; justify-content: space-between">
     <h1 style="margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em">Notebooks</h1>
-    <button aria-label="Settings" aria-haspopup="dialog" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: #1E2B4A; display: flex; align-items: center; justify-content: center">
-      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
-    </button>
+    <div style="position: relative">
+      <button type="button" aria-label="Settings" aria-expanded="{{menuOpenStr}}" onClick="{{toggleMenu}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+      </button>
+      <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-label="Settings" style="position: absolute; z-index: 60; top: 50px; right: 0; min-width: 240px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: {{t.chip}}; color: {{t.ink}}; box-shadow: {{t.popShadow}}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <button type="button" onClick="{{toggleMenu}}" style="min-height: 44px; border: none; background: transparent; text-align: left; padding: 0 10px; border-radius: 10px; font-family: inherit; font-size: 15px; color: {{t.ink}}; cursor: pointer">Export all data (JSON)</button>
+            <a href="{{signInHref}}" style="min-height: 44px; display: flex; align-items: center; padding: 0 10px; border-radius: 10px; font-size: 15px; color: {{t.ink}}; text-decoration: none">Sign out</a>
+          </div>
+        </div>
+      </sc-if>
+    </div>
   </header>
 
-  <div style="flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 80px; padding: 0 20px 56px">
-    <sc-for list="{{notebooks}}" as="nb" hint-placeholder-count="2">
-      <a href="{{nb.href}}" aria-label="{{nb.aria}}" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: #1E2B4A">
-        <div style="position: relative; width: 260px; height: 347px">
-          <sc-if value="{{nb.journal}}" hint-placeholder-val="{{false}}">
-            <div aria-hidden="true" style="position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1B1C22"></div>
-            <div style="position: absolute; inset: 0; border-radius: 14px; background: #2A2C49; box-shadow: 0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.20); overflow: hidden">
-              <div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></div>
-              <sc-for list="{{nb.speckles}}" as="sp" hint-placeholder-count="0">
-                <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
-              </sc-for>
-              <div style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></div>
-            </div>
-            <div aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.10), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.30)"></div>
-          </sc-if>
-          <sc-if value="{{nb.pad}}" hint-placeholder-val="{{true}}">
-            <div style="position: absolute; left: 3.9px; bottom: 5.2px; width: 252.2px; height: 252.2px">
-              <div aria-hidden="true" style="position: absolute; inset: 0; background: #E6DDF8; border-radius: 3px; transform: translate(4%, -3.4%) rotate(4.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
-              <div aria-hidden="true" style="position: absolute; inset: 0; background: #D6E8FB; border-radius: 3px; transform: translate(-3.4%, -2%) rotate(-3.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
-              <div aria-hidden="true" style="position: absolute; inset: 0; background: #D4F0DA; border-radius: 3px; transform: translate(2.4%, -1%) rotate(2deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
-              <div aria-hidden="true" style="position: absolute; inset: 0; background: #FFDDC2; border-radius: 3px; transform: translate(-1.4%, -0.3%) rotate(-1.4deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></div>
-              <div aria-hidden="true" style="position: absolute; right: 5%; bottom: 2%; width: 46%; height: 6%; transform: rotate(3deg); box-shadow: 0 14px 12px rgba(40,30,10,0.26)"></div>
-              <div style="position: absolute; inset: 0; border-radius: 3px; overflow: hidden; transform: rotate(-0.6deg); box-shadow: 0 1px 2px rgba(60,50,20,0.12), 0 10px 22px rgba(60,50,20,0.18)">
-                <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover">
-              </div>
-            </div>
-          </sc-if>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 2px; padding-left: 4px">
-          <strong style="font-size: 17px">{{nb.title}}</strong>
-          <span style="font-size: 15px; color: #5F5B54">{{nb.opens}}</span>
-        </div>
-      </a>
-    </sc-for>
+  <div style="flex: 1; display: flex; align-items: {{shelfAlign}}; justify-content: center; flex-wrap: {{shelfWrap}}; gap: {{gap}}px; padding: 0 20px {{shelfBottom}}px">
+    <a href="{{journalHref}}" aria-label="Open Daily journal" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+      <span style="display: block; position: relative; width: {{cw}}px; aspect-ratio: 3 / 4">
+        <span aria-hidden="true" style="position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1B1C22"></span>
+        <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
+        <span style="position: absolute; inset: 0; display: block; border-radius: 14px; background: #2A2C49; overflow: hidden">
+          <span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
+          <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
+            <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
+          </sc-for>
+          <span style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></span>
+        </span>
+        <span aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.1), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.3)"></span>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 2px; padding-left: 4px">
+        <strong style="font-size: 17px">Daily journal</strong>
+        <span style="font-size: 15px; color: {{t.muted}}">Opens to today</span>
+      </span>
+    </a>
+
+    <a href="{{todoHref}}" aria-label="Open Weekly To Do" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+      <span style="display: block; position: relative; width: {{cw}}px; aspect-ratio: 3 / 4">
+        <span style="position: absolute; left: 1.5%; right: 1.5%; bottom: 1.5%; aspect-ratio: 1 / 1">
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #E6DDF8; transform: translate(4%, -3.4%) rotate(4.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #D6E8FB; transform: translate(-3.4%, -2%) rotate(-3.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #D4F0DA; transform: translate(2.4%, -1%) rotate(2deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #FFDDC2; transform: translate(-1.4%, -0.3%) rotate(-1.4deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+          <span aria-hidden="true" style="position: absolute; right: 5%; bottom: 2%; width: 46%; height: 6%; transform: rotate(3deg); box-shadow: 0 14px 12px rgba(40,30,10,0.26)"></span>
+          <span style="position: absolute; inset: 0; border-radius: 3px; overflow: hidden; transform: rotate(-0.6deg); box-shadow: 0 1px 2px rgba(60,50,20,0.12), 0 10px 22px rgba(60,50,20,0.18)">
+            <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover">
+          </span>
+        </span>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 2px; padding-left: 4px">
+        <strong style="font-size: 17px">Weekly To Do</strong>
+        <span style="font-size: 15px; color: {{t.muted}}">Opens to this week</span>
+      </span>
+    </a>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { menu: false };
+  }
   renderVals() {
+    const S = {
+      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
+      ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
+      ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, journal: 'Journal.dc.html', todo: 'Todo.dc.html', signIn: 'SignIn.dc.html' }
+    };
+    const s = S[this.props.size] || S.ipadH;
+    // the app's theme tokens (src/index.css): the desk, the heading, the captions and the settings menu flip; the covers keep their colours
+    const T = {
+      light: { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', popShadow: '0 10px 34px rgba(30,25,15,0.22)', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' },
+      dark: { desk: '#1E1C19', ink: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', popShadow: '0 14px 40px rgba(0,0,0,0.4)', coverShadow: '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)' }
+    };
+    const t = T[this.props.theme ?? 'dark'] || T.dark;
+    const portrait = s.W < s.H;
+    // .book .holder: min(260px, 38vw) at 3:4; .shelf gap: clamp(28px, 7vw, 80px)
+    const cw = Math.round(Math.min(260, 0.38 * s.W) * 100) / 100;
+    const gap = Math.round(Math.min(80, Math.max(28, 0.07 * s.W)) * 100) / 100;
     return {
-      notebooks: [
-        { title: 'Daily journal', opens: 'Opens to today', aria: 'Open Daily journal', href: 'Notebook.dc.html', journal: true, pad: false, speckles: this.speckles() },
-        { title: 'Weekly To Do', opens: 'Opens to this week', aria: 'Open Weekly To Do', href: 'Weekly.dc.html', journal: false, pad: true, speckles: [] }
-      ]
+      t, W: s.W, H: s.H, safeTop: s.safeTop, safeBot: s.safeBot, cw, gap,
+      // sideways the covers sit on the bottom with 56 below; upright they are centred, with 80 kept below
+      shelfAlign: portrait ? 'center' : 'flex-end',
+      shelfWrap: portrait ? 'nowrap' : 'wrap',
+      shelfBottom: portrait ? 80 : 56,
+      journalHref: s.journal, todoHref: s.todo, signInHref: s.signIn,
+      speckles: this.speckles(),
+      menuOpen: this.state.menu, menuOpenStr: this.state.menu ? 'true' : 'false',
+      toggleMenu: () => this.setState({ menu: !this.state.menu })
     };
   }
   speckles() {
+    // the same ~150 flecks from the same fixed seed as Covers.tsx, so they never move
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     const out = [];
@@ -78,10 +118,10 @@ class Component extends DCLogic {
       const big = rnd() < 0.18;
       const w = (big ? 2.6 : 1.4) + rnd() * 1.4;
       out.push({
-        x: (4 + rnd() * 94).toFixed(2) + '%',
-        y: (1 + rnd() * 97.5).toFixed(2) + '%',
-        w: w.toFixed(1) + 'px',
-        h: (w * (0.6 + rnd() * 0.6)).toFixed(1) + 'px',
+        x: 4 + rnd() * 94 + '%',
+        y: 1 + rnd() * 97.5 + '%',
+        w: w + 'px',
+        h: w * (0.6 + rnd() * 0.6) + 'px',
         r: rnd() < 0.5 ? '1px' : '50%',
         rot: Math.round(rnd() * 180) + 'deg',
         c: gold ? '#C9A85A' : '#8FD3E8',
