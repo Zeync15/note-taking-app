@@ -17,7 +17,10 @@ export function usePortrait() {
 
 const PHONE_MQ = '(max-width: 600px), (max-height: 500px)';
 
-/** A phone-sized screen either way up (no iPad matches), where the To Do switches to its phone layout. */
+/** A phone-sized screen right now (see usePhone), for sizing done outside React state. */
+export const isPhone = () => window.matchMedia(PHONE_MQ).matches;
+
+/** A phone-sized screen either way up (no iPad matches): the To Do switches to its phone layout, and the journal drops its Pencil tools. */
 export function usePhone() {
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE_MQ).matches);
   useEffect(() => {
