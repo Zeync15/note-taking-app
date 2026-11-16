@@ -9,7 +9,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // a new version waits until src/lib/update.ts lets it in (once nothing is left to save), then the app reloads
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'assets/**/*'],
       manifest: {
         name: 'Ze Yen Notebook',
