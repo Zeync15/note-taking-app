@@ -34,7 +34,7 @@ Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The no
 |---|---|
 | iPhone upright | Two by two, covers 160 wide, 28 apart across and 32 down, centred vertically with 80 kept below. |
 | iPad upright | Two by two, covers 260 wide, 80 apart across and 56 down, centred vertically with 80 kept below. |
-| iPad sideways | One row of four, covers 236 wide, 52 apart, on the bottom with 56 below. |
+| iPad sideways | One row of four, covers 236 wide, 52 apart, centred vertically with 80 kept below (like upright; it sat on the bottom until 16 November 2026). |
 
 The four notebooks fill the grid: daily journal, weekly to do, overview and long term goals. A narrower window shrinks the columns; they never grow past these widths.
 
@@ -73,7 +73,7 @@ Band heights: 122 sideways, 178 on the iPad upright, 230 on the iPhone.
 
 ## Go to date and the ⋯ menu
 
-Both open as a popover hanging below their button, right-aligned to it, and never taller than the screen less 24. The calendar is 308 wide: seven days across, each 44 × 44, with a "Today" button under the grid.
+Both open as a popover hanging below their button, right-aligned to it, and never taller than the screen less 24. A popover never runs off the left edge: if right-aligning would push it past, it sits 8 in from the left instead (the calendar on the iPhone). The calendar is 308 wide: seven days across, each 44 × 44, with a "Today" button under the grid. While a popover is open its button keeps a soft tint, as it has under a pointer.
 
 ## Overview
 
@@ -105,7 +105,9 @@ The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›
 | Size | Layout |
 |---|---|
 | iPhone | Phone layout: 18 either side of the note, 17 text, 44 add button, horizon tabs 58 tall and spread across the width. The title opens the period sheet. |
-| iPad, both ways up | The same layout a size up: 36 either side, 18 text, 48 add button, horizon tabs 64 tall and centred. The title is editable and its ▾ opens a small picker. Sideways, the note stops at 760 wide. |
+| iPad, both ways up | The same layout a size up: 36 either side, 18 text, 48 add button, horizon tabs 64 tall and centred. The title is plain text (it can't be renamed) and its ▾ opens a small picker. Sideways, the note stops at 760 wide. |
+
+Done items sit under a "N completed" label and always show: they never fold away. Their text is the same size as the open items (17 on the iPhone, 18 on the iPad), struck through and greyed.
 
 ## Choose a period
 
@@ -118,8 +120,10 @@ Path `/goals` for the list, `/goals/<goal id>` for one goal. There is no title b
 | Size | Layout |
 |---|---|
 | iPhone upright | The list or one goal, 18 either side, 10 below the status bar. Cards full width; title 24; items 17. |
-| iPad upright | The list or one goal, 36 either side. Cards two across; title 28; items 18. |
-| iPad sideways | Both: the list 360 wide on the left (picking a goal marks its card with an orange ring and swaps the right page in place), the chosen goal on the right; 28 either side, 24 between. |
+| iPad upright | The list or one goal, 36 either side. Cards two across; title 30; items 18; sub line 15; add box 18. |
+| iPad sideways | Both: the list 360 wide on the left (picking a goal marks its card with an orange ring and swaps the right page in place), the chosen goal on the right; 28 either side, 24 between. Title 28; items 18; sub line 15; add box 18. |
+
+Done items are the same size as open ones at every size.
 
 **The list.** Cards on the desk, cream paper, 14 rounded, at least 116 tall: the title (two lines at most), the progress line, then the trail for a path of steps or the next open items for a checklist. Under the cards, the "New goal" box with a red + button (44).
 

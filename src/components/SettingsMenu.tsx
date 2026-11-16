@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import * as api from '@/lib/api';
 import { journal, useStore } from '@/lib/stores';
@@ -30,6 +30,13 @@ export function Popover({ trigger, label, children, align = 'right' }: { trigger
     const top = Math.min(r.bottom + 6, window.innerHeight - 120);
     setPos(align === 'right' ? { top, right: Math.max(8, window.innerWidth - r.right) } : { top, left: Math.max(8, r.left) });
   };
+
+  // Right-aligned to its button, a wide popover (the 308 calendar on a phone) can run past the left
+  // edge; once it has a width, pin it 8 from the left instead.
+  useLayoutEffect(() => {
+    if (!pos || pos.left !== undefined || !popRef.current) return;
+    if (popRef.current.getBoundingClientRect().left < 8) setPos({ top: pos.top, left: 8 });
+  }, [pos]);
 
   useEffect(() => {
     if (!open) return;
