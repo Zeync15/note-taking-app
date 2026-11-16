@@ -62,7 +62,7 @@ The **Daily journal cover** is a navy book (`#2A2C49`) with 14 px rounded corner
 
 The **Weekly To Do** is not a book. It is a square sticky-note pad: four notes in the peach, mint, sky and lilac planner colours sit slightly askew underneath, and the top note is the signpost photo with "Weekly" and "To Do" painted on the arms (`public/assets/covers/weekly-todo-note.jpg`), with a faint adhesive strip along its top and a lifted-corner shadow.
 
-Tapping the journal cover moves and grows that cover into the closed book on the journal screen, which waits there for a tap to open (section 5.6). Tapping the pad grows it into the current week's sticky note. Both use a shared-element transition; see `design/FIXES-01.md` item 6 for timings and implementation.
+Tapping the journal cover moves and grows that cover into the closed book on the journal screen, which waits there for a tap to open (section 5.6). Tapping the pad grows it into the current week's sticky note and peels the signpost note off. The To Do's X (at every size) plays that opening backwards (520 ms): the signpost note flies back onto the note, the horizon bar fades out, and the pad trims to a square and shrinks to its spot on the shelf, then the Library shows. Both use a shared-element transition; see `design/FIXES-01.md` item 6 for timings and implementation.
 
 ## 5. Daily journal
 

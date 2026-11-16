@@ -39,6 +39,7 @@
   --goal-page-shadow: 0 12px 30px rgba(40, 35, 25, 0.18);
   --goal-ring: #e08a2a;
   --desk-btn-shadow: 0 1px 2px rgba(30, 43, 74, 0.1); /* the journal X on the desk */
+  --note-flat-shadow: 0 1px 2px rgba(60, 50, 20, 0.12); /* the To Do note */
   --today-ring: #6b4a1f; /* go-to-date: today */
   --now-mark: #6b4a1f; /* To Do pickers: this week, month, quarter or year */
   --week-sel-ink: #1e2b4a; /* the days of the picked week, on honey */
@@ -50,7 +51,7 @@
     --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
     --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --spread-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); --page-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); --board-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
-    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --desk-btn-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.14);
+    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --desk-btn-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.14); --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --today-ring: #e3c14f; --now-mark: #c9971c; --week-sel-ink: #3a2e0a; --week-sel-out: rgba(58, 46, 10, 0.55);
     color-scheme: dark;
   }
@@ -59,7 +60,7 @@
   --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
     --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --spread-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); --page-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); --board-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
-    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --desk-btn-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.14);
+    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --desk-btn-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.14); --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --today-ring: #e3c14f; --now-mark: #c9971c; --week-sel-ink: #3a2e0a; --week-sel-out: rgba(58, 46, 10, 0.55);
   color-scheme: dark;
 }
@@ -342,10 +343,12 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .pad-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; --fade: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .planner.enter .hz-bar { animation: fade-in 0.25s ease 0.15s both; }
 .pad .decor { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 6px 16px rgba(60, 50, 20, 0.12); }
-.pad .decor.a { transform: translate(7px, 6px) rotate(1.6deg); }
-.pad .decor.b { transform: translate(-5px, 4px) rotate(-1.1deg); }
-.sticky { position: absolute; inset: 0; border-radius: 3px; transform: rotate(-0.4deg); box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 12px 28px rgba(60, 50, 20, 0.16); display: flex; flex-direction: column; overflow: hidden; color: #1e2b4a; will-change: transform; -webkit-user-select: none; user-select: none; }
-.sticky.under { box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 6px 14px rgba(60, 50, 20, 0.12); }
+/* Every size: a pad glued along the top, so the sheets underneath line up at the top edge and fan out only at the
+   bottom, and the note sits straight with a close shadow: nothing pokes out above it */
+.pad .decor.a { transform-origin: top left; transform: rotate(0.7deg); }
+.pad .decor.b { transform-origin: top right; transform: rotate(-0.7deg); }
+.sticky { position: absolute; inset: 0; border-radius: 3px; box-shadow: var(--note-flat-shadow); display: flex; flex-direction: column; overflow: hidden; color: #1e2b4a; will-change: transform; -webkit-user-select: none; user-select: none; }
+.sticky.under { box-shadow: var(--note-flat-shadow); }
 .sticky .strip { height: 24px; flex-shrink: 0; }
 .sticky-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 6px 12px 4px; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .sticky-body::-webkit-scrollbar { display: none; }
@@ -404,8 +407,6 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 /* iPad: the same layout a size up, with the editable title, its ▾ and the tag in the top row; sideways the note stops at 760 px wide */
 .planner.wide .plan-stage { padding: 14px 36px 22px; }
 .planner.wide .pad-area { max-width: 760px; }
-.planner.wide .pad .decor.a { transform: translate(12px, 9px) rotate(1.8deg); }
-.planner.wide .pad .decor.b { transform: translate(-9px, 6px) rotate(-1.2deg); }
 .planner.wide .sticky .strip { height: 32px; }
 .planner.wide .note-head { padding: 12px 10px 4px 24px; }
 .planner.wide .note-head .title-row { gap: 4px; }

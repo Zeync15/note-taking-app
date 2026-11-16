@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
@@ -13,6 +14,21 @@ import { PeriodSheet, Picker } from './Pickers';
 import { period, type Period } from './periods';
 
 const PEEL_MS = 480;
+
+/**
+ * The pad is a rectangle but the shelf note is square: the centred square of the pad that is drawn
+ * over the shelf note, and how far in it sits, so the pad can open out from it (or trim back to it)
+ * without ever stretching.
+ */
+function padSquare(pad: HTMLElement, shelf: DOMRect) {
+  const r = pad.getBoundingClientRect();
+  const a = shelf.width / shelf.height;
+  const rw = Math.min(r.width, r.height * a);
+  const rh = rw / a;
+  const ix = (r.width - rw) / 2;
+  const iy = (r.height - rh) / 2;
+  return { from: new DOMRect(r.left + ix, r.top + iy, rw, rh), ix, iy };
+}
 
 export default function Planner() {
   const navigate = useNavigate();
@@ -40,6 +56,7 @@ export default function Planner() {
   const animateIn = !!(location.state as { animate?: boolean } | null)?.animate && !!shelfRects.pad && !reducedMotion();
   const [photo, setPhoto] = useState(animateIn); // the signpost top note, crossfading
   const photoRef = useRef<HTMLDivElement>(null);
+  const hzRef = useRef<HTMLElement>(null);
 
   /**
    * Opening: the pad grows from its shelf spot with the signpost note on top,
@@ -53,16 +70,7 @@ export default function Planner() {
     if (!pad || !photo || !shelf) return;
     const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
     peeling.current = true;
-    // The pad is a rectangle but the shelf note is square: start from a centred
-    // square of the pad drawn over the shelf note, then unclip it to the full
-    // shape while it grows, so nothing is stretched and it never stays square.
-    const r = pad.getBoundingClientRect();
-    const a = shelf.width / shelf.height;
-    const rw = Math.min(r.width, r.height * a);
-    const rh = rw / a;
-    const ix = (r.width - rw) / 2;
-    const iy = (r.height - rh) / 2;
-    const from = new DOMRect(r.left + ix, r.top + iy, rw, rh);
+    const { from, ix, iy } = padSquare(pad, shelf);
     const grow = done(pad.animate([{ transform: flipTransform(shelf, from) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
     // Fully open before the peel starts, so the peeled note isn't clipped; -40px leaves room for the stack's edges.
     pad.animate([{ clipPath: `inset(${iy}px ${ix}px)` }, { clipPath: 'inset(-40px)' }], { duration: 220, easing: MOVE_EASE });
@@ -86,7 +94,44 @@ export default function Planner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // No back button: the system's back (edge swipe, or the browser's back) returns to the Library.
+  /**
+   * Closing (the X, at every size): the opening played backwards, 520 ms in all. The cover flies back
+   * onto the note (0–300 ms), the horizon bar fades out (120–370 ms), the pad shrinks to its shelf
+   * spot (70–520 ms), trimming to a square in its last 220 ms, then the Library shows at once.
+   * Each easing is the opening's mirrored: cubic-bezier(a,b,c,d) played backwards is (1−c,1−d,1−a,1−b).
+   */
+  const closing = useRef(false);
+  function closePad() {
+    if (closing.current) return;
+    const pad = padRef.current;
+    const shelf = shelfRects.pad;
+    // Opened without the Library's move (a reload, or Reduce Motion): a short fade instead.
+    if (!pad || !shelf || reducedMotion()) return navigate('/', { state: { back: 'pad' } });
+    closing.current = true;
+    peeling.current = true;
+    flushSync(() => setPhoto(true));
+    const photo = photoRef.current;
+    const { from, ix, iy } = padSquare(pad, shelf);
+    const done = (a?: Animation) => a?.finished.then(() => undefined, () => undefined);
+    const back = 'cubic-bezier(.8,0,.8,.2)'; // MOVE_EASE backwards
+    if (photo) photo.style.transformOrigin = 'top center';
+    void Promise.all([
+      done(
+        photo?.animate(
+          [
+            { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', opacity: 0, boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
+            { transform: 'rotate(-0.6deg)', opacity: 1, boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
+          ],
+          { duration: 300, easing: 'cubic-bezier(.2,.7,.55,1)', fill: 'both' },
+        ),
+      ),
+      done(hzRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 120, easing: 'cubic-bezier(.75,0,.75,.9)', fill: 'forwards' })),
+      done(pad.animate([{ transform: 'none' }, { transform: flipTransform(shelf, from) }], { duration: 450, delay: 70, easing: back, fill: 'forwards' })),
+      done(pad.animate([{ clipPath: 'inset(-40px)' }, { clipPath: `inset(${iy}px ${ix}px)` }], { duration: 220, delay: 300, easing: back, fill: 'forwards' })),
+    ]).then(() => navigate('/'));
+  }
+
+  // The system's back (edge swipe, or the browser's back) also returns to the Library.
   // Save anything still waiting as soon as the screen goes.
   useEffect(() => () => flushAll(), []);
 
@@ -195,8 +240,11 @@ export default function Planner() {
     navigate('/todo/' + k, { replace: true });
   };
 
-  // The note's own head carries ‹ › and the jump list, on the phone and the iPad alike.
-  const nav: NoteNav = { onJump: () => setSheet(true), onPrev: per(off - 1) ? () => peel(-1) : undefined, onNext: per(off + 1) ? () => peel(1) : undefined };
+  // The note's own head carries the jump list and, at every size, an X back to the Library (no ‹ ›: a swipe peels).
+  const nav: NoteNav = {
+    onJump: () => setSheet(true),
+    onClose: closePad,
+  };
   const wide = !phone;
 
   // iPad: every note gets its own ▾ popover, the one underneath too, so the arrow is already there when a peel
@@ -248,7 +296,7 @@ export default function Planner() {
           </div>
         </div>
       </div>
-      <nav className="hz-bar" aria-label="Planning horizon" role="tablist">
+      <nav ref={hzRef} className="hz-bar" aria-label="Planning horizon" role="tablist">
         {HORIZONS.map((k) => (
           <button key={k} type="button" role="tab" className="hz-tab" aria-selected={k === h} onClick={() => switchHorizon(k)}>
             <span className="sw" style={{ background: HZ[k].note }} />

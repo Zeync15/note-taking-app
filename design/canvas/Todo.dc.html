@@ -27,11 +27,12 @@ a:hover{color:#1E3A7B}
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; justify-content: center; padding: {{z.stagePad}}">
     <div style="position: relative; flex: 1; min-width: 0; max-width: {{z.padMax}}; display: flex; align-items: stretch">
-      <div style="position: relative; flex: 1; min-width: 0">
-        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; box-shadow: {{T.decorShadow}}; background: {{H.decorA}}; transform: {{z.decorA}}"></div>
-        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; box-shadow: {{T.decorShadow}}; background: {{H.decorB}}; transform: {{z.decorB}}"></div>
+      <div style="position: relative; flex: 1; min-width: 0; transform: {{cl.pad}}; clip-path: {{cl.clip}}">
+        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; box-shadow: {{T.decorShadow}}; background: {{H.decorA}}; transform-origin: {{z.decorAOrigin}}; transform: {{z.decorA}}"></div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; box-shadow: {{T.decorShadow}}; background: {{H.decorB}}; transform-origin: {{z.decorBOrigin}}; transform: {{z.decorB}}"></div>
 
-        <section aria-label="{{p.title}}" style="position: absolute; inset: 0; border-radius: 3px; transform: rotate(-0.4deg); box-shadow: {{T.noteShadow}}; display: flex; flex-direction: column; overflow: hidden; color: #1E2B4A; background: {{H.note}}">
+        <!-- Every size: a pad glued along the top, so the sheets underneath line up at the top edge and fan out only at the bottom; the note sits straight with a close shadow -->
+        <section aria-label="{{p.title}}" style="position: absolute; inset: 0; border-radius: 3px; transform: {{z.noteTilt}}; box-shadow: {{noteShadow}}; display: flex; flex-direction: column; overflow: hidden; color: #1E2B4A; background: {{H.note}}">
           <div aria-hidden="true" style="height: {{z.strip}}px; flex-shrink: 0; background: {{H.strip}}"></div>
 
           <div style="flex-shrink: 0; padding: {{z.headPad}}">
@@ -45,11 +46,9 @@ a:hover{color:#1E3A7B}
                   <span style="flex-shrink: 0; margin-left: 4px; font-size: 12px; font-weight: 600; color: #FFF6C7; background: #6B4A1F; border-radius: 10px; padding: 3px 9px; white-space: nowrap">{{tagText}}</span>
                 </sc-if>
                 <span style="flex: 1; min-width: 8px"></span>
-                <button type="button" aria-label="Previous {{label}}" disabled="{{prevOff}}" onClick="{{prev}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{prevOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
-                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
-                </button>
-                <button type="button" aria-label="Next {{label}}" disabled="{{nextOff}}" onClick="{{next}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{nextOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
-                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+                <!-- iPad: no ‹ › (a swipe peels, the ▾ picks a period); the same plain X as the iPhone goes back to the Library -->
+                <button type="button" aria-label="Close the To Do" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: {{H.ink}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
                 </button>
               </div>
             </sc-if>
@@ -59,11 +58,9 @@ a:hover{color:#1E3A7B}
                   <span style="min-width: 0; font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.title}}</span>
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m6 9 6 6 6-6"></path></svg>
                 </button>
-                <button type="button" aria-label="Previous {{label}}" disabled="{{prevOff}}" onClick="{{prev}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{prevOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
-                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
-                </button>
-                <button type="button" aria-label="Next {{label}}" disabled="{{nextOff}}" onClick="{{next}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{H.ink}}; opacity: {{nextOpacity}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
-                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"></path></svg>
+                <!-- iPhone: no ‹ › (a swipe peels to the next or previous period, the title opens the sheet); a plain X, no background, goes back to the Library -->
+                <button type="button" aria-label="Close the To Do" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: {{H.ink}}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
                 </button>
               </div>
             </sc-if>
@@ -122,6 +119,13 @@ a:hover{color:#1E3A7B}
             </button>
           </div>
         </section>
+
+        <!-- Closing (the X, at every size): the opening played backwards. The signpost cover flies back onto the note, the bar fades out, the pad trims to a square and shrinks to its shelf spot, then the Library shows. -->
+        <sc-if value="{{cl.show}}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; border-radius: 3px; overflow: hidden; background: linear-gradient(#0084d8 20%, #6ebce8 50%, #e0e7eb 80%); transform-origin: top center; transform: {{cl.cover}}; opacity: {{cl.coverOp}}; box-shadow: 0 12px 28px rgba(60,50,20,0.16); pointer-events: none">
+            <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain">
+          </div>
+        </sc-if>
 
         <sc-if value="{{showPopover}}" hint-placeholder-val="{{ false }}">
           <div style="position: absolute; inset: 0; z-index: 30; pointer-events: none">
@@ -192,7 +196,7 @@ a:hover{color:#1E3A7B}
     </div>
   </main>
 
-  <nav aria-label="Planning horizon" role="tablist" style="flex-shrink: 0; display: flex; justify-content: {{z.hzJustify}}; padding: {{z.hzPad}}; background: {{T.hzBg}}; border-top: 1px solid {{T.line}}">
+  <nav aria-label="Planning horizon" role="tablist" style="flex-shrink: 0; opacity: {{cl.hz}}; display: flex; justify-content: {{z.hzJustify}}; padding: {{z.hzPad}}; background: {{T.hzBg}}; border-top: 1px solid {{T.line}}">
     <button type="button" role="tab" aria-selected="{{t0.sel}}" onClick="{{t0.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t0.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t0.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
       <span aria-hidden="true" style="width: {{t0.w}}px; height: {{t0.h}}px; border-radius: 5px; background: #FFF3A6; transform: {{t0.tilt}}; box-shadow: {{t0.shadow}}"></span>
       Week
@@ -242,7 +246,7 @@ a:hover{color:#1E3A7B}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"horizon":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"picker":{"editor":"enum","options":["none","jump"],"default":"none"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"horizon":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"picker":{"editor":"enum","options":["none","jump"],"default":"none"},"closing":{"editor":"enum","options":["none","cover","shrink"],"default":"none"},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -307,8 +311,49 @@ class Component extends DCLogic {
     };
   }
 
+  // The closing frames (the X, at every size): the opening run backwards, so closing time t shows the opening at 520 − t.
+  // Opening: the pad grows from its shelf square over 450 ms (cubic-bezier(.2,.8,.2,1)), opening out from a
+  // square in the first 220 ms; the cover peels off from 220 to 520 ms (cubic-bezier(.45,0,.8,.3)); the bar fades in 150–400 ms.
+  closingFrame(size) {
+    const none = { show: false, pad: 'none', clip: 'none', cover: 'none', coverOp: 1, hz: 1 };
+    const at = { cover: 150, shrink: 400 }[this.props.closing];
+    // per size: the pad (centre cx, cy; w × h) and the To Do square on that size's Library shelf (centre sx, sy; side s)
+    const G = {
+      phone: { cx: 201, cy: 416.5, w: 366, h: 689, sx: 295, sy: 277.5, s: 155 },
+      ipadV: { cx: 410, cy: 553.5, w: 748, h: 1031, sx: 580, sy: 353.6, s: 254.8 },
+      ipadH: { cx: 590, cy: 373.5, w: 760, h: 671, sx: 446, sy: 394.7, s: 231.4 }
+    }[size];
+    if (!G || !at) return none;
+    const bez = (x1, y1, x2, y2) => (x) => {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const d = (3 * ax * t + 2 * bx) * t + cx; if (Math.abs(d) < 1e-6) break; t -= (((ax * t + bx) * t + cx) * t - x) / d; }
+      t = Math.min(1, Math.max(0, t));
+      return ((ay * t + by) * t + cy) * t;
+    };
+    const MOVE = bez(0.2, 0.8, 0.2, 1), PEEL = bez(0.45, 0, 0.8, 0.3);
+    const cl = (v) => Math.min(1, Math.max(0, v));
+    const o = 520 - at;
+    // the pad shrinks from its centred square (the shorter side) onto the shelf square
+    const side = Math.min(G.w, G.h);
+    const g = MOVE(cl(o / 450)), k = G.s / side + (1 - G.s / side) * g;
+    const dx = (G.sx - G.cx) * (1 - g), dy = (G.sy - G.cy) * (1 - g);
+    const trim = 1 - MOVE(cl(o / 220));
+    const iy = ((G.h - side) / 2) * trim, ix = ((G.w - side) / 2) * trim;
+    const e = PEEL(cl((o - 220) / 300));
+    const r = (n) => Math.round(n * 100) / 100;
+    return {
+      show: true,
+      pad: 'translate(' + r(dx) + 'px, ' + r(dy) + 'px) scale(' + r(k) + ')',
+      clip: 'inset(' + r(iy) + 'px ' + r(ix) + 'px round 3px)',
+      cover: 'perspective(1400px) translate(' + r(-520 * e) + 'px, ' + r(-160 * e) + 'px) rotateX(' + r(72 * e) + 'deg) rotateZ(' + r(-0.6 + 30.6 * e) + 'deg)',
+      coverOp: r(1 - e),
+      hz: r(cl((o - 150) / 250))
+    };
+  }
+
   renderVals() {
-    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MON =['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const HZ = {
       week: { note: '#FFF3A6', strip: '#F6E486', ink: '#7A5C0E', decorA: '#FBEA92', decorB: '#FFF6BC', now: 'This week' },
@@ -317,15 +362,15 @@ class Component extends DCLogic {
       year: { note: '#D6E8FB', strip: '#C2DBF6', ink: '#24497A', decorA: '#C6DDF7', decorB: '#E2EFFC', now: 'This year' },
       long: { note: '#E6DDF8', strip: '#D7CAF1', ink: '#4E3A82', decorA: '#D9CDF3', decorB: '#EEE8FB', now: '' }
     };
-    const PHONE = { w: 402, h: 874, top: 62, wide: false, stagePad: '10px 18px 16px', padMax: 'none', decorA: 'translate(7px, 6px) rotate(1.6deg)', decorB: 'translate(-5px, 4px) rotate(-1.1deg)', strip: 24, headPad: '8px 6px 2px 14px', subSize: 14, bodyPad: '4px 6px 12px 4px', text: 17, doneText: 17, addPad: '6px 10px 10px 4px', inputH: 44, inputSize: 17, btn: 44, btnR: 22, hzJustify: 'flex-start', hzPad: '4px 6px 34px', tabFlex: '1 1 0%', tabH: 58, tabSize: 12, swW: 26, swH: 18, swSelW: 32, swSelH: 22, sheetPadB: 34 };
-    const IPAD = { w: 820, h: 1180, top: 24, wide: true, stagePad: '14px 36px 22px', padMax: '760px', decorA: 'translate(12px, 9px) rotate(1.8deg)', decorB: 'translate(-9px, 6px) rotate(-1.2deg)', strip: 32, headPad: '12px 10px 4px 24px', subSize: 15, bodyPad: '8px 14px 16px 12px', text: 18, doneText: 18, addPad: '10px 16px 14px 12px', inputH: 48, inputSize: 18, btn: 48, btnR: 24, hzJustify: 'center', hzPad: '4px 24px 20px', tabFlex: '0 1 128px', tabH: 64, tabSize: 13, swW: 30, swH: 20, swSelW: 38, swSelH: 26, sheetPadB: 24 };
+    const PHONE = { w: 402, h: 874, top: 62, wide: false, stagePad: '10px 18px 16px', padMax: 'none', decorA: 'rotate(0.7deg)', decorAOrigin: 'top left', decorB: 'rotate(-0.7deg)', decorBOrigin: 'top right', noteTilt: 'none', flatNote: true, strip: 24, headPad: '8px 6px 2px 14px', subSize: 14, bodyPad: '4px 6px 12px 4px', text: 17, doneText: 17, addPad: '6px 10px 10px 4px', inputH: 44, inputSize: 17, btn: 44, btnR: 22, hzJustify: 'flex-start', hzPad: '4px 6px 34px', tabFlex: '1 1 0%', tabH: 58, tabSize: 12, swW: 26, swH: 18, swSelW: 32, swSelH: 22, sheetPadB: 34 };
+    const IPAD = { w: 820, h: 1180, top: 24, wide: true, stagePad: '14px 36px 22px', padMax: '760px', decorA: 'rotate(0.7deg)', decorAOrigin: 'top left', decorB: 'rotate(-0.7deg)', decorBOrigin: 'top right', noteTilt: 'none', flatNote: true, strip: 32, headPad: '12px 10px 4px 24px', subSize: 15, bodyPad: '8px 14px 16px 12px', text: 18, doneText: 18, addPad: '10px 16px 14px 12px', inputH: 48, inputSize: 18, btn: 48, btnR: 24, hzJustify: 'center', hzPad: '4px 24px 20px', tabFlex: '0 1 128px', tabH: 64, tabSize: 13, swW: 30, swH: 20, swSelW: 38, swSelH: 26, sheetPadB: 24 };
     const size = this.props.size === 'phone' || this.props.size === 'ipadV' ? this.props.size : 'ipadH';
     const z = size === 'phone' ? PHONE : size === 'ipadV' ? IPAD : Object.assign({}, IPAD, { w: 1180, h: 820 });
     const wide = z.wide;
     // Only the chrome flips with the theme (src/index.css dark tokens); the notes, their strips, tabs and ink keep their colours.
-    const LIGHT = { desk: '#ECE9E3', uiInk: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', chipInk: '#1E2B4A', accent: '#2B4C9B', line: 'rgba(60,50,20,0.14)', hzBg: '#F7F6F4', cellBg: '#F6F7F8', gridCell: 'rgba(30,43,74,0.05)', grab: 'rgba(30,43,74,0.25)', outDay: 'rgba(30,43,74,0.4)', now: '#6B4A1F', decorShadow: '0 6px 16px rgba(60,50,20,0.12)', noteShadow: '0 1px 2px rgba(60,50,20,0.1), 0 12px 28px rgba(60,50,20,0.16)', popShadow: '0 10px 34px rgba(30,25,15,0.22)', pillShadow: '0 1px 2px rgba(30,43,74,0.1)', swShadow: '0 2px 6px rgba(30,25,15,0.3)', sheetShadow: '0 -8px 24px rgba(0,0,0,0.3)' };
+    const LIGHT = { desk: '#ECE9E3', uiInk: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', chipInk: '#1E2B4A', accent: '#2B4C9B', line: 'rgba(60,50,20,0.14)', hzBg: '#F7F6F4', cellBg: '#F6F7F8', gridCell: 'rgba(30,43,74,0.05)', grab: 'rgba(30,43,74,0.25)', outDay: 'rgba(30,43,74,0.4)', now: '#6B4A1F', decorShadow: '0 6px 16px rgba(60,50,20,0.12)', noteShadow: '0 1px 2px rgba(60,50,20,0.1), 0 12px 28px rgba(60,50,20,0.16)', noteShadowFlat: '0 1px 2px rgba(60,50,20,0.12)', popShadow: '0 10px 34px rgba(30,25,15,0.22)', pillShadow: '0 1px 2px rgba(30,43,74,0.1)', swShadow: '0 2px 6px rgba(30,25,15,0.3)', sheetShadow: '0 -8px 24px rgba(0,0,0,0.3)' };
     // Dark: hzBg is color-mix(--chip 60%, --desk), cellBg is color-mix(--chip-ink 4%, --chip); the "now" ring lightens to honey-strong so it shows on the dark chip.
-    const DARK = { desk: '#1E1C19', uiInk: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', chipInk: '#EFE9DC', accent: '#9DB5F0', line: 'rgba(255,245,220,0.14)', hzBg: '#262420', cellBg: '#34312C', gridCell: 'rgba(239,233,220,0.05)', grab: 'rgba(239,233,220,0.25)', outDay: 'rgba(239,233,220,0.4)', now: '#C9971C', decorShadow: '0 10px 22px rgba(0,0,0,0.22)', noteShadow: '0 2px 4px rgba(0,0,0,0.22), 0 18px 40px rgba(0,0,0,0.32)', popShadow: '0 14px 40px rgba(0,0,0,0.45)', pillShadow: '0 1px 3px rgba(0,0,0,0.35)', swShadow: '0 3px 8px rgba(0,0,0,0.45)', sheetShadow: '0 -10px 30px rgba(0,0,0,0.45)' };
+    const DARK = { desk: '#1E1C19', uiInk: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', chipInk: '#EFE9DC', accent: '#9DB5F0', line: 'rgba(255,245,220,0.14)', hzBg: '#262420', cellBg: '#34312C', gridCell: 'rgba(239,233,220,0.05)', grab: 'rgba(239,233,220,0.25)', outDay: 'rgba(239,233,220,0.4)', now: '#C9971C', decorShadow: '0 10px 22px rgba(0,0,0,0.22)', noteShadow: '0 2px 4px rgba(0,0,0,0.22), 0 18px 40px rgba(0,0,0,0.32)', noteShadowFlat: '0 1px 3px rgba(0,0,0,0.3)', popShadow: '0 14px 40px rgba(0,0,0,0.45)', pillShadow: '0 1px 3px rgba(0,0,0,0.35)', swShadow: '0 3px 8px rgba(0,0,0,0.45)', sheetShadow: '0 -10px 30px rgba(0,0,0,0.45)' };
     const dark = (this.props.theme ?? 'dark') !== 'light';
     const T = dark ? DARK : LIGHT;
 
@@ -521,6 +566,8 @@ class Component extends DCLogic {
       // dark bar on the note's paper; on the period sheet it follows the theme
       sc: { list: this.ind('list', 'rgba(0,0,0,0.38)'), sheet: this.ind('sheet', dark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.38)') },
       z, H, T, p, wide, label,
+      cl: this.closingFrame(size),
+      noteShadow: z.flatNote ? T.noteShadowFlat : T.noteShadow,
       isPhone: size === 'phone',
       isIpadV: size === 'ipadV',
       isIpadH: size === 'ipadH',

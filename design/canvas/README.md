@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 16 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794825500-5fe7). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 16 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794843796-05a9). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -20,7 +20,7 @@ Each area is one component board that draws every state at every size, chosen by
 | Library | `Main.dc.html` | `size` | iPad sideways (four notebooks) |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
 | Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year) | iPad sideways, week |
-| To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year), `picker` (none, jump) | iPad sideways, week |
+| To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year), `picker` (none, jump), `closing` (none, cover, shrink) | iPad sideways, week |
 | Long term goals | `Goals.dc.html` | `size`, `view` (list, goal, checklist, new) | iPad sideways, the list and the first goal |
 
 ## Boards on the Design page
@@ -45,6 +45,8 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | To Do, month, quarter, year | `Todo-<horizon>-phone` | `Todo-<horizon>-ipadV` | `Todo-<horizon>-ipadH` |
 | To Do, jump to a week | `Todo-jump-week-phone` | `Todo-jump-week-ipadV` | `Todo-jump-week-ipadH` |
 | To Do, jump to a month | `Todo-jump-month-phone` | `Todo-jump-month-ipadV` | `Todo-jump-month-ipadH` |
+| Closing the To Do, 1 · cover sticking back on | `Todo-close-cover-phone` | `Todo-close-cover-ipadV` | `Todo-close-cover-ipadH` |
+| Closing the To Do, 2 · pad shrinking to the shelf | `Todo-close-shrink-phone` | `Todo-close-shrink-ipadV` | `Todo-close-shrink-ipadH` |
 | Long term goals, the list | `Goals-list-phone` | `Goals-list-ipadV` | `Goals` (the list and the chosen goal side by side) |
 | Long term goals, a goal shown as steps | `Goals-goal-phone` | `Goals-goal-ipadV` | `Goals` |
 | Long term goals, a checklist goal | `Goals-checklist-phone` | `Goals-checklist-ipadV` | `Goals-checklist-ipadH` |
