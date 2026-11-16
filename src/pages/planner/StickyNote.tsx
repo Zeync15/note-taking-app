@@ -2,15 +2,14 @@ import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSPrope
 import { planner, useStore } from '@/lib/stores';
 import { HZ } from '@/lib/assets';
 import type { NoteItem, PlanHorizon } from '@/lib/types';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Dots, Plus } from '@/components/Icons';
+import { Check, ChevronDown, Close, Dots, Plus } from '@/components/Icons';
 import { useScrollIndicator } from '@/lib/scroll';
 import type { Period } from './periods';
 
-/** The note head's ‹ › and jump list; a missing handler disables its button. */
+/** The note head's jump list and X; a missing handler disables its button. */
 export interface NoteNav {
   onJump?: () => void;
-  onPrev?: () => void;
-  onNext?: () => void;
+  onClose?: () => void;
 }
 
 interface Props {
@@ -198,15 +197,12 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
   }
 
   const label = h;
-  const arrows = (
-    <>
-      <button type="button" className="icon-btn" aria-label={`Previous ${label}`} disabled={!nav.onPrev} onClick={nav.onPrev}>
-        <ChevronLeft size={22} />
-      </button>
-      <button type="button" className="icon-btn" aria-label={`Next ${label}`} disabled={!nav.onNext} onClick={nav.onNext}>
-        <ChevronRight size={22} />
-      </button>
-    </>
+  // No ‹ › at any size: a swipe peels to the next or previous period. A plain X goes back to the
+  // Library (the opening played backwards).
+  const close = (
+    <button type="button" className="icon-btn" aria-label="Close the To Do" tabIndex={under ? -1 : undefined} onClick={nav.onClose}>
+      <Close size={wide ? 22 : 20} strokeWidth={2.2} />
+    </button>
   );
   const tag = isNow && H.now ? <span className="tag">{H.now}</span> : null;
 
@@ -226,7 +222,7 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
               ))}
             {tag}
             <span className="spacer" />
-            {arrows}
+            {close}
           </div>
         ) : (
           <div className="title-row">
@@ -234,7 +230,7 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
               <span>{shownTitle}</span>
               <ChevronDown size={18} />
             </button>
-            {arrows}
+            {close}
           </div>
         )}
         <div className="sub-row">

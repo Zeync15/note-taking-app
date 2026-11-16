@@ -892,6 +892,66 @@
       "title": "iPad sideways: Long term goals, a checklist goal",
       "x": 2520,
       "y": 25598
+    },
+    "Todo-close-cover-phone.dc.html": {
+      "x": 2892,
+      "y": 19470,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": false,
+      "title": "iPhone: Closing the To Do, 1 · cover sticking back on",
+      "page": "design"
+    },
+    "Todo-close-shrink-phone.dc.html": {
+      "x": 3374,
+      "y": 19470,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": false,
+      "title": "iPhone: Closing the To Do, 2 · pad shrinking to the shelf",
+      "page": "design"
+    },
+    "Todo-close-cover-ipadV.dc.html": {
+      "x": 5400,
+      "y": 20464,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad upright: Closing the To Do, 1 · cover sticking back on",
+      "page": "design"
+    },
+    "Todo-close-shrink-ipadV.dc.html": {
+      "x": 6300,
+      "y": 20464,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad upright: Closing the To Do, 2 · pad shrinking to the shelf",
+      "page": "design"
+    },
+    "Todo-close-cover-ipadH.dc.html": {
+      "x": 7560,
+      "y": 21764,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad sideways: Closing the To Do, 1 · cover sticking back on",
+      "page": "design"
+    },
+    "Todo-close-shrink-ipadH.dc.html": {
+      "x": 8820,
+      "y": 21764,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": false,
+      "title": "iPad sideways: Closing the To Do, 2 · pad shrinking to the shelf",
+      "page": "design"
     }
   },
   "createdOnFiles": {
@@ -929,7 +989,8 @@
     "secOpening",
     "openingNote",
     "secGoals",
-    "goalsNote"
+    "goalsNote",
+    "todoClosing"
   ],
   "notes": {
     "daily": {
@@ -1163,6 +1224,15 @@
       "x": 3700,
       "y": 23304,
       "text": "A goal is a title and its items, and you can make as many as you like: type one in the box under the list. A goal is a checklist (order does not matter; done items fold under \"N done\", and its card previews what is left) or a path of steps (in order, with the trail: one stop per step, filled when done, the flag red when every step is done). A new goal starts as a checklist; switch with ⋯ → Show as steps / Show as a checklist, or the \"Make it a path of steps\" button an empty goal shows. Checklist to steps puts the done items first, in the order they were ticked. The iPhone and the iPad upright show the list or one goal (the system back returns to the list); the iPad sideways shows both."
+    },
+    "todoClosing": {
+      "fill": "teal",
+      "size": 24,
+      "w": 520,
+      "x": 3856,
+      "y": 19470,
+      "page": "design",
+      "text": "Closing the To Do, at every size: the X at the top right of the note (there are no ‹ › arrows: a swipe changes the period) plays the opening backwards, 520 ms in all. 0–300 ms the signpost cover flies back in from the top left and sticks onto the note. 120–370 ms the Week / Month / Quarter / Year bar fades out. 70–520 ms the pad shrinks back to its spot on the Library shelf, trimming to a square in the last 220 ms. At 520 ms the Library shows, at once, just as tapping the pad swaps to the To Do at once. Easings are the opening’s, mirrored. With Reduce Motion on it is a short fade."
     }
   },
   "order": [
@@ -1212,18 +1282,24 @@
     "Todo-year-phone.dc.html",
     "Todo-jump-week-phone.dc.html",
     "Todo-jump-month-phone.dc.html",
+    "Todo-close-cover-phone.dc.html",
+    "Todo-close-shrink-phone.dc.html",
     "Todo-week-ipadV.dc.html",
     "Todo-month-ipadV.dc.html",
     "Todo-quarter-ipadV.dc.html",
     "Todo-year-ipadV.dc.html",
     "Todo-jump-week-ipadV.dc.html",
     "Todo-jump-month-ipadV.dc.html",
+    "Todo-close-cover-ipadV.dc.html",
+    "Todo-close-shrink-ipadV.dc.html",
     "Todo.dc.html",
     "Todo-month-ipadH.dc.html",
     "Todo-quarter-ipadH.dc.html",
     "Todo-year-ipadH.dc.html",
     "Todo-jump-week-ipadH.dc.html",
     "Todo-jump-month-ipadH.dc.html",
+    "Todo-close-cover-ipadH.dc.html",
+    "Todo-close-shrink-ipadH.dc.html",
     "Old-Library.dc.html",
     "Old-Overview.dc.html",
     "Notebook.dc.html",

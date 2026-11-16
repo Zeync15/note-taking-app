@@ -100,14 +100,16 @@ On the iPhone the Mood page's seven day columns also sit with no gap, for the sa
 
 ## To Do
 
-Path `/todo/week`, `month`, `quarter` or `year` (Long term goals are their own notebook). There is no top bar: no title, no back button and no "Saved" notice. One sticky note fills the screen from just under the status bar, and a bar of the four horizons sits at the bottom of the screen.
+Path `/todo/week`, `month`, `quarter` or `year` (Long term goals are their own notebook). There is no top bar: no title and no "Saved" notice. A plain X on the note goes back to the Library at every size, playing the opening backwards (the canvas boards "Closing the To Do" show it); the system's back does too. One sticky note fills the screen from just under the status bar, and a bar of the four horizons sits at the bottom of the screen.
 
-The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›, then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
+The note, top to bottom: a coloured strip; the head (title with ▾, then the X at the top right (no ‹ › at any size: a swipe peels to the next or previous period), then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
 
 | Size | Layout |
 |---|---|
-| iPhone | Phone layout: 18 either side of the note, 17 text, 44 add button, horizon tabs 58 tall and spread across the width. The title opens the period sheet. |
-| iPad, both ways up | The same layout a size up: 36 either side, 18 text, 48 add button, horizon tabs 64 tall and centred. The title is plain text (it can't be renamed) and its ▾ opens a small picker. Sideways, the note stops at 760 wide. |
+| iPhone | Phone layout: 18 either side of the note, 17 text, 44 add button, horizon tabs 58 tall and spread across the width. The title opens the period sheet; a swipe peels to the next or previous period (no ‹ ›). The X at the top right is plain, in the note's ink, with no background (44 target). |
+| iPad, both ways up | The same layout a size up: 36 either side, 18 text, 48 add button, horizon tabs 64 tall and centred. The title is plain text (it can't be renamed) and its ▾ opens a small picker. At the top right, only the X (plain, in the note's ink, 22, in a 44 target). Sideways, the note stops at 760 wide. |
+
+At every size the note sits straight with a close shadow, and the two sheets under it line up with its top edge and fan out only at the bottom, so nothing pokes out above it.
 
 Done items sit under a "N completed" label and always show: they never fold away. Their text is the same size as the open items (17 on the iPhone, 18 on the iPad), struck through and greyed.
 

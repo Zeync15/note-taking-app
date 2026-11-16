@@ -121,7 +121,7 @@ A finding that is still open, but that the latest run no longer detects, shows "
 
 **Severity.** High: something cannot be used (a control is hidden, covered or cut off), or the screen looks broken at a glance (things overlapping, cut off or out of line). Medium: everything works and nothing looks broken, but it is cramped or awkward. Low: polish most people would not notice, such as a tap target a few pixels under 44. How often a size is used does not lower the severity; a broken layout on the phone is as serious as one on the iPad.
 
-**When to run it.** Before opening a pull request for any branch that changes what is on screen, so a broken layout is fixed in the same pull request and the before and after images can go in its description.
+**When to run it.** When the owner asks for it. It is not required before a pull request (decided 16 November 2026).
 
 **What it cannot see.** WebKit on Windows is not the iPad: home-screen mode, safe-area insets and Apple Pencil behaviour still need the device. The sign-in screen is not covered, because it only shows with Supabase configured. The checks measure layout, not colour, so contrast problems in either theme are only caught by looking.
 
