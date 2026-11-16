@@ -28,13 +28,15 @@ Every tap target is at least 44 × 44 at every size.
 
 ## Library
 
-Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The two notebooks sit side by side, each with a two-line caption underneath. A cover is 260 wide or 38% of the screen width, whichever is smaller, at 3:4.
+Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The notebooks sit in a grid made for four, each with only its name underneath: bold, lowercase, centred. Covers are 3:4; the To Do pad and the Overview pie are squares centred up and down in that space, so their middles line up with the journal cover's.
 
 | Size | Layout |
 |---|---|
-| iPhone upright | Covers 153 wide, centred vertically. |
-| iPad upright | Covers 260 wide, centred vertically. |
-| iPad sideways | Covers 260 wide, aligned to the bottom with 56 below. |
+| iPhone upright | Two by two, covers 160 wide, 28 apart across and 32 down, centred vertically with 80 kept below. |
+| iPad upright | Two by two, covers 260 wide, 80 apart across and 56 down, centred vertically with 80 kept below. |
+| iPad sideways | One row of four, covers 236 wide, 52 apart, on the bottom with 56 below. |
+
+A row with fewer notebooks than columns starts at the left: today there are three, and Long term goals takes the fourth place. A narrower window shrinks the columns; they never grow past these widths.
 
 ## Daily journal
 
@@ -75,7 +77,7 @@ Both open as a popover hanging below their button, right-aligned to it, and neve
 
 ## Overview
 
-Path `/journal/overview/week`, `month`, `quarter` or `year`. The top bar has "‹ Daily journal" and the title. Under it is a controls row: ‹ period › and the Week / Month / Quarter / Year switch. Then two pages, Mood and Habits, each with its own yellow band.
+Path `/overview/week`, `month`, `quarter` or `year`. Overview is its own notebook on the Library, and the journal's month pill opens it too. There is no title bar and no back button (the system's back returns to where it was opened from): the top of the screen is the controls row, 60 tall: ‹ period › and the Week / Month / Quarter / Year switch. Then two pages, Mood and Habits, each with its own yellow band.
 
 | Size | Controls row | Pages |
 |---|---|---|

@@ -58,6 +58,32 @@ export function LibraryJournal() {
   );
 }
 
+/** Overview: a round pie of ten equal slices in ten colours (clockwise from the top), cream lines between. */
+const PIE = ['#E8453C', '#F58A1F', '#FFC914', '#8DC63F', '#1FAE5B', '#14B8B0', '#2F86E8', '#5A4FE0', '#A846DB', '#EE4592'];
+const PIE_PATHS = (() => {
+  const pt = (k: number) => {
+    const a = ((-90 + 36 * k) * Math.PI) / 180;
+    return `${(100 + 98 * Math.cos(a)).toFixed(2)} ${(100 + 98 * Math.sin(a)).toFixed(2)}`;
+  };
+  return PIE.map((_, k) => `M100 100 L${pt(k)} A98 98 0 0 1 ${pt(k + 1)} Z`);
+})();
+
+export function LibraryPie() {
+  return (
+    <span className="holder">
+      <span className="pie">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <g stroke="#F7F3EA" strokeWidth="1.5" strokeLinejoin="round">
+            {PIE_PATHS.map((d, k) => (
+              <path key={k} d={d} fill={PIE[k]} />
+            ))}
+          </g>
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 /** The Weekly To Do sticky-note pad with the signpost photo on top. */
 export function LibraryPad() {
   return (

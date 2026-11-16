@@ -8,7 +8,7 @@ Where things sit on each screen on the owner's iPhone 17 and iPad 11, upright an
 
 ## 1. What the app is
 
-A self-use iPad app with two notebooks, reached from a Library screen. The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter, year and long-term goals; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
+A self-use iPad app of notebooks on a Library screen: the Daily journal, the Weekly To Do and Overview (Long term goals is designed and follows). The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter, year and long-term goals; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
 
 The app is a PWA because the owner has no Mac. It must work offline enough to keep writing when the connection drops (see section 9) and must feel native on iPad Safari when launched from the home screen.
 
@@ -18,7 +18,7 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 |---|---|---|
 | Library ("Notebooks") | App start | Library |
 | Daily journal (closed book, then open spread) | Tap the Ze Yen cover | Daily journal: one page per day; Turning |
-| Journal overviews: Week, Month, Quarter, Year | "October" pill in the journal's band | Daily journal: week / month / quarter / year overview |
+| Overview: Week, Month, Quarter, Year | Its own notebook on the Library (the colour pie), or the month pill in the journal's band | Overview (`Overview*`) |
 | Weekly To Do: Week, Month, Quarter, Year, Long term notes | Tap the sticky-note pad | To do: week / month / quarter / year / long term |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
 
@@ -51,7 +51,9 @@ Typography is Instrument Sans (Google Fonts) for all UI text. Caveat appears onl
 
 ## 4. Library
 
-Two items side by side on the desk, bottom-aligned, each with a caption underneath (name in bold, then "Opens to today" or "Opens to this week").
+**Changed on 16 November 2026 (canvas board `Main` and its size wrappers):** the shelf is a grid made for four notebooks: one row of four sideways, two by two upright. Each item has only its name underneath, in bold, lowercase and centred. The pad and the pie sit centred up and down against the journal cover beside them. The items are the Daily journal, the Weekly To Do and Overview; a fourth, Long term goals, follows. `LAYOUTS.md` has the sizes.
+
+The **Overview** item is not a book either: it is a round pie of ten equal slices in ten bright colours, clockwise from the top red, orange, yellow, lime, green, teal, blue, indigo, purple and pink, with thin cream lines between the slices. Tapping it opens the week overview.
 
 The **Daily journal cover** is a navy book (`#2A2C49`) with 14 px rounded corners on all four corners (spine side as well as the opening edge), a darker spine strip, about 150 speckles in light blue and gold, the owner's yellow signature "Ze Yen" (`public/assets/covers/ze-yen-signature.png`, about 47% of the cover width, near the top), a dark blue elastic strap running vertically near the right edge and overhanging the top and bottom by a few pixels, and a dark ribbon tail. Generate the speckles from a seeded random so they never shift.
 
@@ -122,9 +124,9 @@ Give each sheet its own `transform: perspective(2400px) rotateY(...)` and use z-
 
 Going back to the Library from an open journal plays the reverse and then shows the Library: jump to today's spread if elsewhere; at 80 ms the ribbon swings back and lies along today's page (450 ms); from 600 ms the sheets fall back in reverse order (marked page first, cover last) at 600, 660, 720, 780, 860 ms, each moving to the right-side stack 400 ms after it starts; at 640 ms the book slides back to centre; at 1750 ms the strap slides back on (400 ms, ease-out); at 2250 ms the closed book is reset. Skippable by tapping.
 
-## 6. Journal overviews
+## 6. Overview
 
-Four screens with the same two-page layout. The top bar title is just "Overview" with "‹ Daily journal" as the back button. Under it is one row: in landscape the period navigator ("‹ October 2026 ›") is centred under the title and the Week · Month · Quarter · Year switcher is right-aligned (three-column grid); in portrait the navigator is on the left and the switcher on the right. The arrows step through periods from the one containing 1 October 2026 up to the current one, are dimmed and inert at either end, and every number on the screen recomputes for the chosen period using only the days from the journal start up to today. In portrait, Mood sits above Habits, each full width. The left page is **Mood**, the right page is **Habits**; their bands say only that, with no period subtitle. The pages fill all the height below the controls row (16 px bottom margin) and nothing is clipped; if content is still too tall, the page body scrolls inside the page. Everything is derived from the daily entries; there is nothing extra to fill in. Days before 1 October 2026 and days after today are shown as faded or outlined, never as "missed".
+Overview is its own notebook (path `/overview/<range>`), opened from the Library or from the journal's month pill. Four screens with the same two-page layout. There is no title bar and no back button: the top of the screen is one row (60 tall): in landscape the period navigator ("‹ October 2026 ›") is centred and the Week · Month · Quarter · Year switcher is right-aligned (three-column grid); in portrait the navigator is on the left and the switcher on the right. The arrows step through periods from the one containing 1 October 2026 up to the current one, are dimmed and inert at either end, and every number on the screen recomputes for the chosen period using only the days from the journal start up to today. In portrait, Mood sits above Habits, each full width. The left page is **Mood**, the right page is **Habits**; their bands say only that, with no period subtitle. The pages fill all the height below the controls row (16 px bottom margin) and nothing is clipped; if content is still too tall, the page body scrolls inside the page. Everything is derived from the daily entries; there is nothing extra to fill in. Days before 1 October 2026 and days after today are shown as faded or outlined, never as "missed".
 
 **Week** (Monday to Sunday). Mood: seven columns, each with weekday, date and the picked emoji in a white circle; a skipped day is a dashed empty circle; today has a brown ring and tag; then a "Mood mix" list with a bar per mood plus "Not logged", counted in days; then a button for the first empty past day ("Thursday 22/10 is still empty, fill it in") that opens that page. Habits: a progress ring (done check-ins over habits × days so far), a "Best: …" and "Needs love: …" line, and a grid of habits × seven days with honey ticks and a per-row count such as 4/7.
 

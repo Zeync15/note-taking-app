@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: Long term goals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+.ios-scroll{scrollbar-width:none}.ios-scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: {{z.W}}px; height: {{z.H}}px; box-sizing: border-box; padding-top: {{z.top}}px; padding-bottom: {{z.bot}}px; background: {{T.desk}}; color: {{T.ink}}; font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column">
+  <!-- no top bar and no back button: the system's own back (edge swipe, or the browser's back) returns to the Library, or from a goal to the list -->
+  <h1 style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Long term goals</h1>
+
+  <main style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; gap: 24px; padding: {{z.pad}}">
+
+    <!-- ═══ the goals: one card per goal, as many as you like; the box below starts a new one ═══ -->
+    <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Your goals" style="position: relative; flex: {{listFlex}}; width: {{listW}}; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px">
+        <div aria-hidden="true" style="position: absolute; z-index: 5; right: {{sc.list.right}}px; top: {{sc.list.top}}px; width: 3px; height: {{sc.list.h}}px; border-radius: 2px; background: {{sc.list.c}}; opacity: {{sc.list.op}}; transition: opacity 0.35s ease; pointer-events: none"></div>
+        <div class="ios-scroll" onScroll="{{sc.list.on}}" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{cardCols}}; gap: 14px; align-content: start; padding: 4px">
+          <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+            <button type="button" aria-label="{{c.aria}}" aria-current="{{c.current}}" onClick="{{c.pick}}" style="box-sizing: border-box; min-height: 116px; padding: 16px 18px 14px; border: none; border-radius: 14px; background: #FBF1E4; color: #3B2E22; box-shadow: {{c.ring}}; font-family: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer">
+              <span style="font-size: 17px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{c.title}}</span>
+              <span style="font-size: 14px; color: #6B5A4E">{{c.sub}}</span>
+              <!-- a goal shown as steps: the trail, one stop per step, filled when done, the flag at the top -->
+              <sc-if value="{{c.isSteps}}" hint-placeholder-val="{{ true }}">
+                <span aria-hidden="true" style="margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 8px">
+                  <span style="position: relative; flex: 1; min-width: 0; height: 12px; display: flex; align-items: center; justify-content: space-between">
+                    <span style="position: absolute; left: 0; right: 0; top: 5px; border-top: 2px dotted #C9B394"></span>
+                    <sc-for list="{{c.dots}}" as="d" hint-placeholder-count="5">
+                      <span style="position: relative; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; background: {{d.bg}}; border: 2px solid {{d.bd}}"></span>
+                    </sc-for>
+                  </span>
+                  <svg width="18" height="20" viewBox="0 0 18 20" style="flex-shrink: 0"><line x1="3" y1="2" x2="3" y2="19" stroke="#3B2E22" stroke-width="1.8" stroke-linecap="round"></line><path d="M3 2L16 6.5L3 11Z" fill="{{c.flag}}"></path></svg>
+                </span>
+              </sc-if>
+              <!-- a checklist: no trail; the next few items instead -->
+              <sc-if value="{{c.isList}}" hint-placeholder-val="{{ false }}">
+                <span style="margin-top: auto; padding-top: 4px; font-size: 14px; line-height: 1.45; color: #3B2E22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{c.preview}}</span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; background: {{T.addBg}}; box-shadow: {{T.addRing}}">
+          <label for="goals-new" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">New goal</label>
+          <input id="goals-new" type="text" value="{{draftGoal}}" onChange="{{onDraftGoal}}" onKeyDown="{{onGoalKey}}" placeholder="New goal" enterkeyhint="done" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 4px; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 17px; outline: none">
+          <button type="button" aria-label="Add goal" onClick="{{addGoal}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 12px; background: #C8392F; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          </button>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- ═══ one goal: a checklist, or a path of steps with its trail ═══ -->
+    <sc-if value="{{showGoal}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="{{g.title}}" style="position: relative; flex: 1; min-width: 0; min-height: 0; border-radius: 8px; background: #FBF1E4; color: #3B2E22; box-shadow: {{T.sheetShadow}}; display: flex; flex-direction: column; overflow: hidden">
+
+        <!-- the band: golden-hour sky, like the cover -->
+        <div style="flex-shrink: 0; background: #F6D7AE; padding: {{z.bandPad}}; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: center; gap: 6px">
+            <label for="goal-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Goal</label>
+            <input id="goal-title" type="text" value="{{g.title}}" onChange="{{onTitle}}" autocomplete="off" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: #3B2E22; font-family: inherit; font-size: {{z.titleSize}}px; font-weight: 700; letter-spacing: -0.01em; outline: none; text-overflow: ellipsis">
+            <div style="position: relative; flex-shrink: 0">
+              <button type="button" aria-label="Goal options" aria-expanded="{{menuStr}}" onClick="{{toggleMenu}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: {{menuBtnBg}}; color: #3B2E22; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+              </button>
+              <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+                <div role="dialog" aria-label="Goal options" style="position: absolute; z-index: 60; top: 50px; right: 0; min-width: 240px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: {{T.chip}}; color: {{T.ink}}; box-shadow: {{T.popShadow}}; display: flex; flex-direction: column; gap: 4px">
+                  <button type="button" onClick="{{switchKind}}" style="width: 100%; min-height: 44px; border: none; background: transparent; text-align: left; padding: 0 10px; border-radius: 10px; font-family: inherit; font-size: 15px; color: {{T.ink}}; display: flex; align-items: center; gap: 10px; cursor: pointer">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="5" r="2"></circle><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"></path></svg>
+                    {{switchLabel}}
+                  </button>
+                  <button type="button" onClick="{{deleteGoal}}" style="width: 100%; min-height: 44px; border: none; background: transparent; text-align: left; padding: 0 10px 0 38px; border-radius: 10px; font-family: inherit; font-size: 15px; color: {{T.danger}}; cursor: pointer">Delete goal</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          <span style="font-size: {{z.subSize}}px; color: #6B5A4E">{{g.sub}}</span>
+          <!-- steps only: the trail, larger; the flag turns red when the last step is done -->
+          <sc-if value="{{g.isSteps}}" hint-placeholder-val="{{ true }}">
+            <div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; padding: 6px 0 2px">
+              <div style="position: relative; flex: 1; min-width: 0; height: 16px; display: flex; align-items: center; justify-content: space-between">
+                <span style="position: absolute; left: 0; right: 0; top: 7px; border-top: 2px dotted #B89B76"></span>
+                <sc-for list="{{g.dots}}" as="d" hint-placeholder-count="7">
+                  <span style="position: relative; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{d.bg}}; border: 2px solid {{d.bd}}"></span>
+                </sc-for>
+              </div>
+              <svg width="24" height="28" viewBox="0 0 18 20" style="flex-shrink: 0"><line x1="3" y1="2" x2="3" y2="19" stroke="#3B2E22" stroke-width="1.8" stroke-linecap="round"></line><path d="M3 2L16 6.5L3 11Z" fill="{{g.flag}}"></path></svg>
+            </div>
+          </sc-if>
+        </div>
+
+        <div aria-hidden="true" style="position: absolute; z-index: 5; right: {{sc.steps.right}}px; top: {{sc.steps.top}}px; width: 3px; height: {{sc.steps.h}}px; border-radius: 2px; background: rgba(0,0,0,0.38); opacity: {{sc.steps.op}}; transition: opacity 0.35s ease; pointer-events: none"></div>
+        <div class="ios-scroll" onScroll="{{sc.steps.on}}" style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: {{z.listPad}}">
+
+          <!-- a new, empty checklist offers the switch once -->
+          <sc-if value="{{g.emptyList}}" hint-placeholder-val="{{ false }}">
+            <div style="margin: 18px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #6B5A4E">What needs doing?</p>
+              <button type="button" onClick="{{switchKind}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border: 1.5px dashed #A88F6C; border-radius: 22px; background: transparent; color: #3B2E22; font-family: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="5" r="2"></circle><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"></path></svg>
+                Make it a path of steps
+              </button>
+            </div>
+          </sc-if>
+          <sc-if value="{{g.emptySteps}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 18px 8px; font-size: 16px; line-height: 1.5; color: #6B5A4E">Break it into steps. What's the first one?</p>
+          </sc-if>
+
+          <!-- steps: one list in order; done steps stay in place, ticked -->
+          <sc-if value="{{g.isSteps}}" hint-placeholder-val="{{ true }}">
+            <ol style="list-style: none; margin: 8px 0 0; padding: 0">
+              <sc-for list="{{g.rows}}" as="s" hint-placeholder-count="6">
+                <li style="min-height: 44px; display: flex; align-items: center; gap: 2px">
+                  <span aria-hidden="true" style="width: 22px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: grab">
+                    <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill="#A8977F"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="9" r="1.6"></circle><circle cx="10" cy="9" r="1.6"></circle><circle cx="4" cy="14" r="1.6"></circle><circle cx="10" cy="14" r="1.6"></circle></svg>
+                  </span>
+                  <button type="button" aria-label="{{s.aria}}" aria-pressed="{{s.pressed}}" onClick="{{s.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid #5F6B38; background: {{s.boxBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                      <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{s.checkOp}}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                    </span>
+                  </button>
+                  <span style="flex: 1; min-width: 0; padding: 8px 0; font-size: {{z.text}}px; line-height: 1.35; color: {{s.color}}; font-weight: {{s.weight}}; text-decoration: {{s.deco}}">{{s.text}}</span>
+                  <button type="button" aria-label="Delete: {{s.text}}" onClick="{{s.remove}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; color: #7A6A5C; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+                </li>
+              </sc-for>
+            </ol>
+          </sc-if>
+
+          <!-- a checklist: what's left, then the done items folded under "N done" -->
+          <sc-if value="{{g.isList}}" hint-placeholder-val="{{ false }}">
+            <ul style="list-style: none; margin: 8px 0 0; padding: 0">
+              <sc-for list="{{g.open}}" as="s" hint-placeholder-count="4">
+                <li style="min-height: 44px; display: flex; align-items: center; gap: 2px">
+                  <span aria-hidden="true" style="width: 22px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: grab">
+                    <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill="#A8977F"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="9" r="1.6"></circle><circle cx="10" cy="9" r="1.6"></circle><circle cx="4" cy="14" r="1.6"></circle><circle cx="10" cy="14" r="1.6"></circle></svg>
+                  </span>
+                  <button type="button" aria-label="{{s.aria}}" aria-pressed="{{s.pressed}}" onClick="{{s.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid #5F6B38; background: transparent"></span>
+                  </button>
+                  <span style="flex: 1; min-width: 0; padding: 8px 0; font-size: {{z.text}}px; line-height: 1.35; color: #3B2E22">{{s.text}}</span>
+                  <button type="button" aria-label="Delete: {{s.text}}" onClick="{{s.remove}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; color: #7A6A5C; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+                </li>
+              </sc-for>
+            </ul>
+            <sc-if value="{{g.hasDone}}" hint-placeholder-val="{{ true }}">
+              <div style="height: 1px; background: rgba(59,46,34,0.16); margin: 10px 0 4px"></div>
+              <button type="button" aria-expanded="{{g.doneOpenStr}}" onClick="{{g.toggleDone}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 600; color: #6B5A4E; cursor: pointer">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{g.chevron}}deg)"><path d="m6 9 6 6 6-6"></path></svg>
+                {{g.doneLabel}}
+              </button>
+              <sc-if value="{{g.doneOpen}}" hint-placeholder-val="{{ true }}">
+                <ul style="list-style: none; margin: 0; padding: 0">
+                  <sc-for list="{{g.done}}" as="s" hint-placeholder-count="3">
+                    <li style="min-height: 44px; display: flex; align-items: center; gap: 2px; padding-left: 22px">
+                      <button type="button" aria-label="{{s.aria}}" aria-pressed="{{s.pressed}}" onClick="{{s.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                        <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; background: #5F6B38; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                        </span>
+                      </button>
+                      <span style="flex: 1; min-width: 0; padding: 8px 0; font-size: {{z.doneText}}px; line-height: 1.35; color: #7A6A5C; text-decoration: line-through">{{s.text}}</span>
+                      <button type="button" aria-label="Delete: {{s.text}}" onClick="{{s.remove}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; color: #7A6A5C; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+                    </li>
+                  </sc-for>
+                </ul>
+              </sc-if>
+            </sc-if>
+          </sc-if>
+        </div>
+
+        <!-- add an item or a step, pinned to the bottom of the page -->
+        <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; margin: 0 {{z.addInset}}px {{z.addInset}}px; padding: 6px 6px 6px 14px; border-radius: 12px; background: #F3E3CC">
+          <label for="goal-step" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{g.addLabel}}</label>
+          <input id="goal-step" type="text" value="{{draftStep}}" onChange="{{onDraftStep}}" onKeyDown="{{onStepKey}}" placeholder="{{g.addLabel}}" enterkeyhint="done" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 4px; border: none; background: transparent; color: #3B2E22; font-family: inherit; font-size: {{z.text}}px; outline: none">
+          <button type="button" aria-label="{{g.addLabel}}" onClick="{{addStep}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 12px; background: #5F6B38; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          </button>
+        </div>
+      </section>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","goal","checklist","new"],"default":"list"},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // "today" is Monday 16 November 2026. A goal is a title and its items, shown as a checklist ("list")
+    // or as a path of steps with a trail ("steps"). seq is the order items were ticked off in.
+    let seq = 0;
+    const G = (title, kind, started, items) => ({ title, kind, started, items: items.map(([text, done]) => ({ text, done: !!done, seq: done ? ++seq : null })) });
+    const goals = [
+      G('Run a half marathon', 'steps', 'September 2026', [['Run 5 km without stopping', 1], ['Buy proper running shoes', 1], ['Run 10 km in under an hour', 1], ['Sign up for the KL half marathon'], ['Follow a 12-week training plan'], ['Run 18 km once before race day'], ['Finish the race']]),
+      G('2026 house upgrade', 'list', 'January 2026', [['Home deco'], ['Lamp'], ['Coffee cups'], ['Portafilter'], ['Coffee machine and grinder', 1], ['Wallet', 1], ['Work bench (Knoxhult), RM 695', 1], ['Portable fan', 1], ['Full-body mirror', 1], ['Microwave', 1], ['Shoe rack', 1], ['Blackout curtains', 1], ['Monitor arm', 1], ['Bath mat', 1], ['Kitchen scale', 1], ['Ceiling fan', 1]]),
+      G('Hold a simple conversation in Japanese', 'steps', 'August 2026', [['Learn hiragana', 1], ['Learn katakana', 1], ['Practise 15 minutes a day for a month'], ['Book a lesson with a tutor'], ['Order food in Japanese in Tokyo']]),
+      G('Build a six-month emergency fund', 'steps', 'January 2026', [['Open a separate savings account', 1], ['Cancel unused subscriptions', 1], ['Save RM 1,000 every month', 1], ['Reach three months of expenses'], ['Reach six months of expenses']]),
+      G('Set up a coffee corner by the window', 'list', 'October 2026', [['Buy a proper espresso grinder'], ['Find a narrow shelf'], ['Move the monstera to the other side'], ['Get a pour-over kettle', 1]]),
+      G('Quit sugary drinks', 'steps', 'March 2026', [['Swap afternoon teh tarik for kopi-o kosong', 1], ['A week without soft drinks', 1], ['A month without soft drinks', 1]])
+    ];
+    const view = props.view || 'list';
+    if (view === 'new') goals.push(G('Learn to swim properly', 'list', 'November 2026', []));
+    const size = props.size === 'phone' || props.size === 'ipadV' ? props.size : 'ipadH';
+    this.state = {
+      goals, seq,
+      sel: view === 'new' ? goals.length - 1 : view === 'checklist' ? 1 : 0,
+      open: view !== 'list' || size === 'ipadH',
+      doneShut: {}, draftGoal: '', draftStep: '', menu: false
+    };
+  }
+  // An iOS scroll indicator for one scroll box (the same as the To Do and Overview boards).
+  ind(key, color) {
+    const s = (this.state.scr || {})[key] || { top: 0, h: 0, right: 3, show: false };
+    return {
+      top: s.top, h: s.h, right: s.right, op: s.show ? 1 : 0, c: color,
+      on: (e) => {
+        const el = e.currentTarget;
+        if (!el) return;
+        const max = el.scrollHeight - el.clientHeight;
+        if (max <= 0) return;
+        const track = el.clientHeight - 6;
+        const h = Math.round(Math.max(36, track * el.clientHeight / el.scrollHeight));
+        const top = Math.round(el.offsetTop + 3 + (el.scrollTop / max) * (track - h));
+        const par = el.offsetParent;
+        const right = par ? Math.round(par.clientWidth - el.offsetLeft - el.offsetWidth + 3) : 3;
+        this.setState({ scr: Object.assign({}, this.state.scr, { [key]: { top, h, right, show: true } }) });
+        this._fade = this._fade || {};
+        clearTimeout(this._fade[key]);
+        this._fade[key] = setTimeout(() => this.setState({ scr: Object.assign({}, this.state.scr, { [key]: Object.assign({}, this.state.scr[key], { show: false }) }) }), 900);
+      }
+    };
+  }
+  renderVals() {
+    const size = this.props.size === 'phone' || this.props.size === 'ipadV' ? this.props.size : 'ipadH';
+    const dark = (this.props.theme ?? 'dark') !== 'light';
+    // the app's theme tokens: the desk, the add box and the menu flip; the paper and the band keep their colours
+    const T = dark
+      ? { desk: '#1E1C19', ink: '#EFE9DC', chip: '#2C2925', danger: '#F09595', addBg: '#2C2925', addRing: 'inset 0 0 0 1px rgba(255,245,220,0.14)', popShadow: '0 14px 40px rgba(0,0,0,0.4)', sheetShadow: '0 18px 40px rgba(0,0,0,0.3)', ringSel: '0 0 0 3px #F4A64A', ringOff: '0 2px 6px rgba(0,0,0,0.25)', indDesk: 'rgba(255,255,255,0.45)' }
+      : { desk: '#ECE9E3', ink: '#1E2B4A', chip: '#FFFFFF', danger: '#A32D2D', addBg: '#FFFFFF', addRing: 'inset 0 0 0 1px rgba(60,50,20,0.14)', popShadow: '0 10px 34px rgba(30,25,15,0.22)', sheetShadow: '0 12px 30px rgba(40,35,25,0.18)', ringSel: '0 0 0 3px #E08A2A', ringOff: '0 1px 3px rgba(40,35,25,0.18)', indDesk: 'rgba(0,0,0,0.38)' };
+    // Sizes: the iPhone shows the list or one goal; the iPad upright the same, the cards two across;
+    // the iPad sideways (and a desktop window) shows both: the list on the left, the chosen goal on the right.
+    const Z = {
+      phone: { W: 402, H: 874, top: 62, bot: 34, pad: '10px 18px 16px', titleSize: 24, subSize: 14, text: 17, doneText: 16, bandPad: '14px 12px 12px 18px', listPad: '0 6px 8px 6px', addInset: 10 },
+      ipadV: { W: 820, H: 1180, top: 24, bot: 20, pad: '14px 36px 22px', titleSize: 30, subSize: 15, text: 18, doneText: 16, bandPad: '20px 18px 16px 28px', listPad: '0 16px 10px 14px', addInset: 14 },
+      ipadH: { W: 1180, H: 820, top: 24, bot: 20, pad: '14px 28px 20px', titleSize: 28, subSize: 15, text: 18, doneText: 16, bandPad: '18px 18px 14px 28px', listPad: '0 16px 10px 14px', addInset: 14 }
+    };
+    const z = Z[size];
+    const st = this.state;
+    const both = size === 'ipadH';
+    const goals = st.goals;
+    const sel = Math.min(st.sel, goals.length - 1);
+    const showGoal = goals.length > 0 && (both || st.open);
+    const showList = both || !st.open || goals.length === 0;
+
+    const counts = (go) => { const n = go.items.length, d = go.items.filter((s) => s.done).length; return { n, d, left: n - d }; };
+    const reached = (go) => go.items.length > 0 && go.items.every((s) => s.done);
+    const subOf = (go) => {
+      const c = counts(go);
+      if (!c.n) return 'No items yet';
+      if (go.kind === 'steps') return c.d === c.n ? 'Reached · all ' + c.n + ' steps done' : c.d + ' of ' + c.n + ' steps done';
+      return c.left === 0 ? 'All ' + c.n + ' done' : c.left + ' to do · ' + c.d + ' done';
+    };
+    const dotsOf = (items, big) => items.map((s) => ({ bg: s.done ? '#5F6B38' : '#FBF1E4', bd: s.done ? '#5F6B38' : (big ? '#A88F6C' : '#B9A58A') }));
+    const setGoals = (fn, extra) => {
+      const next = goals.map((go) => Object.assign({}, go, { items: go.items.map((s) => Object.assign({}, s)) }));
+      fn(next);
+      this.setState(Object.assign({ goals: next }, extra || {}));
+    };
+
+    const cards = goals.map((go, i) => ({
+      title: go.title, sub: subOf(go),
+      isSteps: go.kind === 'steps', isList: go.kind !== 'steps',
+      dots: dotsOf(go.items, false),
+      flag: reached(go) ? '#C8392F' : '#C9B394',
+      preview: go.items.filter((s) => !s.done).map((s) => s.text).join(' · ') || (go.items.length ? 'Everything is done' : 'Nothing added yet'),
+      ring: both && i === sel ? T.ringSel : T.ringOff,
+      current: both && i === sel ? 'true' : 'false',
+      aria: go.title + ', ' + subOf(go),
+      pick: () => this.setState({ sel: i, open: true, menu: false, draftStep: '' })
+    }));
+
+    const go = goals[sel] || { title: '', kind: 'list', started: '', items: [] };
+    const isSteps = go.kind === 'steps';
+    const row = (s, i) => ({
+      text: s.text,
+      pressed: s.done ? 'true' : 'false',
+      aria: (s.done ? 'Done: ' : 'Mark done: ') + s.text,
+      boxBg: s.done ? '#5F6B38' : 'transparent', checkOp: s.done ? 1 : 0,
+      color: s.done ? '#7A6A5C' : '#3B2E22', deco: s.done ? 'line-through' : 'none',
+      weight: 400,
+      toggle: () => {
+        const n = st.seq + 1;
+        setGoals((gs) => { gs[sel].items[i] = { text: s.text, done: !s.done, seq: s.done ? null : n }; }, { seq: n });
+      },
+      remove: () => setGoals((gs) => { gs[sel].items.splice(i, 1); })
+    });
+    const rows = go.items.map(row);
+    // on a trail, the next step to take is the first one not yet done
+    const next = go.items.findIndex((s) => !s.done);
+    if (isSteps && next >= 0) rows[next].weight = 600;
+    const doneRows = go.items.map((s, i) => ({ s, i })).filter((x) => x.s.done).sort((a, b) => (a.s.seq || 0) - (b.s.seq || 0)).map((x) => rows[x.i]);
+    const shut = !!st.doneShut[sel];
+    const c = counts(go);
+
+    const g = {
+      title: go.title,
+      isSteps, isList: !isSteps,
+      sub: subOf(go) + (go.started ? ' · started ' + go.started : ''),
+      dots: dotsOf(go.items, true),
+      flag: reached(go) ? '#C8392F' : '#C9B394',
+      emptyList: !isSteps && go.items.length === 0,
+      emptySteps: isSteps && go.items.length === 0,
+      rows,
+      open: go.items.map((s, i) => ({ s, i })).filter((x) => !x.s.done).map((x) => rows[x.i]),
+      done: doneRows,
+      hasDone: c.d > 0,
+      doneLabel: c.d + ' done',
+      doneOpen: !shut, doneOpenStr: shut ? 'false' : 'true', chevron: shut ? -90 : 0,
+      toggleDone: () => this.setState({ doneShut: Object.assign({}, st.doneShut, { [sel]: !shut }) }),
+      addLabel: isSteps ? 'Add a step' : 'Add an item'
+    };
+
+    // Switching keeps every item. Checklist → steps: the done items go first, in the order they were ticked
+    // (the path already walked), then the rest in list order. Steps → checklist: the done items fold under "N done".
+    const switchKind = () => setGoals((gs) => {
+      const cur = gs[sel];
+      if (cur.kind === 'steps') { cur.kind = 'list'; return; }
+      const done = cur.items.filter((s) => s.done).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+      cur.items = done.concat(cur.items.filter((s) => !s.done));
+      cur.kind = 'steps';
+    }, { menu: false });
+
+    const addGoal = () => {
+      const t = st.draftGoal.trim();
+      if (!t) return;
+      const nextGoals = goals.concat([{ title: t, kind: 'list', started: 'November 2026', items: [] }]);
+      this.setState({ goals: nextGoals, sel: nextGoals.length - 1, open: true, draftGoal: '', menu: false });
+    };
+    const addStep = () => {
+      const t = st.draftStep.trim();
+      if (!t || !goals[sel]) return;
+      setGoals((gs) => { gs[sel].items.push({ text: t, done: false, seq: null }); }, { draftStep: '' });
+    };
+
+    return {
+      z, T, showList, showGoal, cards, g,
+      listFlex: both ? '0 0 auto' : '1',
+      listW: both ? '360px' : 'auto',
+      cardCols: size === 'ipadV' ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      sc: { list: this.ind('list', T.indDesk), steps: this.ind('steps', 'rgba(0,0,0,0.38)') },
+      draftGoal: st.draftGoal, draftStep: st.draftStep,
+      onDraftGoal: (e) => this.setState({ draftGoal: e.target.value }),
+      onGoalKey: (e) => { if (e.key === 'Enter') addGoal(); },
+      addGoal,
+      onDraftStep: (e) => this.setState({ draftStep: e.target.value }),
+      onStepKey: (e) => { if (e.key === 'Enter') addStep(); },
+      addStep,
+      onTitle: (e) => { const v = e.target.value; setGoals((gs) => { if (gs[sel]) gs[sel].title = v; }); },
+      menuOpen: st.menu, menuStr: st.menu ? 'true' : 'false', menuBtnBg: st.menu ? 'rgba(59,46,34,0.1)' : 'transparent',
+      toggleMenu: () => this.setState({ menu: !st.menu }),
+      switchKind, switchLabel: isSteps ? 'Show as a checklist' : 'Show as steps',
+      deleteGoal: () => {
+        const rest = goals.filter((_, i) => i !== sel);
+        this.setState({ goals: rest, sel: Math.max(0, sel - 1), open: both, menu: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

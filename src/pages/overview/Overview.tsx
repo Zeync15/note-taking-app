@@ -3,7 +3,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { journal, useStore } from '@/lib/stores';
 import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
 import { MOODS, NOT_LOGGED_COLOR, iconSrc } from '@/lib/assets';
-import { BackButton, TopBar } from '@/components/TopBar';
 import { Check, ChevronLeft, ChevronRight } from '@/components/Icons';
 import { usePortrait } from '@/lib/viewport';
 import { useScrollIndicator } from '@/lib/scroll';
@@ -32,7 +31,7 @@ export default function Overview() {
   // upright, the whole stage scrolls over the desk; sideways each page body scrolls on its paper
   const stageRef = useScrollIndicator<HTMLDivElement>('desk');
   const days = daysIn(from, to, today);
-  const go = (r: Range, d: Date) => navigate(`/journal/overview/${r}?d=${ymd(d)}`, { replace: true });
+  const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, { replace: true });
   const openDay = (d: DayInfo) => d.state === 'past' && navigate(`/journal?day=${d.key}`);
 
   const title =
@@ -54,7 +53,8 @@ export default function Overview() {
   const props = { days, today, openDay, from };
   return (
     <div className={'app overview' + (portrait ? ' portrait' : '')}>
-      <TopBar back={<BackButton label="Daily journal" onClick={() => navigate(`/journal?day=${ymd(anchor)}`)} />} title="Overview" />
+      {/* One top row: ‹ period › and the switch. No back button: the system's back returns to the Library or the journal. */}
+      <h1 className="sr-only">Overview</h1>
       <div className="ov-controls">
         <div className="ov-period">
           <button className={'icon-btn' + (atStart ? ' off' : '')} type="button" aria-label={'Previous ' + range} aria-disabled={atStart} onClick={() => step(-1)}>
