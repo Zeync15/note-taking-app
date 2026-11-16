@@ -13,16 +13,19 @@ type Mode =
 /**
  * Ink over a page's writing area. Only Apple Pencil (pointerType 'pen') draws,
  * plus Shift + mouse drag on a computer; fingers fall through to the page flip.
- * A day's writing runs across its two pages: x is 0–1 on the first page (side 0)
- * and 1–2 on the second (side 1), and each page draws the part that falls on it.
+ * A day is one page, and its ink runs across the whole width: x is 0–2 (the span
+ * of the two pages a day used to have, so writing made then keeps its place), so
+ * one unit of x is half the ink layer's width. Zoomed on the iPhone, the layer is
+ * wider than the page and the same ink draws larger.
  */
-export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live: boolean }) {
+export function InkCanvas({ day, live }: { day: string; live: boolean }) {
   useStore(journal);
   const strokes = journal.get(day).strokes;
   const wrapRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   // w × h is the ink box (h = w × INK_BOX) every stroke is measured in; ch is the canvas's real height.
-  const size = useRef({ w: 0, h: 0, ch: 0 });
+  // (w is half the layer wide; cw × ch is the canvas's real size)
+  const size = useRef({ w: 0, h: 0, cw: 0, ch: 0 });
   const mode = useRef<Mode | null>(null);
   const pid = useRef<number | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
@@ -30,12 +33,11 @@ export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live:
 
   const paint = useCallback(() => {
     const cv = cvRef.current;
-    const { w, h, ch } = size.current;
+    const { w, h, cw, ch } = size.current;
     if (!cv || !w) return;
     const ctx = cv.getContext('2d')!;
-    ctx.clearRect(0, 0, w, ch);
+    ctx.clearRect(0, 0, cw, ch);
     ctx.save();
-    ctx.translate(-side * w, 0);
     const m = mode.current;
     const list = m?.kind === 'erase' ? m.kept : strokes;
     list.forEach((s, i) => {
@@ -54,7 +56,7 @@ export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live:
       ctx.restore();
     }
     ctx.restore();
-  }, [strokes, selected, side]);
+  }, [strokes, selected]);
   const paintRef = useRef(paint);
   paintRef.current = paint;
 
@@ -69,17 +71,18 @@ export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live:
     const area = wrap?.parentElement;
     if (!wrap || !cv || !area) return;
     // Page-flip scales pages with transforms; use the layout size, not the visual one.
-    const w = area.clientWidth;
+    const cw = wrap.clientWidth;
+    const w = cw / 2;
     const visible = area.clientHeight;
     if (!w || !visible) return;
     let lowest = 0;
     for (const s of strokesRef.current) for (const p of s.points) lowest = Math.max(lowest, p[1]);
     const ch = Math.ceil(Math.max(2 * visible, lowest * w * INK_BOX + visible / 2));
-    if (w === size.current.w && ch === size.current.ch) return;
+    if (cw === size.current.cw && ch === size.current.ch) return;
     const dpr = window.devicePixelRatio || 1;
-    size.current = { w, h: w * INK_BOX, ch };
+    size.current = { w, h: w * INK_BOX, cw, ch };
     wrap.style.height = ch + 'px';
-    cv.width = Math.round(w * dpr);
+    cv.width = Math.round(cw * dpr);
     cv.height = Math.round(ch * dpr);
     cv.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
     paintRef.current();
@@ -91,6 +94,7 @@ export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live:
     if (!area) return;
     const ro = new ResizeObserver(layout);
     ro.observe(area);
+    ro.observe(wrapRef.current!); // zooming widens the layer
     layout();
     return () => ro.disconnect();
   }, [layout]);
@@ -133,7 +137,8 @@ export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live:
 
   const pt = (ev: { clientX: number; clientY: number; pressure: number; pointerType: string }): InkPoint => {
     const r = cvRef.current!.getBoundingClientRect();
-    return [side + (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / (r.width * INK_BOX), ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5];
+    const unit = r.width / 2;
+    return [(ev.clientX - r.left) / unit, (ev.clientY - r.top) / (unit * INK_BOX), ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5];
   };
 
   const selBox = selected.length ? bounds(selected.map((i) => strokes[i]).filter(Boolean)) : null;
@@ -226,12 +231,12 @@ export function InkCanvas({ day, side, live }: { day: string; side: 0 | 1; live:
       <canvas ref={cvRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       {live && selBox && w > 0 && (
         <>
-          <div className="ink-sel" style={{ left: (selBox.x0 - side) * w - 8, top: selBox.y0 * h - 8, width: (selBox.x1 - selBox.x0) * w + 16, height: (selBox.y1 - selBox.y0) * h + 16 }} />
+          <div className="ink-sel" style={{ left: selBox.x0 * w - 8, top: selBox.y0 * h - 8, width: (selBox.x1 - selBox.x0) * w + 16, height: (selBox.y1 - selBox.y0) * h + 16 }} />
           <button
             className="ink-del"
             type="button"
             aria-label="Delete selected ink"
-            style={{ left: Math.min((selBox.x1 - side) * w + 4, w - 44), top: Math.max(selBox.y0 * h - 48, 0) }}
+            style={{ left: Math.min(selBox.x1 * w + 4, 2 * w - 44), top: Math.max(selBox.y0 * h - 48, 0) }}
             onClick={() => {
               journal.setStrokes(day, strokes.filter((_, i) => !selected.includes(i)));
               setSelected([]);

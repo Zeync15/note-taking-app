@@ -19,8 +19,8 @@ function rng(seed) {
 }
 
 /**
- * Lines of loopy pen strokes that read as handwriting. x runs 0..1 across the
- * first page and 1..2 across the second; y is a fraction of the ink box, where
+ * Lines of loopy pen strokes that read as handwriting. x runs 0..2 across the
+ * whole page (0..1 is its left half); y is a fraction of the ink box, where
  * one ruled line is about 0.144 tall (see INK_BOX in src/pages/journal/ink.ts).
  */
 function handwriting(rand, lines, page) {

@@ -19,30 +19,50 @@ export function useScrollIndicator<T extends HTMLElement>(tone: 'paper' | 'desk'
     const bar = document.createElement('div');
     bar.className = 'scroll-ind ' + tone;
     bar.setAttribute('aria-hidden', 'true');
+    // a second, sideways bar along the bottom edge, for a box that also scrolls sideways (the zoomed journal page)
+    const hbar = document.createElement('div');
+    hbar.className = 'scroll-ind h ' + tone;
+    hbar.setAttribute('aria-hidden', 'true');
     let fade = 0;
     const place = () => {
       const max = el.scrollHeight - el.clientHeight;
-      if (max <= 0) return;
+      const hmax = el.scrollWidth - el.clientWidth;
+      if (max <= 0 && hmax <= 0) return;
       const host = (el.offsetParent as HTMLElement | null) ?? document.body;
-      if (bar.parentElement !== host) host.appendChild(bar);
       const er = el.getBoundingClientRect();
       const hr = host.getBoundingClientRect();
-      const track = el.clientHeight - 6;
-      const h = Math.max(36, (track * el.clientHeight) / el.scrollHeight);
-      const top = er.top - hr.top - host.clientTop + host.scrollTop + el.clientTop + 3 + (el.scrollTop / max) * (track - h);
-      const left = er.left - hr.left - host.clientLeft + host.scrollLeft + el.clientLeft + el.clientWidth - 6;
-      bar.style.top = top + 'px';
-      bar.style.left = left + 'px';
-      bar.style.height = h + 'px';
-      bar.classList.add('show');
+      const x0 = er.left - hr.left - host.clientLeft + host.scrollLeft + el.clientLeft;
+      const y0 = er.top - hr.top - host.clientTop + host.scrollTop + el.clientTop;
+      if (max > 0) {
+        if (bar.parentElement !== host) host.appendChild(bar);
+        const track = el.clientHeight - 6;
+        const h = Math.max(36, (track * el.clientHeight) / el.scrollHeight);
+        bar.style.top = y0 + 3 + (el.scrollTop / max) * (track - h) + 'px';
+        bar.style.left = x0 + el.clientWidth - 6 + 'px';
+        bar.style.height = h + 'px';
+        bar.classList.add('show');
+      }
+      if (hmax > 0) {
+        if (hbar.parentElement !== host) host.appendChild(hbar);
+        const track = el.clientWidth - 6;
+        const w = Math.max(36, (track * el.clientWidth) / el.scrollWidth);
+        hbar.style.left = x0 + 3 + (el.scrollLeft / hmax) * (track - w) + 'px';
+        hbar.style.top = y0 + el.clientHeight - 6 + 'px';
+        hbar.style.width = w + 'px';
+        hbar.classList.add('show');
+      } else hbar.remove();
       window.clearTimeout(fade);
-      fade = window.setTimeout(() => bar.classList.remove('show'), 900);
+      fade = window.setTimeout(() => {
+        bar.classList.remove('show');
+        hbar.classList.remove('show');
+      }, 900);
     };
     el.addEventListener('scroll', place, { passive: true });
     return () => {
       el.removeEventListener('scroll', place);
       window.clearTimeout(fade);
       bar.remove();
+      hbar.remove();
     };
   }, [ref, tone]);
   return own;

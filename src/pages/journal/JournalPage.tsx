@@ -1,43 +1,54 @@
-import { createContext, memo, useContext, type ReactNode } from 'react';
+import { createContext, memo, useContext, useRef, type ReactNode } from 'react';
 import { journal, useStore } from '@/lib/stores';
 import { bandDate, dayAt, WEEKDAYS, MONTHS, ymd } from '@/lib/dates';
 import { MOODS, iconSrc } from '@/lib/assets';
+import { useScrollIndicator } from '@/lib/scroll';
 import { InkCanvas } from './InkCanvas';
 
 /**
- * Index 0 is the inside cover and 1 a blank leaf; from then on each day takes
- * two pages, 2d on the left and 2d + 1 on the right, so a spread is one day.
+ * One page per day, at every size (decided 16 November 2026): index 0 is the
+ * inside cover, and from then on page i is day i.
  */
-export const pageCount = (nDays: number) => 2 * nDays + 2;
-export const dayOfPage = (index: number) => Math.floor(index / 2);
-export const firstPageOf = (dayIdx: number) => 2 * dayIdx;
-export const pageClass = (index: number) => 'page ' + (index % 2 ? 'odd' : 'even') + (index === 0 ? ' inside-cover' : index === 1 ? ' blank' : '');
+export const pageCount = (nDays: number) => nDays + 1;
+export const dayOfPage = (index: number) => index;
+export const firstPageOf = (dayIdx: number) => dayIdx;
+export const pageClass = (index: number) => 'page' + (index === 0 ? ' inside-cover' : '');
+
+/** Zoom on the iPhone: the page at 250%, panned along its lines. */
+export const ZOOM = 2.5;
 
 /**
- * The journal's controls, drawn in the top row of each page's band so they turn
- * with the page. Sideways the left page holds `left` and the right page `right`;
- * upright, where one page shows at a time, every page holds both.
+ * What each page draws besides its own day: the controls in the band's top row
+ * (`left`: the Pencil tools; `right`: month, calendar and ⋯), the close X in the
+ * page's bottom-left corner when there is no desk beside the book (upright and on
+ * the iPhone), and the zoom state of the day in view.
  */
-export const BarContext = createContext<{ upright: boolean; left: ReactNode; right: ReactNode } | null>(null);
+export const BarContext = createContext<{
+  left: ReactNode;
+  right: ReactNode;
+  close: ReactNode;
+  zoomedDay: number | null;
+  onUnzoom: () => void;
+} | null>(null);
 
-function PageBar({ second, live }: { second: boolean; live: boolean }) {
+function PageBar({ live }: { live: boolean }) {
   const bar = useContext(BarContext);
   if (!bar) return <div className="band-bar" />;
   return (
-    // the turning and closing scenes show the controls too, but nothing in them responds there
+    // the opening and closing scenes show the controls too, but nothing in them responds there
     <div className="band-bar" inert={!live}>
-      {(bar.upright || !second) && <div className="bar-side">{bar.left}</div>}
-      {(bar.upright || second) && <div className="bar-side end">{bar.right}</div>}
+      <div className="bar-side">{bar.left}</div>
+      <div className="bar-side end">{bar.right}</div>
     </div>
   );
 }
 
-/** Mood radio group and habit toggles, on the second page of the day. */
+/** Mood radio group and habit toggles, beside the date sideways and on their own row upright. */
 function Trackers({ day, live }: { day: string; live: boolean }) {
   const e = journal.get(day);
   return (
     <div className="trackers">
-      <div role="radiogroup" aria-label="Mood" className="flex">
+      <div role="radiogroup" aria-label="Mood" className="tr-group">
         {MOODS.map((m) => (
           <button
             key={m.value}
@@ -54,7 +65,7 @@ function Trackers({ day, live }: { day: string; live: boolean }) {
         ))}
       </div>
       <span className="divider" aria-hidden="true" />
-      <div role="group" aria-label="Habits" className="flex">
+      <div role="group" aria-label="Habits" className="tr-group">
         {journal.activeHabits.map((h) => (
           <button
             key={h.id}
@@ -76,12 +87,15 @@ function Trackers({ day, live }: { day: string; live: boolean }) {
 }
 
 /**
- * Contents of one book page (see pageCount for the layout). The first page of a
- * day has the date, the second the mood and habits; the writing runs across both.
+ * Contents of one book page: the yellow band across the whole page (controls on
+ * the top row; the date, mood and habits under them), then the day's writing.
  * Far-away pages render as plain paper.
  */
 export const JournalPage = memo(function JournalPage({ index, nDays, todayIndex, live, near }: { index: number; nDays: number; todayIndex: number; live: boolean; near: boolean }) {
   useStore(journal);
+  const bar = useContext(BarContext);
+  const writingRef = useRef<HTMLDivElement>(null);
+  useScrollIndicator('paper', writingRef);
   if (index === 0)
     return (
       <div className="page-inner center">
@@ -91,29 +105,42 @@ export const JournalPage = memo(function JournalPage({ index, nDays, todayIndex,
         </div>
       </div>
     );
-  if (index === 1 || index >= pageCount(nDays)) return null;
+  if (index >= pageCount(nDays)) return null;
   const dIdx = dayOfPage(index);
-  const second = index % 2 === 1;
   const d = dayAt(dIdx);
   const day = ymd(d);
+  const zoomed = live && bar?.zoomedDay === dIdx;
   return (
-    <div className="page-inner" aria-label={`${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}, page ${second ? 2 : 1} of 2`}>
+    <div className="page-inner" aria-label={`${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`}>
       <div className="band">
-        {near ? <PageBar second={second} live={live} /> : <div className="band-bar" />}
-        <div className="band-main">
-          {second ? (
-            near ? <Trackers day={day} live={live} /> : <div className="trackers" />
-          ) : (
-            <div className="band-date">
-              <span className="date">{bandDate(d)}</span>
-              {dIdx === todayIndex && <span className="tag">Today</span>}
-            </div>
-          )}
+        {near ? <PageBar live={live} /> : <div className="band-bar" />}
+        <div className="band-row">
+          <div className="band-date">
+            <span className="date">{bandDate(d)}</span>
+            {dIdx === todayIndex && <span className="tag">Today</span>}
+          </div>
+          {near ? <Trackers day={day} live={live} /> : <div className="trackers" />}
         </div>
       </div>
-      <div className={'writing paper-' + journal.settings.paper_style} data-day={day}>
-        {near && <InkCanvas day={day} side={second ? 1 : 0} live={live} />}
+      <div className="writing-wrap">
+        <div ref={writingRef} className={'writing paper-' + journal.settings.paper_style + (zoomed ? ' zoomed' : '')} data-day={day}>
+          {near && <InkCanvas day={day} live={live} />}
+        </div>
+        {zoomed && (
+          <div className="zoom-bar">
+            <button type="button" className="zoom-pill" aria-label="Zoomed to 250 percent. Fit the page" onClick={bar?.onUnzoom}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5" />
+              </svg>
+              250%
+            </button>
+            <span className="zoom-hint">Drag to read on · double-tap to fit</span>
+          </div>
+        )}
       </div>
+      {/* zoomed, the 250% pill fits the page again and the X would sit under its hint, so it waits */}
+      {live && near && !zoomed && bar?.close}
     </div>
   );
 });

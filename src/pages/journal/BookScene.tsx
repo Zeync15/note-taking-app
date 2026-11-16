@@ -1,269 +1,239 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CoverFace } from '@/components/Covers';
 import { reducedMotion } from '@/lib/assets';
 import { flipTransform, MOVE_EASE } from '@/lib/viewport';
 
+/** Where the open page sits on screen. */
 export interface BookGeom {
-  gx: number; // left of the spread (or single page) on screen
+  gx: number;
   gy: number;
-  pw: number; // one page
+  pw: number;
   ph: number;
-  landscape: boolean;
+  upright: boolean;
 }
 
-const FLAT = 'perspective(2400px) rotateY(0deg)';
-const FLIPPED = 'perspective(2400px) rotateY(-180deg)';
-const OPEN_STARTS = [600, 690, 760, 820, 880];
-const CLOSE_STARTS = [600, 660, 720, 780, 860];
-const BOARD = 10; // the cover overhangs the page block by this much
+const BOARD = 10; // the cover boards show this far beyond the page on every side
 const MOVE_MS = 450; // shelf to desk
 
+/** Where the book's parts are in a frame of the opening (angles are each hinge's rotateY). */
+interface Pose {
+  slide: number; // 0 closed on the desk's centre, 1 at its open place (sideways only)
+  cover: number;
+  leaves: [number, number, number];
+  strapOff: boolean;
+  strapOp: number;
+  ribbonY: number;
+  ribbonAway: boolean;
+  landed: number; // how many sheets (cover first) have landed on the left stack
+  fade: boolean;
+}
+const CLOSED: Pose = { slide: 0, cover: 0, leaves: [0, 0, 0], strapOff: false, strapOp: 1, ribbonY: 0, ribbonAway: false, landed: 0, fade: false };
+const OPEN: Pose = { slide: 1, cover: -180, leaves: [-180, -180, -180], strapOff: true, strapOp: 0, ribbonY: -6, ribbonAway: true, landed: 4, fade: false };
+
 /**
- * The closed journal and its opening and closing sequences (SPEC 5.6, 5.7),
- * ported from the prototype. Each turning sheet has its own perspective
- * transform and z-index; a shared preserve-3d scene z-fights in Safari.
+ * The closed journal, its opening and its closing (SPEC 5.6, 5.7), as drawn on the
+ * canvas (16 November 2026). The book is the same size closed, opening and open:
+ * its boards are the open page's boards, so nothing grows or shrinks. Sideways it is
+ * half the page wide, centred, and slides right as it opens until its spine is the
+ * page's centre line, so its two open halves are the one full page; upright it is
+ * the page's width and the cover swings away off the left edge.
+ *
+ * Closed, it waits for a tap on the cover or the ribbon's tail; while it opens or
+ * closes, a tap anywhere skips to the end.
  */
 export function BookScene({
   geom,
   start,
-  autoPlay,
   shelf,
-  leftPage,
-  rightPage,
+  onUnder,
   onOpened,
   onClosed,
 }: {
   geom: BookGeom;
   start: 'closed' | 'open';
-  autoPlay: boolean;
   shelf?: DOMRect; // where the cover sat in the Library
-  leftPage: ReactNode;
-  rightPage: ReactNode;
+  onUnder: () => void; // the open page can show under the book now
   onOpened: () => void;
   onClosed: () => void;
 }) {
-  const { pw, ph, landscape } = geom;
-  const x0 = landscape ? pw : 0; // where the closed book sits inside the group
-  const cw = pw + BOARD; // cover board
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const groupRef = useRef<HTMLDivElement>(null);
-  const flipRefs = useRef<(HTMLDivElement | null)[]>([]); // cover, 3 leaves, marked page
-  const coverRef = useRef<HTMLButtonElement>(null);
-  const strapRef = useRef<HTMLDivElement>(null);
-  const ribbonRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const ribbonBtnRef = useRef<HTMLButtonElement>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const running = useRef(false);
-  const skipTo = useRef<(() => void) | null>(null);
-  const cb = useRef({ onOpened, onClosed });
-  cb.current = { onOpened, onClosed };
+  const { gx, gy, pw, ph, upright } = geom;
+  const bcw = upright ? pw : pw / 2; // the cover; its left edge is the spine
+  const bch = ph + 2 * BOARD;
+  const closedLeft = upright ? gx : gx + (pw - bcw) / 2;
+  const openLeft = upright ? gx : gx + pw / 2;
+  const pgW = bcw - BOARD;
+  const persp = 8 * bcw; // grows with the book, so a turning sheet looks the same at every size
+  const hinge = (deg: number) => `perspective(${persp}px) rotateY(${deg}deg)`;
 
+  const [pose, setPose] = useState<Pose>(start === 'open' ? OPEN : CLOSED);
+  const poseRef = useRef(pose);
+  const [busy, setBusy] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const bookRef = useRef<HTMLDivElement>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const finish = useRef<(() => void) | null>(null);
+  const cb = useRef({ onUnder, onOpened, onClosed });
+  cb.current = { onUnder, onOpened, onClosed };
+
+  const set = (p: Partial<Pose>) => {
+    poseRef.current = { ...poseRef.current, ...p };
+    setPose(poseRef.current);
+  };
   const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
   const clear = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
 
-  const strapOff = `translateX(${pw * 0.22}px) rotate(7deg)`;
-  const ribbonAway = `translate(${pw * 0.35}px, ${-ph * 0.12}px) rotate(-24deg)`;
-
-  /** Grow the whole scene from the shelf spot onto the desk, keyed on the closed cover. */
-  function growFromShelf(): Promise<void> {
+  /** Grow from the shelf spot onto the desk, keyed on the closed cover. */
+  function growFromShelf() {
     const scene = sceneRef.current;
-    const cover = coverRef.current;
-    if (!scene || !cover || !shelf || reducedMotion()) return Promise.resolve();
-    const r = cover.getBoundingClientRect();
+    const book = bookRef.current;
+    if (!scene || !book || !shelf || reducedMotion()) return;
+    const r = book.getBoundingClientRect();
     scene.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-    const anim = scene.animate([{ transform: flipTransform(shelf, r) }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
-    return anim.finished.then(
-      () => undefined,
-      () => undefined,
-    );
+    scene.animate([{ transform: flipTransform(shelf, r) }, { transform: 'none' }], { duration: MOVE_MS, easing: MOVE_EASE });
   }
 
   function open() {
-    if (running.current) return;
-    running.current = true;
-    const flippers = flipRefs.current.filter(Boolean) as HTMLDivElement[];
-    const strap = strapRef.current!;
-    const ribbon = ribbonRef.current!;
-    const group = groupRef.current!;
-    const finish = () => {
+    if (finish.current) return;
+    setBusy(true);
+    const done = () => {
       clear();
-      running.current = false;
-      skipTo.current = null;
+      finish.current = null;
+      cb.current.onUnder();
       cb.current.onOpened();
     };
-    skipTo.current = finish;
-    if (hintRef.current) hintRef.current.style.opacity = '0';
-    if (ribbonBtnRef.current) ribbonBtnRef.current.style.display = 'none';
-    // 1. slip the elastic strap off the edge
-    later(0, () => {
-      strap.style.transform = strapOff;
-      strap.style.opacity = '0';
-    });
-    // 2. tug the ribbon
-    later(330, () => (ribbon.style.transform = 'translateY(-16px)'));
-    later(520, () => (ribbon.style.transform = 'translateY(-6px)'));
-    // 3. the book splits open at the ribbon: cover, three leaves, then the marked page
-    later(600, () => {
-      group.classList.remove('shut');
-      if (landscape) group.style.transform = 'translateX(0)';
-    });
-    flippers.forEach((el, i) => {
-      later(OPEN_STARTS[i], () => (el.style.transform = FLIPPED));
-      // once past upright, each sheet lands on top of the ones before it
-      later(OPEN_STARTS[i] + 330, () => (el.style.zIndex = String(2 + i)));
-    });
-    later(1560, () => !landscape && flippers.forEach((el) => (el.style.opacity = '0')));
-    // 4. the ribbon is whisked off the spine and put aside
-    later(1900, () => {
-      ribbon.style.transition = 'transform .22s cubic-bezier(.4,0,.6,1), opacity .18s ease .04s';
-      ribbon.style.transform = ribbonAway;
-      ribbon.style.opacity = '0';
-    });
-    later(2150, finish);
+    finish.current = done;
+    if (reducedMotion()) {
+      // a short fade straight to the open page
+      later(20, () => cb.current.onUnder());
+      later(60, () => set({ fade: true }));
+      later(320, done);
+      return;
+    }
+    // strap off, ribbon tug, cover and three leaves, ribbon put aside, then the open page
+    later(20, () => set({ strapOff: true, strapOp: 0 }));
+    later(330, () => set({ ribbonY: -16 }));
+    later(520, () => set({ ribbonY: -6 }));
+    later(600, () => set({ slide: 1, cover: -180 }));
+    [690, 760, 820].forEach((ms, i) =>
+      later(ms, () => {
+        const lv = [...poseRef.current.leaves] as Pose['leaves'];
+        lv[i] = -180;
+        set({ leaves: lv });
+      }),
+    );
+    // once past upright, each sheet lands on top of the ones before it
+    [930, 1020, 1090, 1150].forEach((ms, i) => later(ms, () => set({ landed: i + 1 })));
+    later(1900, () => set({ ribbonAway: true }));
+    later(2260, () => cb.current.onUnder());
+    later(2290, () => set({ fade: true }));
+    later(2560, done);
   }
 
   function close() {
-    if (running.current) return;
-    running.current = true;
-    const flippers = flipRefs.current.filter(Boolean) as HTMLDivElement[];
-    const strap = strapRef.current!;
-    const ribbon = ribbonRef.current!;
-    const group = groupRef.current!;
-    // The closed book stays its size and fades out where it lies; the Library fades in.
-    const finish = () => {
+    setBusy(true);
+    const done = () => {
       clear();
-      skipTo.current = null;
-      const fade = sceneRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reducedMotion() ? 0 : 200, easing: 'ease', fill: 'forwards' });
-      void (fade?.finished ?? Promise.resolve()).then(
-        () => {
-          running.current = false;
-          cb.current.onClosed();
-        },
-        () => undefined,
+      finish.current = null;
+      // the closed book fades where it lies, and the Library follows
+      const ms = reducedMotion() ? 0 : 200;
+      const fade = sceneRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease', fill: 'forwards' });
+      // a page in the background never finishes its animations, so a timer backs the fade up
+      const timer = new Promise((r) => setTimeout(r, ms + 50));
+      void Promise.race([fade?.finished ?? Promise.resolve(), timer]).then(
+        () => cb.current.onClosed(),
+        () => cb.current.onClosed(),
       );
     };
-    skipTo.current = finish;
-    // 1. lay the ribbon back along the spine
-    later(80, () => {
-      ribbon.style.transition = 'transform .22s cubic-bezier(.3,0,.3,1), opacity .12s';
-      ribbon.style.transform = 'none';
-      ribbon.style.opacity = '1';
-    });
-    // 2. the sheets fall back over it: marked page first, cover last
-    const order = flippers.slice().reverse();
-    later(640, () => landscape && (group.style.transform = `translateX(${-pw / 2}px)`));
-    order.forEach((el, i) => {
-      if (!landscape) el.style.opacity = '1';
-      later(CLOSE_STARTS[i], () => (el.style.transform = FLAT));
-      later(CLOSE_STARTS[i] + 400, () => (el.style.zIndex = String(16 + i)));
-    });
-    // 3. the strap goes back on; once the cover has landed (~1710 ms), only it shows again
-    later(2000, () => group.classList.add('shut'));
-    later(1750, () => {
-      strap.style.transition = 'transform .4s cubic-bezier(.2,.7,.3,1), opacity .25s';
-      strap.style.transform = 'none';
-      strap.style.opacity = '1';
-    });
-    later(2250, finish);
+    finish.current = () => {
+      set(CLOSED);
+      done();
+    };
+    if (reducedMotion()) {
+      later(200, done);
+      return;
+    }
+    // the opening in reverse, at the same size: the ribbon swings back, the leaves and then the cover fall back over,
+    // the book slides back to the centre, and the strap goes back on
+    later(80, () => set({ ribbonAway: false, ribbonY: -6 }));
+    [
+      [2, 600],
+      [1, 660],
+      [0, 720],
+    ].forEach(([i, ms]) =>
+      later(ms, () => {
+        const lv = [...poseRef.current.leaves] as Pose['leaves'];
+        lv[i] = 0;
+        set({ leaves: lv });
+      }),
+    );
+    later(780, () => set({ cover: 0 }));
+    [1025, 1085, 1145, 1205].forEach((ms, k) => later(ms, () => set({ landed: 3 - k })));
+    later(640, () => set({ slide: 0 }));
+    later(1750, () => set({ strapOff: false, strapOp: 1, ribbonY: 0 }));
+    later(2250, done);
   }
 
-  // Start state. For 'open', place everything at the end of the opening sequence
-  // with transitions off, then turn them back on and play the closing sequence.
   useEffect(() => {
     if (start === 'open') {
-      const els = [groupRef.current, strapRef.current, ribbonRef.current, ...flipRefs.current] as HTMLElement[];
-      void groupRef.current?.offsetWidth;
-      els.forEach((el) => el && (el.style.transition = ''));
-      close();
-    } else if (autoPlay) {
-      // Grow from the shelf onto the desk, then open straight away.
-      if (shelf && !reducedMotion()) void growFromShelf().then(() => later(60, open));
-      else later(250, open);
-    }
-    return () => {
-      clear();
-      running.current = false;
-    };
+      // start fully open, with no transition, then play the closing once that has been drawn
+      later(30, close);
+    } else growFromShelf();
+    return clear;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isOpen = start === 'open';
-  const noTransition: CSSProperties = isOpen ? { transition: 'none' } : {};
-  const sheet: CSSProperties = { left: x0, width: pw, height: ph };
-  const board: CSSProperties = { left: x0, top: -BOARD, width: cw, height: ph + 2 * BOARD };
-  const flipperStyle = (i: number, box: CSSProperties = sheet): CSSProperties =>
-    isOpen ? { ...box, ...noTransition, transform: FLIPPED, zIndex: 2 + i } : { ...box, transform: FLAT, zIndex: 20 - i };
+  // a sheet past upright lands on the left stack, above the ones that landed before it (cover first)
+  const sheetZ = (i: number) => (i < pose.landed ? 3 + i : 20 - i);
+  const shut = pose.cover === 0;
+  const still: CSSProperties = start === 'open' && !busy ? { transition: 'none' } : {};
 
   return (
-    <div ref={sceneRef} className="scene" aria-label="Closed journal" onClick={() => running.current && skipTo.current?.()}>
+    <div ref={sceneRef} className="scene" aria-label="Closed journal" onClick={() => finish.current?.()}>
       <div
-        ref={groupRef}
-        className={'group' + (isOpen ? '' : ' shut')}
-        style={{ left: geom.gx, top: geom.gy, width: landscape ? 2 * pw : pw, height: ph, transform: landscape && !isOpen ? `translateX(${-pw / 2}px)` : 'none', ...noTransition }}
+        ref={bookRef}
+        className="bk"
+        style={{ left: closedLeft, top: gy - BOARD, width: bcw, height: bch, transform: `translateX(${(openLeft - closedLeft) * pose.slide}px)`, opacity: pose.fade ? 0 : 1, ...still }}
       >
         {/* the back board under the page block */}
-        <div className="block" style={{ ...board, zIndex: 0 }} />
-        <div className="scene-page" style={{ ...sheet, zIndex: 1 }}>
-          {rightPage}
-        </div>
-        {/* The marked page lands last; its back is the left page of today's spread. */}
-        <div ref={(el) => void (flipRefs.current[4] = el)} className="hinge paper" style={flipperStyle(4)}>
-          <div className="face" />
-          <div className="face back">{leftPage}</div>
-        </div>
-        {[2, 1, 0].map((n) => (
-          <div key={n} ref={(el) => void (flipRefs.current[1 + n] = el)} className="leaf" style={{ ...flipperStyle(1 + n), width: pw - 2, height: ph - 2 }} />
+        <div className="bk-block" style={{ borderRadius: shut ? 14 : '4px 14px 14px 4px' }} />
+        {/* the page block, 10 inside the boards at the top, bottom and opening edge */}
+        <div className="bk-pages" style={{ top: BOARD, width: pgW, height: ph }} />
+        {/* the ribbon lies along the marked page by the spine; closed, only its tail shows below the cover */}
+        <div
+          className="bk-ribbon"
+          style={{
+            height: bch + 6,
+            transform: pose.ribbonAway ? `translate(${pgW * 0.35}px, ${-ph * 0.12}px) rotate(-24deg)` : `translateY(${pose.ribbonY}px)`,
+            opacity: pose.ribbonAway ? 0 : 1,
+            ...still,
+          }}
+        />
+        {/* three blank leaves riffle over after the cover */}
+        {pose.leaves.map((deg, i) => (
+          <div key={i} className="bk-leaf" style={{ top: BOARD, width: pgW - 2, height: ph - 2, transform: hinge(deg), zIndex: sheetZ(i + 1), ...still }} />
         ))}
-        <div ref={(el) => void (flipRefs.current[0] = el)} className="hinge board" style={flipperStyle(0, board)}>
-          <div className="face front">
-            <button
-              ref={coverRef}
-              type="button"
-              className="cover"
-              aria-label="Open the journal"
-              onClick={(e) => {
-                e.stopPropagation();
-                open();
-              }}
-            >
+        {/* the cover, hinged at the spine: its face, and the plain inside of the cover on its back */}
+        <div className={'bk-cover' + (pose.cover < -90 ? ' turned' : '')} style={{ transform: hinge(pose.cover), zIndex: sheetZ(0), ...still }}>
+          <div className="bk-face">
+            <span className="cover">
               <CoverFace />
-            </button>
+            </span>
           </div>
-          <div className="face back inside" />
+          <div className="bk-face bk-inside" />
         </div>
+        {/* the elastic strap near the opening edge; it slides off past the right edge */}
         <div
-          ref={strapRef}
-          className="strap"
-          style={{ left: x0 + cw * 0.857, width: cw * 0.043, top: -BOARD - 3, bottom: -BOARD - 3, zIndex: 30, ...(isOpen ? { transform: strapOff, opacity: 0, transition: 'none' } : {}) }}
+          className="bk-strap"
+          style={{ left: bcw * 0.857, width: bcw * 0.043, transform: pose.strapOff ? `translateX(${pgW * 0.22}px) rotate(7deg)` : 'none', opacity: pose.strapOp, ...still }}
         />
-        {/* The ribbon lies on top of the pages along the spine, never in a gap between them. */}
-        <div
-          ref={ribbonRef}
-          className="ribbon"
-          style={{ left: x0 - 4, top: -6, height: ph + 56, transformOrigin: 'top center', zIndex: 15, ...(isOpen ? { transform: ribbonAway, opacity: 0, transition: 'none' } : {}) }}
-        />
-        {!isOpen && (
+        {/* closed: tap the cover, or the ribbon's tail (a 44 × 64 target of its own), to open */}
+        {start === 'closed' && !busy && (
           <>
-            <button
-              ref={ribbonBtnRef}
-              className="ribbon-btn"
-              type="button"
-              aria-label="Pull the ribbon to open"
-              style={{ left: x0 - 22, top: ph + BOARD - 2, zIndex: 30 }}
-              onClick={(e) => {
-                e.stopPropagation();
-                open();
-              }}
-            />
-            {!autoPlay && (
-              <div ref={hintRef} className="open-hint" style={{ top: ph + BOARD + 54, left: x0 + pw / 2 }}>
-                Tap to open
-              </div>
-            )}
+            <button type="button" className="bk-open" aria-label="Open the journal" onClick={(e) => (e.stopPropagation(), open())} />
+            <button type="button" className="bk-ribbon-btn" aria-label="Pull the ribbon to open" style={{ top: bch - 54 }} onClick={(e) => (e.stopPropagation(), open())} />
           </>
         )}
       </div>
