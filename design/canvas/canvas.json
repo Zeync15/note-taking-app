@@ -783,36 +783,6 @@
       "title": "iPad sideways: Opening the journal, 4 · pages riffling",
       "page": "design"
     },
-    "Journal-open-grow-phone.dc.html": {
-      "x": 1928,
-      "y": 7968,
-      "w": 402,
-      "h": 874,
-      "radius": 36,
-      "is_interactive": false,
-      "title": "iPhone: Opening the journal, 5 · page growing to full height",
-      "page": "design"
-    },
-    "Journal-open-grow-ipadV.dc.html": {
-      "x": 3600,
-      "y": 8962,
-      "w": 820,
-      "h": 1180,
-      "radius": 18,
-      "is_interactive": false,
-      "title": "iPad upright: Opening the journal, 5 · page growing to full height",
-      "page": "design"
-    },
-    "Journal-open-grow-ipadH.dc.html": {
-      "x": 5040,
-      "y": 10262,
-      "w": 1180,
-      "h": 820,
-      "radius": 18,
-      "is_interactive": false,
-      "title": "iPad sideways: Opening the journal, 5 · page growing to full height",
-      "page": "design"
-    },
     "Goals-list-phone.dc.html": {
       "page": "design",
       "is_interactive": true,
@@ -1167,7 +1137,7 @@
       "x": 3300,
       "y": 7968,
       "page": "design",
-      "text": "The closed book always keeps the book’s own shape (530 : 660), like the Library cover. Sideways it is half the open page wide: the cover swings open to the left while the book slides right, so its two open halves become the one full page. Upright it is the page’s width and the cover swings away off the left edge. Read each row left to right: closed, strap off, cover turning, leaves riffling, the open book growing smoothly to the page2019s full height, then the open page (the last frame is the Daily journal board above). Tap the closed book in Play to watch it open."
+      "text": "The book is the same size closed, while it opens and once open (decided 16 November 2026): its cover and boards are the open page's, so nothing grows or shrinks. Sideways the closed book is half the open page wide: the cover swings open to the left while the book slides right, so its two open halves become the one full page. Upright it is the page's width and the cover swings away off the left edge. Read each row left to right: closed, strap off, cover turning, leaves riffling, then the open page (the last frame is the Daily journal board above). Tap the closed book in Play to watch it open."
     },
     "secLibrary": {
       "kind": "title1",
@@ -1216,17 +1186,14 @@
     "Journal-open-strap-phone.dc.html",
     "Journal-open-cover-phone.dc.html",
     "Journal-open-riffle-phone.dc.html",
-    "Journal-open-grow-phone.dc.html",
     "Journal-closed-ipadV.dc.html",
     "Journal-open-strap-ipadV.dc.html",
     "Journal-open-cover-ipadV.dc.html",
     "Journal-open-riffle-ipadV.dc.html",
-    "Journal-open-grow-ipadV.dc.html",
     "Journal-closed-ipadH.dc.html",
     "Journal-open-strap-ipadH.dc.html",
     "Journal-open-cover-ipadH.dc.html",
     "Journal-open-riffle-ipadH.dc.html",
-    "Journal-open-grow-ipadH.dc.html",
     "Overview-week-phone.dc.html",
     "Overview-month-phone.dc.html",
     "Overview-quarter-phone.dc.html",
