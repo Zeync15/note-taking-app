@@ -58,15 +58,20 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
             </div>
 
             <div style="position: relative; display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0">
-              <a href="{{overviewHref}}" aria-label="{{monthName}} overview" style="height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 22px; border: 1px solid #E3C14F; background: #FFF6C7; color: #3A2E0A; font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"></path></svg>
-                {{monthName}}
+              <!-- the overview: just its icon, a plain 44 button like the calendar and ⋯ (17 November 2026: no month name) -->
+              <a href="{{overviewHref}}" aria-label="{{monthName}} overview" style="width: 44px; height: 44px; border-radius: 22px; color: #111111; display: flex; align-items: center; justify-content: center; text-decoration: none">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"></path></svg>
               </a>
               <button type="button" aria-label="Go to date" aria-expanded="{{calOpenStr}}" onClick="{{toggleCal}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: {{calBtnBg}}; color: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer">
                 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
               </button>
               <button type="button" aria-label="Settings" aria-expanded="{{menuOpenStr}}" onClick="{{toggleMenu}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: {{menuBtnBg}}; color: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer">
                 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+              </button>
+              <!-- close: the same plain X as the To Do, last in the row at every size, no background (17 November 2026).
+                   It plays the closing sequence, then the Library. -->
+              <button type="button" aria-label="Close the journal" onClick="{{startClose}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                <svg aria-hidden="true" width="{{xIcon}}" height="{{xIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
               </button>
 
               <!-- Go to date: hangs 6 below its button, right-aligned to it (on the phone, 8 in from the screen's left edge) -->
@@ -103,7 +108,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 
               <!-- the ⋯ menu: paper style, export, sign out -->
               <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
-                <div role="dialog" aria-label="Settings" style="position: absolute; z-index: 60; top: 50px; right: 0; min-width: 240px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: {{t.chip}}; color: {{t.chipInk}}; box-shadow: {{t.popShadow}}">
+                <div role="dialog" aria-label="Settings" style="position: absolute; z-index: 60; top: 50px; right: 50px; min-width: 240px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: {{t.chip}}; color: {{t.chipInk}}; box-shadow: {{t.popShadow}}">
                   <div style="display: flex; flex-direction: column; gap: 6px">
                     <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}; padding: 4px 8px 0">Paper</div>
                     <div role="radiogroup" aria-label="Paper style" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
@@ -189,26 +194,8 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </sc-if>
         </div>
 
-        <!-- upright and on the iPhone there is no desk beside the book, so the X sits in the page's bottom-left corner -->
-        <sc-if value="{{xOnPage}}" hint-placeholder-val="{{ false }}">
-          <button type="button" aria-label="Close the journal" onClick="{{startClose}}" style="position: absolute; left: 4px; bottom: 4px; z-index: 6; width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
-            <span style="width: 26px; height: 26px; border-radius: 13px; background: rgba(107,74,31,0.14); color: #6B4A1F; display: flex; align-items: center; justify-content: center">
-              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-            </span>
-          </button>
-        </sc-if>
       </section>
     </div>
-  </sc-if>
-
-  <!-- close, sideways: a small X on the desk, outside the book, in the bottom-left corner of the left margin
-       (a 44 × 44 target, its bottom level with the book's). It plays the closing sequence, then the Library. -->
-  <sc-if value="{{xOnDesk}}" hint-placeholder-val="{{ true }}">
-    <button type="button" aria-label="Close the journal" onClick="{{startClose}}" style="position: absolute; left: {{xLeft}}px; top: {{xTop}}px; z-index: 6; width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
-      <span style="width: 26px; height: 26px; border-radius: 13px; background: {{t.segBg}}; box-shadow: {{t.pillShadow}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
-        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-      </span>
-    </button>
   </sc-if>
 
   <!-- ─── the closed book and its opening: the book is the same size closed, opening and open (16 November 2026) ─── -->
@@ -217,17 +204,78 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
     <div style="position: absolute; left: {{bk.left}}px; top: {{bk.top}}px; width: {{bk.cw}}px; height: {{bk.ch}}px; transform: translateX({{bk.slide}}px); opacity: {{bk.op}}; transition: transform 0.9s cubic-bezier(0.35, 0.1, 0.2, 1), opacity 0.25s ease, top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)">
       <!-- the back board under the page block -->
       <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; border-radius: {{bk.blockR}}; background: #2A2C49; box-shadow: {{t.boardShadow}}; z-index: 0; transition: height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)"></div>
-      <!-- the page block, 10 inside the boards at the top, bottom and opening edge; its paper edges show on the right -->
-      <div aria-hidden="true" style="position: absolute; left: 0; top: 10px; width: {{bk.pgW}}px; height: {{bk.pgH}}px; border-radius: 0 4px 4px 0; background-color: #FFF3BE; background-image: linear-gradient(to right, rgba(90,70,20,0.16), rgba(90,70,20,0) 14px); box-shadow: 1px 0 0 rgba(120,95,20,0.2), 2px 0 0 #F3E6AE, 3px 0 0 rgba(120,95,20,0.2); z-index: 1; transition: height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)"></div>
       <!-- the ribbon lies along the marked page by the spine; closed, only its tail shows below the cover -->
-      <div aria-hidden="true" style="position: absolute; left: 18px; top: 4px; width: 8px; height: {{bk.ribbonH}}px; border-radius: 1px 1px 3px 3px; background: #1B1C22; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transform-origin: top center; transform: {{bk.ribbonT}}; opacity: {{bk.ribbonOp}}; transition: transform 0.22s ease, opacity 0.2s, height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 15"></div>
-      <!-- three blank leaves riffle over after the cover -->
-      <sc-for list="{{bk.leaves}}" as="lf" hint-placeholder-count="3">
-        <div aria-hidden="true" style="position: absolute; left: 0; top: 10px; width: {{bk.lfW}}px; height: {{bk.lfH}}px; transform-origin: left center; transform: {{lf.t}}; z-index: {{lf.z}}; border-radius: 0 6px 6px 0; background-color: #FFF3BE; background-image: {{lf.bg}}; box-shadow: 1px 0 0 rgba(120,95,20,0.15); transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)"></div>
+      <div aria-hidden="true" style="position: absolute; left: {{bk.ribbonLeft}}px; top: 4px; width: 8px; height: {{bk.ribbonH}}px; border-radius: 1px 1px 3px 3px; background: #1B1C22; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transform-origin: top center; transform: {{bk.ribbonT}}; opacity: {{bk.ribbonOp}}; transition: transform 0.22s ease, opacity 0.2s; z-index: 15"></div>
+      <!-- The paper inside is the journal's own (16 November 2026): the page block is the day that opens (its right
+           half sideways), and the three leaves that riffle over are the three days before it. Sideways each leaf's back
+           is the left half of the next day, so the last leaf lands as the open page's left half. The book opens onto
+           the real page and closes from it, with no blank paper. The first sheet here is the page block; it never turns. -->
+      <sc-for list="{{bk.sheets}}" as="lf" hint-placeholder-count="4">
+        <div aria-hidden="true" style="position: absolute; left: {{bk.inset}}px; top: 10px; width: {{bk.pgW}}px; height: {{bk.pgH}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{lf.t}}; z-index: {{lf.z}}; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1)">
+          <sc-for list="{{lf.faces}}" as="fc" hint-placeholder-count="2">
+            <div style="position: absolute; inset: 0; overflow: hidden; border-radius: {{fc.r}}; background: #FFF6C7; transform: {{fc.t}}; backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{fc.vis}}; transition: visibility 0s linear 0.27s">
+              <sc-if value="{{fc.has}}" hint-placeholder-val="{{ true }}">
+                <!-- the whole day's page, cut to the half this sheet shows -->
+                <div style="position: absolute; top: 0; left: {{fc.left}}px; width: {{pw}}px; height: {{ph}}px; display: flex; flex-direction: column; color: #1E2B4A">
+                  <div style="flex-shrink: 0; background: #FBE591; border-radius: 4px 4px 0 0; padding: 12px 14px 10px 14px; display: flex; flex-direction: column; gap: 4px">
+                    <div style="height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #111111">
+                      <div style="display: flex; align-items: center; gap: 2px; padding: 4px 6px">
+                        <sc-if value="{{pencil}}" hint-placeholder-val="{{ true }}">
+                          <span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(107,74,31,0.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16.5 4.1a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L8.6 18.8 4 20z"></path><path d="M14.5 6l3.5 3.5"></path></svg></span>
+                          <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l-3 3v2h5l2-2"></path><path d="M9 15l7.5-11.2a1.8 1.8 0 0 1 2.6-.4l1.5 1.1a1.8 1.8 0 0 1 .3 2.6L13 15.5z"></path><path d="M9 15l4 .5"></path></svg></span>
+                          <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 20H20"></path><path d="M5.2 15.8l9.9-9.9a2 2 0 0 1 2.8 0l2 2a2 2 0 0 1 0 2.8L12 18.6a2 2 0 0 1-1.4.6H8.4a2 2 0 0 1-1.4-.6l-1.8-1.8a2 2 0 0 1 0-1z"></path><path d="M9.5 11.5l5 5"></path></svg></span>
+                          <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"><ellipse cx="12" cy="10" rx="8" ry="6"></ellipse><path d="M8 15.5c-1 2 0 4.5 2.5 4.5" stroke-dasharray="none"></path></svg></span>
+                          <span style="width: 1px; height: 24px; background: #D9B94A; margin: 0 4px"></span>
+                          <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; opacity: 0.3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></span>
+                          <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; opacity: 0.3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></span>
+                        </sc-if>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 6px; margin-left: auto">
+                        <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"></path></svg></span>
+                        <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span>
+                        <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg></span>
+                        <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="{{xIcon}}" height="{{xIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>
+                      </div>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 4px; padding-left: 26px">
+                      <div style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+                        <span style="font-size: 21px; font-weight: 700; color: #3A2E0A; white-space: nowrap">{{fc.s.date}}</span>
+                        <sc-if value="{{fc.s.today}}" hint-placeholder-val="{{ false }}">
+                          <span style="font-size: 12px; font-weight: 600; color: #FFF6C7; background: #6B4A1F; border-radius: 10px; padding: 3px 9px; white-space: nowrap">Today</span>
+                        </sc-if>
+                      </div>
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; flex-basis: {{tr.basis}}; margin: {{tr.margin}}">
+                        <div style="display: flex; flex-basis: {{tr.group}}">
+                          <sc-for list="{{fc.s.moods}}" as="m" hint-placeholder-count="5">
+                            <span style="width: {{tr.btn}}px; height: {{tr.btn}}px; display: flex; align-items: center; justify-content: center"><img src="{{m.src}}" alt="" style="width: {{tr.img}}px; height: {{tr.img}}px; opacity: {{m.op}}; filter: {{m.filter}}"></span>
+                          </sc-for>
+                        </div>
+                        <span style="display: {{tr.divider}}; width: 1px; height: 24px; background: #D9B94A; margin: 0 6px"></span>
+                        <div style="display: flex; flex-basis: {{tr.group}}">
+                          <sc-for list="{{fc.s.habits}}" as="h" hint-placeholder-count="5">
+                            <span style="width: {{tr.btn}}px; height: {{tr.btn}}px; display: flex; align-items: center; justify-content: center"><span style="width: {{tr.disc}}px; height: {{tr.disc}}px; border-radius: 50%; background: {{h.bg}}; display: flex; align-items: center; justify-content: center"><img src="{{h.src}}" alt="" style="width: {{tr.dimg}}px; height: {{tr.dimg}}px; opacity: {{h.op}}; filter: {{h.filter}}"></span></span>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="flex: 1; min-height: 0; overflow: hidden; background-image: {{paperImage}}; background-size: {{paperSize}}; background-position: {{paperPos}}; box-sizing: border-box; padding: {{inkTop}}px 0 0 {{inkLeft}}px; font-family: 'Caveat', cursive; font-size: {{fs}}px; line-height: {{pitch}}px; font-weight: 500; color: #111111">
+                    <sc-for list="{{fc.s.lines}}" as="ln" hint-placeholder-count="2">
+                      <div style="white-space: nowrap">{{ln.t}}</div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <!-- a turning leaf darkens as it stands up; the page block keeps a soft shadow by the spine -->
+              <span style="position: absolute; inset: 0; background-image: {{fc.shade}}; pointer-events: none"></span>
+            </div>
+          </sc-for>
+        </div>
       </sc-for>
-      <!-- the cover, hinged at the spine: its face, and the plain inside of the cover on its back -->
-      <div style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{bk.coverT}}; z-index: {{bk.coverZ}}; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)">
-        <div style="position: absolute; inset: 0; border-radius: 14px; background: #2A2C49; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden">
+      <!-- the cover, hinged at the spine: its face, and the plain inside of the cover on its back. Each face hides
+           itself at 0.27 s, the moment the turn passes upright, so Safari never shows the face mirrored -->
+      <div style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{bk.coverT}}; z-index: {{bk.coverZ}}; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1)">
+        <div style="position: absolute; inset: 0; border-radius: 14px; background: #2A2C49; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{bk.coverFrontVis}}; transition: visibility 0s linear 0.27s">
           <span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
           <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
             <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
@@ -235,15 +283,12 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <span style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></span>
           <span aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,{{bk.coverShade}})"></span>
         </div>
-        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px 4px 4px 14px; background: #2A2C49; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: inset -10px 0 14px -10px rgba(0,0,0,0.35)"></div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px 4px 4px 14px; background: #2A2C49; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{bk.coverBackVis}}; transition: visibility 0s linear 0.27s; box-shadow: inset -10px 0 14px -10px rgba(0,0,0,0.35)"></div>
       </div>
-      <!-- the elastic strap near the opening edge, 3 beyond the cover top and bottom; it slides off past the right edge -->
+      <!-- the elastic strap near the opening edge, 3 beyond the cover top and bottom; it comes off as the book lands, sliding past the right edge.
+           While the book lies shut nothing is in 3D, so the strap always shows over the cover from the first frame -->
       <div aria-hidden="true" style="position: absolute; left: {{bk.strapLeft}}px; width: {{bk.strapW}}px; top: -3px; bottom: -3px; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.1), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.3); transform: {{bk.strapT}}; opacity: {{bk.strapOp}}; transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; z-index: 30"></div>
-      <!-- closed: tap the cover, or the ribbon's tail (a 44 × 64 target of its own, inside the safe area), to open -->
-      <sc-if value="{{bk.canTap}}" hint-placeholder-val="{{ false }}">
-        <button type="button" aria-label="Open the journal" onClick="{{bk.open}}" style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; z-index: 40; padding: 0; border: none; border-radius: 14px; background: transparent; cursor: pointer"></button>
-        <button type="button" aria-label="Pull the ribbon to open" onClick="{{bk.open}}" style="position: absolute; left: 0; top: {{bk.ribbonBtnTop}}px; width: 44px; height: 64px; z-index: 41; padding: 0; border: none; background: transparent; cursor: pointer"></button>
-      </sc-if>
+      <!-- no tap to open: the book opens by itself as soon as it lands on the desk -->
     </div>
   </sc-if>
 
@@ -265,19 +310,34 @@ class Component extends DCLogic {
     this._seq = null;
   }
 
+  // The closed book has just come onto the desk from the Library; it opens by itself as soon as it lands (no tap).
+  componentDidMount() {
+    if (this.props.view === 'closed') this.openSoon();
+  }
+
   componentDidUpdate(prev) {
     if (prev.view !== this.props.view || prev.size !== this.props.size) {
       this.stopTimers();
       this.setState({ pop: undefined, zoom: undefined, day: null, calMonth: null, seq: null, opened: false, cseq: null, shut: false });
+      if (this.props.view === 'closed') this.openSoon();
     }
+  }
+
+  // In the app the shelf move takes 450 ms and the opening starts 60 ms after it lands; here the board holds the
+  // closed book a little longer so it can be seen before it opens.
+  openSoon() {
+    clearTimeout(this._land);
+    this._land = setTimeout(() => this.startOpen(), 900);
   }
 
   componentWillUnmount() {
     clearTimeout(this._fade);
+    clearTimeout(this._land);
     this.stopTimers();
   }
 
   stopTimers() {
+    clearTimeout(this._land);
     (this._timers || []).forEach(clearTimeout);
     this._timers = [];
     this._seq = null;
@@ -296,8 +356,9 @@ class Component extends DCLogic {
     return Object.assign({ ribbonAway: false, landed: null }, P[step] || P.closed);
   }
 
-  // Tap the closed cover or the ribbon: strap, ribbon tug, cover, three leaves, ribbon put aside, then the open page.
-  // Times are SPEC 5.6's, from the tap. CSS transitions do the motion between the states set here.
+  // The book lands and opens by itself: strap off, ribbon tug, cover, three leaves (the days before), ribbon put aside,
+  // then the open page. Times are SPEC 5.6's, from the moment the book lands (510 ms after the tap on the Library
+  // shelf). CSS transitions do the motion between the states set here.
   startOpen() {
     if (this._seq) return;
     const set = (p) => { this._seq = Object.assign({}, this._seq, p); this.setState({ seq: this._seq }); };
@@ -313,26 +374,30 @@ class Component extends DCLogic {
       return;
     }
     later(20, () => set({ strapOff: true, strapOp: 0 }));
-    later(330, () => set({ ribbonY: -16 }));
-    later(520, () => set({ ribbonY: -6 }));
-    later(600, () => set({ slide: 1, cover: -180 }));
-    [690, 760, 820].forEach((ms, i) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = -180; set({ leaves: lv }); }));
+    later(140, () => set({ ribbonY: -16 }));
+    later(300, () => set({ ribbonY: -6 }));
+    later(360, () => set({ slide: 1, cover: -180 }));
+    [450, 520, 580].forEach((ms, i) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = -180; set({ leaves: lv }); }));
     // once past upright, each sheet lands on top of the ones before it
-    [930, 1020, 1090, 1150].forEach((ms, i) => later(ms, () => set({ landed: i + 1 })));
-    later(1900, () => set({ ribbonAway: true }));
-    later(2260, () => set({ under: true }));
-    later(2290, () => set({ fade: true }));
-    later(2560, () => this.finishOpen());
+    [690, 780, 850, 910].forEach((ms, i) => later(ms, () => set({ landed: i + 1 })));
+    later(1450, () => set({ ribbonAway: true }));
+    // the book has opened onto the real page, so the live page under it and the fade are the same picture
+    later(1800, () => set({ under: true }));
+    later(1830, () => set({ fade: true }));
+    later(2100, () => this.finishOpen());
   }
 
   finishOpen() {
     this.stopTimers();
+    clearTimeout(this._land);
     this.setState({ seq: null, opened: true, shut: false });
   }
 
-  // The X: the original closing sequence (SPEC 5.7), the opening in reverse at the same size. The open book is
-  // already the closed book's size, so nothing shrinks: the ribbon swings back, the leaves and then the cover fall
-  // back over, the book slides back to the centre, and the strap goes back on. In the app the Library follows.
+  // The X: the original closing sequence (SPEC 5.7), the opening in reverse at the same size. It starts from the page
+  // exactly as it is (the same day, its writing and marks), and the live page stays under the book until the first
+  // leaf lifts, so nothing goes blank. The ribbon swings back, the leaves and then the cover fall back over, the book
+  // slides back to the centre, and the strap goes back on. In the app the Library follows; here the closed book lies
+  // a moment, then opens again as if tapped on the shelf.
   startClose() {
     if (this._seq) return;
     const upright = (this.props.size || 'ipadH') !== 'ipadH';
@@ -343,7 +408,7 @@ class Component extends DCLogic {
     const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { later(200, () => this.finishClose()); return; }
     later(80, () => set({ ribbonAway: false, ribbonY: -6 }));
-    later(300, () => set({ under: false }));
+    later(580, () => set({ under: false }));
     // the last leaf to land falls back first, the cover last; each lands on the right stack once past upright
     [[2, 600], [1, 660], [0, 720]].forEach(([i, ms]) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = 0; set({ leaves: lv }); }));
     later(780, () => set({ cover: 0 }));
@@ -356,6 +421,7 @@ class Component extends DCLogic {
   finishClose() {
     this.stopTimers();
     this.setState({ cseq: null, shut: true, opened: false });
+    this.openSoon();
   }
 
   // What has been written, and the mood and habits ticked, on a few days before today.
@@ -489,14 +555,17 @@ class Component extends DCLogic {
     const shiftMonth = (n) => { const d = new Date(cm.y, cm.m + n, 1); this.setState({ calMonth: { y: d.getFullYear(), m: d.getMonth() } }); };
 
     // The book is the same size closed, while it opens and open: its boards are the open page's boards (10 beyond
-    // the page at the top and bottom), so nothing grows or shrinks. Sideways it is half the open page wide: open, its
-    // two halves are the one full page. Upright it is the page's width. Its left edge is the spine.
+    // the page on every side), so nothing grows, shrinks or jumps when the live page takes over. Sideways the page
+    // block is the open page's right half and starts at the spine; the cover is that half plus its outer board, and
+    // open, the book's two halves are the one full page. Upright the page block is the whole page and the cover is
+    // the page plus its boards. The cover's left edge is the spine.
     const upright = size !== 'ipadH';
-    const bcw = upright ? pw : pw / 2;
+    const bcw = upright ? pw + 20 : pw / 2 + 10;
     const bch = ph + 20;
     const bTop = pageTop - 10;
-    const closedLeft = upright ? pageLeft : r2((s.W - bcw) / 2);
-    const openLeft = upright ? pageLeft : s.W / 2; // sideways, open, the spine is the screen's centre line
+    const closedLeft = upright ? pageLeft - 10 : r2(s.W / 2 - bcw / 2);
+    const openLeft = upright ? pageLeft - 10 : s.W / 2; // sideways, open, the spine is the screen's centre line
+    const bInset = upright ? 10 : 0; // the page block's left edge inside the book
     // The hinge's perspective grows with the book (8 × its width), so a turning sheet looks the same at every size
     // and never reaches past the screen.
     const persp = 8 * bcw;
@@ -512,25 +581,63 @@ class Component extends DCLogic {
     const landed = (i) => (ps.landed !== null && ps.landed !== undefined ? i < ps.landed : sheetDeg[i] < -90);
     const sheetZ = (i) => (landed(i) ? 3 + i : 20 - i);
     const gch = bch, gTop = bTop;
-    const pgW = bcw - 10, pgH = r2(gch - 20);
+    const pgW = upright ? pw : pw / 2, pgH = ph;
+    // lying shut and still, nothing is in 3D, so Safari paints the strap over the cover by plain stacking order
+    const flat = !playing && !closing && ps.cover === 0 && ps.leaves.every((d) => d === 0);
+    const turn = (deg) => (flat ? 'none' : hinge(deg));
+
+    // Page i of the journal as it stands (its band, marks and writing), for the sheets inside the book.
+    const sheetOf = (d) => {
+      if (d < DAY0 || d > LAST) return null;
+      const id = ymd(d);
+      const e = Component.entries()[id] || { lines: [] };
+      const mk = st.marks[id] || { mood: null, habits: [] };
+      return {
+        month: MONTHS[d.getMonth()],
+        date: WD[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(),
+        today: sameDay(d, TODAY),
+        lines: e.lines.map((x) => ({ t: x })),
+        moods: M.map(([, mid], i) => { const f = mk.mood !== null && mk.mood !== i; return { src: '/_blob/' + mid, op: f ? '0.3' : '1', filter: f ? 'grayscale(1)' : 'none' }; }),
+        habits: H.map(([, hid], i) => { const on = mk.habits.includes(i); return { src: '/_blob/' + hid, bg: on ? '#FFF6C7' : 'transparent', op: on ? '1' : '0.3', filter: on ? 'none' : 'grayscale(1)' }; })
+      };
+    };
+    const dayAt = (n) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + n);
+    // a face shows the left or right half of a day sideways, all of it upright
+    const face = (d, half, extra) => {
+      const sh = d ? sheetOf(d) : null;
+      return Object.assign({ has: !!sh, s: sh || {}, left: half === 'right' ? -pw / 2 : 0, t: 'none', vis: 'visible', shade: 'none' }, extra);
+    };
+    const spineShade = 'linear-gradient(to right, rgba(90,70,20,0.16), rgba(90,70,20,0) 14px)';
+    // the page block: the day that opens (or closes), its right half sideways
+    const sheets = [{ t: 'none', z: 1, faces: [face(day, upright ? 'all' : 'right', { r: upright ? '4px' : '0 4px 4px 0', shade: upright ? 'none' : spineShade })] }];
+    // leaf k (0 turns first) is the day 3 − k before it; sideways its back is the left half of the day after that,
+    // so the last leaf to land is the open page's left half
+    ps.leaves.forEach((deg, k) => {
+      const a = r2(0.16 * Math.abs(Math.sin(deg * Math.PI / 180)));
+      const dim = 'linear-gradient(rgba(60,45,15,' + a + '), rgba(60,45,15,' + a + '))';
+      const over = deg < -90;
+      sheets.push({
+        t: turn(deg), z: sheetZ(k + 1),
+        faces: [
+          face(dayAt(k - 3), upright ? 'all' : 'right', { r: upright ? '4px' : '0 4px 4px 0', vis: over ? 'hidden' : 'visible', shade: dim + ', linear-gradient(to right, rgba(60,50,30,0.1), rgba(60,50,30,0) 30%)' }),
+          face(upright ? null : dayAt(k - 2), 'left', { r: '4px 0 0 4px', t: 'rotateY(180deg)', vis: over ? 'visible' : 'hidden', shade: dim + ', linear-gradient(to left, rgba(60,50,30,0.1), rgba(60,50,30,0) 30%)' })
+        ]
+      });
+    });
+
     const bk = {
       left: closedLeft, top: gTop, cw: bcw, ch: gch, slide: r2((openLeft - closedLeft) * ps.slide), op: playing && st.seq.fade ? 0 : 1,
       blockR: ps.cover === 0 ? '14px' : '4px 14px 14px 4px',
-      pgW, pgH, lfW: pgW - 2, lfH: r2(pgH - 2),
-      coverT: hinge(ps.cover), coverZ: sheetZ(0), coverShade: r2(0.14 * Math.abs(Math.sin(ps.cover * Math.PI / 180))),
-      leaves: ps.leaves.map((deg, i) => {
-        const a = r2(0.16 * Math.abs(Math.sin(deg * Math.PI / 180)));
-        return { t: hinge(deg), z: sheetZ(i + 1), bg: 'linear-gradient(rgba(60,45,15,' + a + '), rgba(60,45,15,' + a + ')), linear-gradient(to right, rgba(60,50,30,0.1), rgba(60,50,30,0) 30%)' };
-      }),
+      inset: bInset, pgW, pgH, sheets,
+      coverT: turn(ps.cover), coverZ: sheetZ(0), coverShade: r2(0.14 * Math.abs(Math.sin(ps.cover * Math.PI / 180))),
+      coverFrontVis: ps.cover < -90 ? 'hidden' : 'visible', coverBackVis: ps.cover < -90 ? 'visible' : 'hidden',
       strapLeft: r2(bcw * 0.857), strapW: r2(bcw * 0.043),
       strapT: ps.strapOff ? 'translateX(' + r2(pgW * 0.22) + 'px) rotate(7deg)' : 'none', strapOp: ps.strapOp,
       // the ribbon runs from just under the top of the page to 10 below the cover (inside the margin); a tug lifts it 16
+      ribbonLeft: bInset + 18,
       ribbonH: r2(gch + 6),
       ribbonT: ps.ribbonAway ? 'translate(' + r2(pgW * 0.35) + 'px, ' + r2(-pgH * 0.12) + 'px) rotate(-24deg)' : 'translateY(' + ps.ribbonY + 'px)',
-      ribbonOp: ps.ribbonAway ? 0 : 1,
-      // its 44 × 64 target overlaps the cover by 54 and ends 10 below it, inside the bottom safe area at every size
-      ribbonBtnTop: r2(gch - 54),
-      canTap: (view === 'closed' || st.shut) && !playing && !closing, open: () => this.startOpen()
+      ribbonOp: ps.ribbonAway ? 0 : 1
     };
 
     const lines = entry.lines.map((x) => ({ t: x }));
@@ -541,11 +648,8 @@ class Component extends DCLogic {
       skipLabel: closing ? 'Skip to the closed book' : 'Skip to the open page',
       skipAnim: () => (closing ? this.finishClose() : this.finishOpen()),
       startClose: () => this.startClose(),
-      // the X: sideways on the desk, centred in the left margin with its bottom level with the book's; upright and
-      // on the iPhone (no desk beside the book) in the page's bottom-left corner. Hidden while the book is shut or moving.
-      xOnDesk: showDay && !playing && !closing && !upright,
-      xOnPage: showDay && !playing && !closing && upright,
-      xLeft: r2((pageLeft - 10 - 44) / 2), xTop: r2(pageTop + ph + 10 - 44),
+      // the X, last in the band's top row: 22 on the iPad, 20 on the iPhone, as on the To Do
+      xIcon: phone ? 20 : 22,
       dayLabel: WD[day.getDay()] + ', ' + day.getDate() + ' ' + MONTHS[day.getMonth()],
       dateText: WD[day.getDay()] + ', ' + pad(day.getDate()) + '/' + pad(day.getMonth() + 1) + '/' + day.getFullYear(),
       isToday: sameDay(day, TODAY),
@@ -574,8 +678,8 @@ class Component extends DCLogic {
       monthName: MONTHS[day.getMonth()],
       calOpen: pop === 'cal', calOpenStr: pop === 'cal' ? 'true' : 'false', calBtnBg: pop === 'cal' ? 'rgba(107,74,31,0.1)' : 'transparent',
       menuOpen: pop === 'menu', menuOpenStr: pop === 'menu' ? 'true' : 'false', menuBtnBg: pop === 'menu' ? 'rgba(107,74,31,0.1)' : 'transparent',
-      // right-aligned under the calendar button (the ⋯ button and a 6 gap to its right); on the phone, 8 in from the screen's left edge
-      calRight: phone ? 36 : 50,
+      // right-aligned under the calendar button (the ⋯ and X buttons and their 6 gaps to its right); on the phone, 8 in from the screen's left edge
+      calRight: phone ? 36 : 100,
       calTitle: MONTHS[cm.m] + ' ' + cm.y, calDays,
       toggleCal: () => this.setState({ pop: pop === 'cal' ? null : 'cal', calMonth: null }),
       toggleMenu: () => this.setState({ pop: pop === 'menu' ? null : 'menu' }),

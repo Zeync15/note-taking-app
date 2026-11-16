@@ -38,7 +38,6 @@
   --goal-card-shadow: 0 1px 3px rgba(40, 35, 25, 0.18);
   --goal-page-shadow: 0 12px 30px rgba(40, 35, 25, 0.18);
   --goal-ring: #e08a2a;
-  --desk-btn-shadow: 0 1px 2px rgba(30, 43, 74, 0.1); /* the journal X on the desk */
   --note-flat-shadow: 0 1px 2px rgba(60, 50, 20, 0.12); /* the To Do note */
   --today-ring: #6b4a1f; /* go-to-date: today */
   --now-mark: #6b4a1f; /* To Do pickers: this week, month, quarter or year */
@@ -51,7 +50,7 @@
     --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
     --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --spread-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); --page-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); --board-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
-    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --desk-btn-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.14); --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --today-ring: #e3c14f; --now-mark: #c9971c; --week-sel-ink: #3a2e0a; --week-sel-out: rgba(58, 46, 10, 0.55);
     color-scheme: dark;
   }
@@ -60,7 +59,7 @@
   --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
     --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --spread-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); --page-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); --board-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
-    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --desk-btn-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.14); --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --today-ring: #e3c14f; --now-mark: #c9971c; --week-sel-ink: #3a2e0a; --week-sel-out: rgba(58, 46, 10, 0.55);
   color-scheme: dark;
 }
@@ -240,7 +239,6 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .bar-side.end { margin-left: auto; }
 .band-bar .icon-btn { color: inherit; }
 .band-bar .icon-btn:hover, .band-bar .icon-btn[aria-expanded='true'] { background: rgba(107, 74, 31, 0.1); }
-.band-bar .pill.honey { background: var(--paper); }
 .band-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 4px; padding-left: 26px; }
 .band-date { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .date { font-size: 21px; font-weight: 700; color: #3a2e0a; white-space: nowrap; }
@@ -301,35 +299,40 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .tb-sep { width: 1px; height: 24px; background: #d9b94a; margin: 0 4px; flex-shrink: 0; }
 
 /* The X that closes the journal: on the desk sideways, in the page's bottom-left corner upright and on the iPhone */
-.close-x { position: absolute; z-index: 6; width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.close-x span { width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.close-x * { pointer-events: none; }
-.close-x.on-page { left: 4px; bottom: 4px; }
-.close-x.on-page span { background: rgba(107, 74, 31, 0.14); color: #6b4a1f; }
-.close-x.on-desk span { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: var(--desk-btn-shadow); color: var(--ui-ink); }
 
 /* The closed book and its opening and closing (BookScene.tsx): the same size as the open page's boards */
 .scene-wrap { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 .scene { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
 .bk { position: absolute; transition: transform 0.9s cubic-bezier(0.35, 0.1, 0.2, 1), opacity 0.25s ease; }
 .bk-block { position: absolute; inset: 0; background: #2a2c49; box-shadow: var(--board-shadow); z-index: 0; }
-/* the page block: its paper edges show on the right */
-.bk-pages { position: absolute; left: 0; z-index: 1; border-radius: 0 4px 4px 0; background-color: #fff3be; background-image: linear-gradient(to right, rgba(90, 70, 20, 0.16), rgba(90, 70, 20, 0) 14px); box-shadow: 1px 0 0 rgba(120, 95, 20, 0.2), 2px 0 0 #f3e6ae, 3px 0 0 rgba(120, 95, 20, 0.2); }
+/* the page block: the open page itself; its paper edges show on the right */
+.bk-pages { position: absolute; z-index: 1; overflow: hidden; border-radius: 0 4px 4px 0; background: var(--paper); box-shadow: 1px 0 0 rgba(120, 95, 20, 0.2), 2px 0 0 #f3e6ae, 3px 0 0 rgba(120, 95, 20, 0.2); }
+.portrait .bk-pages { border-radius: 4px; }
+/* a page of the journal as it stands (JournalPage with `copy`), placed so a sheet shows its half of it */
+.bk-copy { position: absolute; top: 0; pointer-events: none; }
+.bk-copy > .page { position: absolute; inset: 0; }
+.bk-copy .writing { background-position: 0 calc(-1 * var(--sy, 0px)); }
+.bk-copy .writing.paper-dotted { background-position: calc(var(--cell) / 2) calc(var(--cell) / 2 - var(--sy, 0px)); }
 .bk-ribbon { position: absolute; left: 18px; top: 4px; width: 8px; z-index: 15; border-radius: 1px 1px 3px 3px; background: #1b1c22; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transform-origin: top center; transition: transform 0.22s ease, opacity 0.2s; }
-.bk-leaf { position: absolute; left: 0; transform-origin: left center; border-radius: 0 6px 6px 0; background-color: #fff3be; background-image: linear-gradient(to right, rgba(60, 50, 30, 0.1), rgba(60, 50, 30, 0) 30%); box-shadow: 1px 0 0 rgba(120, 95, 20, 0.15); transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1); }
+.bk-leaf { position: absolute; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1); }
+/* each leaf is a page of the days before on the front and, sideways, the left half of the next day on the back */
+.bk-leaf-face { position: absolute; inset: 0; overflow: hidden; border-radius: 0 4px 4px 0; background: var(--paper); box-shadow: 1px 0 0 rgba(120, 95, 20, 0.15); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s linear 0.27s; }
+/* the fold by the spine, on the front only: the back, once landed, is the open page and has none */
+.bk-leaf-face:not(.bk-leaf-back)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(60, 50, 30, 0.12), rgba(60, 50, 30, 0) 18%); pointer-events: none; }
+.bk-leaf-back { border-radius: 4px 0 0 4px; transform: rotateY(180deg); visibility: hidden; }
+.bk-leaf.turned .bk-leaf-face { visibility: hidden; }
+.bk-leaf.turned .bk-leaf-back { visibility: visible; }
 .bk-cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1); }
 /* Safari draws a turning sheet's back face over its front whatever backface-visibility says, so each face also hides
-   itself for the half of the turn it faces away: the printed front until the cover passes upright, the plain inside after */
-.bk-face { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s linear 0.42s; }
+   itself for the half of the turn it faces away: the printed front until the cover passes upright, the plain inside after.
+   The turn's easing passes upright 0.27 s into its 0.85 s. */
+.bk-face { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s linear 0.27s; }
 .bk-face .cover { cursor: default; }
 .bk-cover.turned .bk-face { visibility: hidden; }
 .bk-cover.turned .bk-inside { visibility: visible; }
 .bk-inside { border-radius: 14px 4px 4px 14px; background: #2a2c49; transform: rotateY(180deg); visibility: hidden; box-shadow: inset -10px 0 14px -10px rgba(0, 0, 0, 0.35); }
 /* the elastic strap near the opening edge, 3 beyond the cover top and bottom */
 .bk-strap { position: absolute; top: -3px; bottom: -3px; z-index: 30; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.1), inset -1.5px 0 0 rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3); transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
-.bk-open { position: absolute; inset: 0; z-index: 40; padding: 0; border: none; border-radius: 14px; background: transparent; cursor: pointer; }
-.bk-ribbon-btn { position: absolute; left: 0; width: 44px; height: 64px; z-index: 41; padding: 0; border: none; background: transparent; cursor: pointer; }
-.bk-open:focus:not(:focus-visible), .bk-ribbon-btn:focus:not(:focus-visible) { outline: none; }
 
 /* ─── planner: the note fills the screen, its head carries the period and ‹ ›, horizons sit in a bottom bar ─── */
 .planner { padding-bottom: 0; }
@@ -642,7 +645,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .goal-add input::placeholder { color: #7a6a5c; }
 
 @media (prefers-reduced-motion: reduce) {
-  .band img, .bk, .bk-cover, .bk-face, .bk-leaf, .bk-strap, .bk-ribbon { transition: none !important; }
+  .band img, .bk, .bk-cover, .bk-face, .bk-leaf, .bk-leaf-face, .bk-strap, .bk-ribbon { transition: none !important; }
   /* screens swap with a short crossfade instead of the shelf-to-desk move */
   .view, .app { animation: fade-in 0.15s ease both; }
   .sheet { animation: fade-in 0.15s ease both; }

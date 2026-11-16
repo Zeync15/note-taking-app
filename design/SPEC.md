@@ -18,7 +18,7 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 |---|---|---|
 | Library ("Notebooks") | App start | Library |
 | Daily journal (closed book, then one page per day) | Tap the Ze Yen cover | Daily journal: one page per day; Turning |
-| Overview: Week, Month, Quarter, Year | Its own notebook on the Library (the colour pie), or the month pill in the journal's band | Overview (`Overview*`) |
+| Overview: Week, Month, Quarter, Year | Its own notebook on the Library (the colour pie), or the overview button in the journal's band | Overview (`Overview*`) |
 | Weekly To Do: Week, Month, Quarter, Year | Tap the sticky-note pad | To Do (`Todo*`) |
 | Long term goals: the goals, one goal | Its own notebook on the Library (the trail cover) | Long term goals (`Goals*`) |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
@@ -62,7 +62,7 @@ The **Daily journal cover** is a navy book (`#2A2C49`) with 14 px rounded corner
 
 The **Weekly To Do** is not a book. It is a square sticky-note pad: four notes in the peach, mint, sky and lilac planner colours sit slightly askew underneath, and the top note is the signpost photo with "Weekly" and "To Do" painted on the arms (`public/assets/covers/weekly-todo-note.jpg`), with a faint adhesive strip along its top and a lifted-corner shadow.
 
-Tapping the journal cover moves and grows that cover into the closed book on the journal screen, which waits there for a tap to open (section 5.6). Tapping the pad grows it into the current week's sticky note and peels the signpost note off. The To Do's X (at every size) plays that opening backwards (520 ms): the signpost note flies back onto the note, the horizon bar fades out, and the pad trims to a square and shrinks to its spot on the shelf, then the Library shows. Both use a shared-element transition; see `design/FIXES-01.md` item 6 for timings and implementation.
+Tapping the journal cover moves and grows that cover into the closed book on the journal screen, which opens as soon as it lands (section 5.6). Tapping the pad grows it into the current week's sticky note and peels the signpost note off. The To Do's X (at every size) plays that opening backwards (520 ms): the signpost note flies back onto the note, the horizon bar fades out, and the pad trims to a square and shrinks to its spot on the shelf, then the Library shows. Both use a shared-element transition; see `design/FIXES-01.md` item 6 for timings and implementation.
 
 ## 5. Daily journal
 
@@ -104,36 +104,36 @@ Use `page-flip` in HTML mode with these settings, which were tuned in the protot
 
 ### 5.5 Journal controls
 
-There is no top bar, no back button and no "Saved" indicator. The controls are drawn in black in the top row of the page's band, so they turn with the page: the Pencil toolbar on the left (iPad only; the iPhone has no Pencil), and on the right a honey pill with a bar-chart icon labelled with the current page's month (for example "October") that opens that month's overview, a calendar icon to jump to any date, and a ⋯ menu (paper style and future settings).
+There is no top bar, no back button and no "Saved" indicator. The controls are drawn in black in the top row of the page's band, so they turn with the page: the Pencil toolbar on the left (iPad only; the iPhone has no Pencil), and on the right a bar-chart icon (no month name) that opens the current page's month in the overview, a calendar icon to jump to any date, a ⋯ menu (paper style and future settings), and the X that closes the journal. All four are plain icon buttons.
 
-A small **X** closes the journal with the closing sequence (section 5.7), then shows the Library. Sideways it sits on the desk in the bottom-left corner of the left margin, outside the book, its bottom level with the book's; upright and on the iPhone, where there is no desk beside the book, it sits in the page's bottom-left corner (hidden while the iPhone page is zoomed in). The system's back (an edge swipe, or the browser's back) still returns to the Library, without the animation.
+An **X**, last in the band's top row at every size (after overview, calendar and ⋯), closes the journal with the closing sequence (section 5.7), then shows the Library. It is the same plain X as the To Do's, with no background. The system's back (an edge swipe, or the browser's back) still returns to the Library, without the animation.
 
 ### 5.6 Opening animation (closed book to today)
 
-The book is the **same size closed, opening and open** (16 November 2026): its boards are the open page's boards, so nothing grows or shrinks. Sideways the closed book is half the page wide, centred; as it opens it slides right until its spine is the page's centre line, so its two open halves become the one full page. Upright it is the page's width and the cover swings away off the left edge. Each hinge uses `perspective(8 × the book's width)`, so a turning sheet looks the same at every size.
+The book is the **same size closed, opening and open** (16 November 2026): its boards are the open page's boards, so nothing grows or shrinks. Sideways the closed book is half the page wide plus its outer board, centred; as it opens it slides right until its spine is the page's centre line, so its two open halves become the one full page. Upright it is the page plus its boards and the cover swings away off the left edge. Each hinge uses `perspective(8 × the book's width)`, so a turning sheet looks the same at every size.
 
-Opened from the Library, the closed book comes onto the desk with the strap on and the ribbon's tail hanging below the bottom edge by the spine, and waits. Tapping the cover or the ribbon's tail (a 44 × 64 target) plays this sequence (times from the tap):
+Opened from the Library, the closed book comes onto the desk with the strap on and the ribbon's tail hanging below the bottom edge by the spine, and opens straight away (16 November 2026: no tap). The paper inside is the journal's own, never blank: the page block is the day that opens (its right half sideways), and the three leaves are the three days before it, each showing its band, lines and writing; sideways each leaf's back is the left half of the next day, so the last leaf to land is the open page's left half. The book opens onto the real page. The sequence (times from the moment the book lands, 510 ms after the tap):
 
 | Time | What happens |
 |---|---|
-| 0 to 380 ms | The strap slides off past the right edge (translate right 22% of the page block's width, rotate 7°, fade out) |
-| 330 to 520 ms | The ribbon gets a small tug upward (16 px) and settles (6 px) |
-| 600 ms | The cover turns (0° to −180° around the spine, 850 ms, `cubic-bezier(.35,.1,.2,1)`); sideways the book slides to its open place over 900 ms |
-| 690, 760, 820 ms | Three blank paper leaves riffle over the same way |
-| 930, 1020, 1090, 1150 ms | Each sheet lands on the left stack, above the ones before it (cover first) |
-| 1900 ms | The ribbon lifts out and swings away (translate right and up, rotate −24°, fade); it is put aside, not left in the book |
-| 2260 ms | The live page shows under the book |
-| 2290 to 2560 ms | The book fades away over the open page |
+| 20 to 400 ms | The strap slides off past the right edge (translate right 22% of the page block's width, rotate 7°, fade out) |
+| 140 to 300 ms | The ribbon gets a small tug upward (16 px) and settles (6 px) |
+| 360 ms | The cover turns (0° to −180° around the spine, 850 ms, `cubic-bezier(.35,.1,.2,1)`); sideways the book slides to its open place over 900 ms |
+| 450, 520, 580 ms | The three leaves (the days before) riffle over the same way |
+| 690, 780, 850, 910 ms | Each sheet lands on the left stack, above the ones before it (cover first) |
+| 1450 ms | The ribbon lifts out and swings away (translate right and up, rotate −24°, fade); it is put aside, not left in the book |
+| 1800 ms | The live page shows under the book |
+| 1830 to 2100 ms | The book fades away over the open page, which is the same picture |
 
 Tapping during the animation skips to the end. With reduced motion, fade straight to the open page. Opened any other way (a link to a day, or with reduced motion) the journal opens straight on the page.
 
 ### 5.7 Closing animation
 
-The X plays the opening in reverse at the same size: at 80 ms the ribbon swings back along the spine; the leaves fall back at 600, 660 and 720 ms and the cover at 780 ms, each landing on the right stack once past upright (1025 to 1205 ms); at 640 ms the book slides back to the centre; at 1750 ms the strap goes back on; at 2250 ms the closed book fades where it lies and the Library shows. Skippable by tapping; with reduced motion it is a short fade.
+The X plays the opening in reverse at the same size, starting from the page as it is (same day, same scroll), so nothing on the page disappears: at 80 ms the ribbon swings back along the spine; the leaves fall back at 600, 660 and 720 ms and the cover at 780 ms, each landing on the right stack once past upright (1025 to 1205 ms); at 640 ms the book slides back to the centre; at 1750 ms the strap goes back on; at 2250 ms the closed book fades where it lies and the Library shows. Skippable by tapping; with reduced motion it is a short fade.
 
 ## 6. Overview
 
-Overview is its own notebook (path `/overview/<range>`), opened from the Library or from the journal's month pill. Four screens with the same two-page layout. There is no title bar and no back button: the top of the screen is one row (60 tall): in landscape the period navigator ("‹ October 2026 ›") is centred and the Week · Month · Quarter · Year switcher is right-aligned (three-column grid); in portrait the navigator is on the left and the switcher on the right. The arrows step through periods from the one containing 1 October 2026 up to the current one, are dimmed and inert at either end, and every number on the screen recomputes for the chosen period using only the days from the journal start up to today. In portrait, Mood sits above Habits, each full width. The left page is **Mood**, the right page is **Habits**; their bands say only that, with no period subtitle. The pages fill all the height below the controls row (16 px bottom margin) and nothing is clipped; if content is still too tall, the page body scrolls inside the page. Everything is derived from the daily entries; there is nothing extra to fill in. Days before 1 October 2026 and days after today are shown as faded or outlined, never as "missed".
+Overview is its own notebook (path `/overview/<range>`), opened from the Library or from the journal's overview button. Four screens with the same two-page layout. There is no title bar and no back button: the top of the screen is one row (60 tall): in landscape the period navigator ("‹ October 2026 ›") is centred and the Week · Month · Quarter · Year switcher is right-aligned (three-column grid); in portrait the navigator is on the left and the switcher on the right. The arrows step through periods from the one containing 1 October 2026 up to the current one, are dimmed and inert at either end, and every number on the screen recomputes for the chosen period using only the days from the journal start up to today. In portrait, Mood sits above Habits, each full width. The left page is **Mood**, the right page is **Habits**; their bands say only that, with no period subtitle. The pages fill all the height below the controls row (16 px bottom margin) and nothing is clipped; if content is still too tall, the page body scrolls inside the page. Everything is derived from the daily entries; there is nothing extra to fill in. Days before 1 October 2026 and days after today are shown as faded or outlined, never as "missed".
 
 **Week** (Monday to Sunday). Mood: seven columns, each with weekday, date and the picked emoji in a white circle; a skipped day is a dashed empty circle; today has a brown ring and tag; then a "Mood mix" list with a bar per mood plus "Not logged", counted in days; then a button for the first empty past day ("Thursday 22/10 is still empty, fill it in") that opens that page. Habits: a progress ring (done check-ins over habits × days so far), a "Best: …" and "Needs love: …" line, and a grid of habits × seven days with honey ticks and a per-row count such as 4/7.
 

@@ -57,19 +57,19 @@ Sizes are on the real devices, after the safe areas (62 top and 34 bottom on the
 **The yellow band runs across the whole page.**
 
 - **Top row, left:** the Pencil tools (pen, highlighter, eraser, lasso), a divider, undo and redo. There is no back button.
-- **Top row, right:** the month button, calendar and ⋯ menu.
+- **Top row, right:** overview (its bar-chart icon only, no month name), calendar, ⋯ menu and the close X, in that order at every size. All four are plain 44 × 44 icon buttons with no background.
 - **Second row:** the date (with a Today tag on today). Sideways, the five moods, a divider and the five habits sit at its right, 44 each.
 - **Upright:** the moods and habits drop to their own row, 52 each, on the iPad; on the iPhone the moods take one row and the habits another, 52 each.
 
 Band heights: 122 sideways, 178 on the iPad upright, 230 on the iPhone.
 
-**The iPhone reads; the iPad writes.** An iPhone has no Apple Pencil and only the Pencil writes, so the phone has no Pencil tools and no undo or redo: its top row has the month button, calendar and ⋯ on the right and nothing on the left. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad.
+**The iPhone reads; the iPad writes.** An iPhone has no Apple Pencil and only the Pencil writes, so the phone has no Pencil tools and no undo or redo: its top row has overview, calendar, ⋯ and X on the right and nothing on the left. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad.
 
 **Turning.** A finger swipe turns the whole page over, sideways as well as upright; there is no half-page leaf.
 
-**The book is the same size closed, opening and open.** Its boards are the open page's boards (10 beyond the page on every side), so nothing grows or shrinks. Sideways it is half the open page's width (534 × 748 on the iPad), centred: as it opens the cover swings to the left while the book slides right until its spine is the page's centre line, so its two open halves become the one full page. Upright it is the page's width and its height plus the boards (788 × 1124 on the iPad, 370 × 766 on the iPhone), and the cover swings away off the left edge. Opened from the Library it waits for a tap on the cover or the ribbon's tail. The canvas section "Opening the journal" shows the frames (closed, strap off, cover turning, pages riffling), with the timings from `SPEC.md`.
+**The book is the same size closed, opening and open.** Its boards are the open page's boards (10 beyond the page on every side), so nothing grows or shrinks. Sideways it is half the open page's width plus its outer board (544 × 748 on the iPad), centred: as it opens the cover swings to the left while the book slides right until its spine is the page's centre line, so its two open halves become the one full page. Upright it is the page plus its boards (808 × 1124 on the iPad, 390 × 766 on the iPhone), and the cover swings away off the left edge. Opened from the Library it opens as soon as it lands, onto the real page: the paper inside is the journal's own days, never blank. The canvas section "Opening the journal" shows the frames (closed, strap off, cover turning, pages riffling), with the timings from `SPEC.md`.
 
-**Closing.** A small X (a 26 circle in a 44 × 44 target) plays the closing sequence, then shows the Library. Sideways it sits on the desk, outside the book, in the bottom-left corner of the left margin: centred in the 46 between the screen edge and the boards, its bottom level with the book's. Upright and on the iPhone it sits in the page's bottom-left corner, 4 in from each edge, and hides while the iPhone page is zoomed in (the 250% pill and its hint take that space).
+**Closing.** The X, last in the band's top row at every size, plays the closing sequence, then shows the Library. It is the same plain X as the To Do's: in the band's ink with no background, 22 on the iPad and 20 on the iPhone, in a 44 × 44 target. Nothing sits on the desk or in the page's corners.
 
 **Dark mode** (the canvas default): the desk and the popovers go dark; the paper, the band, its controls and the cover keep their colours.
 
@@ -79,7 +79,7 @@ Both open as a popover hanging below their button, right-aligned to it, and neve
 
 ## Overview
 
-Path `/overview/week`, `month`, `quarter` or `year`. Overview is its own notebook on the Library, and the journal's month pill opens it too. There is no title bar and no back button (the system's back returns to where it was opened from): the top of the screen is the controls row, 60 tall: ‹ period › and the Week / Month / Quarter / Year switch. Then two pages, Mood and Habits, each with its own yellow band.
+Path `/overview/week`, `month`, `quarter` or `year`. Overview is its own notebook on the Library, and the journal's overview button (top row) opens it too. There is no title bar and no back button (the system's back returns to where it was opened from): the top of the screen is the controls row, 60 tall: ‹ period › and the Week / Month / Quarter / Year switch. Then two pages, Mood and Habits, each with its own yellow band.
 
 | Size | Controls row | Pages |
 |---|---|---|
