@@ -48,13 +48,12 @@ async function open(page, selector, appears) {
 
 /**
  * Opened from the Library, the journal comes onto the desk as a closed book and
- * waits there for a tap, so it can be captured lying shut once the move from
- * the shelf has finished.
+ * opens as soon as it lands (510 ms), so it is captured lying shut just before.
  */
 async function closedBook(page) {
   await page.locator('.book-journal').click();
   await page.locator('.scene .bk').waitFor({ state: 'attached', timeout: 10000 });
-  await page.waitForTimeout(1200); // the move from the shelf finishes
+  await page.waitForTimeout(470); // the move from the shelf has all but finished, and the strap is still on
   return { held: true };
 }
 

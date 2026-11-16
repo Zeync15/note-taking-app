@@ -1,9 +1,9 @@
-import { createContext, memo, useContext, useRef, type ReactNode } from 'react';
+import { createContext, memo, useContext, useRef, type CSSProperties, type ReactNode } from 'react';
 import { journal, useStore } from '@/lib/stores';
 import { bandDate, dayAt, WEEKDAYS, MONTHS, ymd } from '@/lib/dates';
 import { MOODS, iconSrc } from '@/lib/assets';
 import { useScrollIndicator } from '@/lib/scroll';
-import { InkCanvas } from './InkCanvas';
+import { InkCanvas, InkSnapshot } from './InkCanvas';
 
 /**
  * One page per day, at every size (decided 16 November 2026): index 0 is the
@@ -19,14 +19,12 @@ export const ZOOM = 2.5;
 
 /**
  * What each page draws besides its own day: the controls in the band's top row
- * (`left`: the Pencil tools; `right`: month, calendar and ⋯), the close X in the
- * page's bottom-left corner when there is no desk beside the book (upright and on
- * the iPhone), and the zoom state of the day in view.
+ * (`left`: the Pencil tools; `right`: overview, calendar, ⋯ and the close X), and
+ * the zoom state of the day in view.
  */
 export const BarContext = createContext<{
   left: ReactNode;
   right: ReactNode;
-  close: ReactNode;
   zoomedDay: number | null;
   onUnzoom: () => void;
 } | null>(null);
@@ -89,9 +87,24 @@ function Trackers({ day, live }: { day: string; live: boolean }) {
 /**
  * Contents of one book page: the yellow band across the whole page (controls on
  * the top row; the date, mood and habits under them), then the day's writing.
- * Far-away pages render as plain paper.
+ * Far-away pages render as plain paper. A `copy` is the page drawn still, for the
+ * opening and closing book: its writing scrolled down by `sy`, as the live page was.
  */
-export const JournalPage = memo(function JournalPage({ index, nDays, todayIndex, live, near }: { index: number; nDays: number; todayIndex: number; live: boolean; near: boolean }) {
+export const JournalPage = memo(function JournalPage({
+  index,
+  nDays,
+  todayIndex,
+  live,
+  near,
+  copy,
+}: {
+  index: number;
+  nDays: number;
+  todayIndex: number;
+  live: boolean;
+  near: boolean;
+  copy?: { sy: number };
+}) {
   useStore(journal);
   const bar = useContext(BarContext);
   const writingRef = useRef<HTMLDivElement>(null);
@@ -123,8 +136,13 @@ export const JournalPage = memo(function JournalPage({ index, nDays, todayIndex,
         </div>
       </div>
       <div className="writing-wrap">
-        <div ref={writingRef} className={'writing paper-' + journal.settings.paper_style + (zoomed ? ' zoomed' : '')} data-day={day}>
-          {near && <InkCanvas day={day} live={live} />}
+        <div
+          ref={writingRef}
+          className={'writing paper-' + journal.settings.paper_style + (zoomed ? ' zoomed' : '')}
+          data-day={copy ? undefined : day}
+          style={copy ? ({ '--sy': copy.sy + 'px' } as CSSProperties) : undefined}
+        >
+          {near && (copy ? <InkSnapshot day={day} sy={copy.sy} /> : <InkCanvas day={day} live={live} />)}
         </div>
         {zoomed && (
           <div className="zoom-bar">
@@ -139,8 +157,6 @@ export const JournalPage = memo(function JournalPage({ index, nDays, todayIndex,
           </div>
         )}
       </div>
-      {/* zoomed, the 250% pill fits the page again and the X would sit under its hint, so it waits */}
-      {live && near && !zoomed && bar?.close}
     </div>
   );
 });

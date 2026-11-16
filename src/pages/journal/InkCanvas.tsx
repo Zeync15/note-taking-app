@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { journal, useStore } from '@/lib/stores';
 import type { InkPoint, Stroke } from '@/lib/types';
 import { Trash } from '@/components/Icons';
@@ -246,6 +246,36 @@ export function InkCanvas({ day, live }: { day: string; live: boolean }) {
           </button>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * The ink of one day as it stands, for the copies of pages inside the opening and
+ * closing book: only the part of the writing area in view (scrolled down by `sy`),
+ * so a copy costs a screen's worth of canvas rather than the whole ink layer.
+ */
+export function InkSnapshot({ day, sy }: { day: string; sy: number }) {
+  useStore(journal);
+  const strokes = journal.get(day).strokes;
+  const cvRef = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const cv = cvRef.current;
+    if (!cv) return;
+    const cw = cv.clientWidth;
+    const ch = cv.clientHeight;
+    if (!cw || !ch) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    const ctx = cv.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -sy * dpr);
+    const w = cw / 2;
+    strokes.forEach((s) => drawStroke(ctx, s, w, w * INK_BOX, true));
+  }, [strokes, sy]);
+  return (
+    <div className="ink">
+      <canvas ref={cvRef} />
     </div>
   );
 }

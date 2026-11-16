@@ -37,7 +37,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 18,
-      "title": "iPad sideways: Opening the journal, 1 · closed",
+      "title": "iPad sideways: Opening the journal, 1 · closed, opens by itself",
       "w": 1180,
       "x": 0,
       "y": 10262
@@ -47,7 +47,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 18,
-      "title": "iPad upright: Opening the journal, 1 · closed",
+      "title": "iPad upright: Opening the journal, 1 · closed, opens by itself",
       "w": 820,
       "x": 0,
       "y": 8962
@@ -57,7 +57,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 36,
-      "title": "iPhone: Opening the journal, 1 · closed",
+      "title": "iPhone: Opening the journal, 1 · closed, opens by itself",
       "w": 402,
       "x": 0,
       "y": 7968
@@ -1198,7 +1198,7 @@
       "x": 3300,
       "y": 7968,
       "page": "design",
-      "text": "The book is the same size closed, while it opens and once open (decided 16 November 2026): its cover and boards are the open page's, so nothing grows or shrinks. Sideways the closed book is half the open page wide: the cover swings open to the left while the book slides right, so its two open halves become the one full page. Upright it is the page's width and the cover swings away off the left edge. Read each row left to right: closed, strap off, cover turning, leaves riffling, then the open page (the last frame is the Daily journal board above). Tap the closed book in Play to watch it open."
+      "text": "The book is the same size closed, while it opens and once open: its cover and boards are the open page’s, so nothing grows, shrinks or jumps. Sideways the closed book is half the open page wide plus its outer board: the cover swings open to the left while the book slides right, so its two open halves become the one full page. Upright it is the page plus its boards and the cover swings away off the left edge. There is no tap: the book opens by itself as soon as it lands from the Library. The paper inside is the journal’s own (decided 16 November 2026): the page underneath is today, the three leaves that riffle past are the three days before it, and the last leaf lands as today’s left half, so the book opens onto the real page and closes from it with nothing going blank. Read each row left to right: closed, strap off, cover turning, leaves riffling, then the open page (the Daily journal board above). In Play the closed board opens by itself; the X closes it, and it opens again a moment later."
     },
     "secLibrary": {
       "kind": "title1",

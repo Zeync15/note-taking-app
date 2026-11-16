@@ -8,7 +8,7 @@ import { flushAll } from '@/lib/save';
 import { isPhone, shelfRects, usePhone } from '@/lib/viewport';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
-import { BarChart, Calendar } from '@/components/Icons';
+import { BarChart, Calendar, Close } from '@/components/Icons';
 import { BarContext, JournalPage, ZOOM, dayOfPage, firstPageOf, pageClass, pageCount } from './JournalPage';
 import { InkToolbar } from './InkToolbar';
 import { BookScene, type BookGeom } from './BookScene';
@@ -290,19 +290,6 @@ function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
   };
 }
 
-/** The small X that closes the journal. */
-function CloseX({ onClose, onDesk, style }: { onClose: () => void; onDesk: boolean; style?: CSSProperties }) {
-  return (
-    <button type="button" className={'close-x' + (onDesk ? ' on-desk' : ' on-page')} aria-label="Close the journal" style={style} onClick={onClose}>
-      <span>
-        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </span>
-    </button>
-  );
-}
-
 export default function Journal() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -317,11 +304,13 @@ export default function Journal() {
   const total = pageCount(nDays);
   const requested = parseYmd(params.get('day'));
   const startIndex = requested ? firstPageOf(Math.min(Math.max(dayIndex(requested), 1), nDays)) : todayPage;
-  // Opened from the Library, the closed book comes onto the desk and waits for a tap; otherwise it opens straight away.
+  // Opened from the Library, the closed book comes onto the desk and opens; otherwise the page shows straight away.
   const fromShelf = !!(location.state as { animate?: boolean } | null)?.animate && !requested && !reducedMotion();
 
   const [phase, setPhase] = useState<Phase>(fromShelf ? 'closed' : 'open');
   const [scene, setScene] = useState<'opening' | 'closing' | null>(fromShelf ? 'opening' : null);
+  // the live book is hidden while the closed book, or one with its leaves turning, lies over it
+  const [hostHidden, setHostHidden] = useState(fromShelf);
   const [cur, setCur] = useState(startIndex);
   const curRef = useRef(startIndex);
   curRef.current = cur;
@@ -470,6 +459,7 @@ export default function Journal() {
 
   const startClose = () => {
     if (scene) return;
+    copyScroll.current = {};
     measure();
     setZoomedDay(null);
     flushAll();
@@ -480,6 +470,24 @@ export default function Journal() {
   // The system's back (edge swipe, or the browser's back) still returns to the Library, without the closing.
   // Save anything still waiting as soon as the screen goes.
   useEffect(() => () => flushAll(), []);
+
+  // The pages inside the opening and closing book are the journal's own, drawn still, scrolled as the live ones are.
+  const copyScroll = useRef<Record<number, number>>({});
+  const scrollOf = (i: number) => {
+    if (copyScroll.current[i] === undefined) {
+      const area = i >= 1 && i <= nDays ? hostRef.current?.querySelector<HTMLElement>(`.writing[data-day="${ymd(dayAt(i))}"]`) : null;
+      copyScroll.current[i] = area && !area.classList.contains('zoomed') ? area.scrollTop : 0;
+    }
+    return copyScroll.current[i];
+  };
+  const pageCopy = (i: number) =>
+    i < 0 || i >= total ? (
+      <div className="page" />
+    ) : (
+      <div className={pageClass(i)}>
+        <JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live={false} near copy={{ sy: scrollOf(i) }} />
+      </div>
+    );
 
   const upright = layout ? layout.upright : false;
   const curDay = dayAt(Math.max(1, Math.min(dayOfPage(cur), nDays)));
@@ -498,9 +506,8 @@ export default function Journal() {
     left: <>{!phone && <InkToolbar fallbackDay={ymd(curDay)} />}</>,
     right: (
       <>
-        <button className="pill honey" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
-          <BarChart size={18} />
-          {MONTHS[curDay.getMonth()]}
+        <button className="icon-btn" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
+          <BarChart />
         </button>
         <Popover trigger={<Calendar />} label="Go to date">
           {(close) => (
@@ -529,52 +536,51 @@ export default function Journal() {
           )}
         </Popover>
         <SettingsMenu paper />
+        {/* the same plain X as the To Do, last in the row at every size: it plays the closing, then the Library */}
+        <button className="icon-btn" type="button" aria-label="Close the journal" onClick={startClose}>
+          <Close size={phone ? 20 : 22} strokeWidth={2.2} />
+        </button>
       </>
     ),
-    // upright and on the iPhone there is no desk beside the book, so the X sits in the page's bottom-left corner
-    close: upright ? <CloseX onClose={startClose} onDesk={false} /> : null,
     zoomedDay,
     onUnzoom: () => setZoomedDay(null),
   };
 
-  // Sideways, the X sits on the desk in the bottom-left corner of the left margin, its bottom level with the book's.
-  const deskX =
-    layout && !upright
-      ? { left: ((layout.sw - layout.pw) / 2 - 10 - 44) / 2, top: (layout.sh - layout.ph) / 2 + layout.ph + 10 - 44 }
-      : null;
-
   return (
     <div className={'app journal' + (upright ? ' portrait' : '') + (phone ? ' phone' : '')} style={scale}>
       <main className="stage" ref={stageRef}>
-        <div ref={hostRef} className={'book-host' + (phase !== 'open' ? ' closed' : '')} style={layout ? { width: layout.pw, height: layout.ph } : undefined}>
+        <div ref={hostRef} className={'book-host' + (hostHidden ? ' closed' : '')} style={layout ? { width: layout.pw, height: layout.ph } : undefined}>
           {/* the navy cover boards showing around the open page */}
           <div className="boards" aria-hidden="true" />
         </div>
-        {deskX && phase === 'open' && !scene && <CloseX onClose={startClose} onDesk style={deskX} />}
       </main>
       <BarContext.Provider value={bar}>
         {pages.map((el, i) =>
           createPortal(<JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live={phase === 'open'} near={Math.abs(i - cur) <= 3} />, el, 'p' + i),
         )}
+        {geom && scene && (
+          <div className="scene-wrap">
+            <BookScene
+              key={scene}
+              geom={geom}
+              start={scene === 'closing' ? 'open' : 'closed'}
+              index={scene === 'closing' ? cur : startIndex}
+              page={pageCopy}
+              shelf={scene === 'opening' ? shelfRects.journal : undefined}
+              onUnder={() => {
+                if (scene !== 'opening') return;
+                pfRef.current?.turnToPage(startIndex);
+                setCur(startIndex);
+                setPhase('open');
+                setHostHidden(false);
+              }}
+              onLift={() => setHostHidden(true)}
+              onOpened={() => setScene(null)}
+              onClosed={() => navigate('/', { state: { back: 'journal' } })}
+            />
+          </div>
+        )}
       </BarContext.Provider>
-      {geom && scene && (
-        <div className="scene-wrap">
-          <BookScene
-            key={scene}
-            geom={geom}
-            start={scene === 'closing' ? 'open' : 'closed'}
-            shelf={scene === 'opening' ? shelfRects.journal : undefined}
-            onUnder={() => {
-              if (scene !== 'opening') return;
-              pfRef.current?.turnToPage(startIndex);
-              setCur(startIndex);
-              setPhase('open');
-            }}
-            onOpened={() => setScene(null)}
-            onClosed={() => navigate('/', { state: { back: 'journal' } })}
-          />
-        </div>
-      )}
     </div>
   );
 }

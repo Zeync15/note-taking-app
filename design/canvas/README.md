@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 16 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794843796-05a9). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 17 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794844901-4c50). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -35,7 +35,7 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | Journal, pinch-zoomed | `Journal-zoom-phone` | | |
 | Journal, go to date | `Journal-calendar-phone` | `Journal-calendar-ipadV` | `Journal-calendar-ipadH` |
 | Journal, settings menu | `Journal-menu-phone` | `Journal-menu-ipadV` | `Journal-menu-ipadH` |
-| Opening the journal, 1 · closed (tap to play the opening) | `Journal-closed-phone` | `Journal-closed-ipadV` | `Journal-closed-ipadH` |
+| Opening the journal, 1 · closed, opens by itself | `Journal-closed-phone` | `Journal-closed-ipadV` | `Journal-closed-ipadH` |
 | Opening the journal, 2 · strap off | `Journal-open-strap-phone` | `Journal-open-strap-ipadV` | `Journal-open-strap-ipadH` |
 | Opening the journal, 3 · cover turning | `Journal-open-cover-phone` | `Journal-open-cover-ipadV` | `Journal-open-cover-ipadH` |
 | Opening the journal, 4 · pages riffling | `Journal-open-riffle-phone` | `Journal-open-riffle-ipadV` | `Journal-open-riffle-ipadH` |
