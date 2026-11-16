@@ -1,7 +1,7 @@
 // Every screen and state the audit captures. `path` is opened fresh each time;
 // `ready` is a selector that must be visible; `after` runs extra steps (opening
 // a menu, for example) and may return { note, held, cleanup, skip }.
-import { EMPTY_WEEK_DAY, FILLED_DAY, FIXED_TIME } from './seed.mjs';
+import { EMPTY_WEEK_DAY, FILLED_DAY } from './seed.mjs';
 
 const JOURNAL_READY = '.book-host:not(.closed) .page-inner';
 
@@ -47,16 +47,15 @@ async function open(page, selector, appears) {
 }
 
 /**
- * The closed book only shows for a moment while the journal opens from the
- * Library. Pausing the page clock holds the opening sequence (it runs on
- * timers), so the book can be captured lying shut on the desk.
+ * Opened from the Library, the journal comes onto the desk as a closed book and
+ * waits there for a tap, so it can be captured lying shut once the move from
+ * the shelf has finished.
  */
 async function closedBook(page) {
   await page.locator('.book-journal').click();
-  await page.locator('.scene .group').waitFor({ state: 'attached', timeout: 10000 });
-  await page.clock.pauseAt(new Date(FIXED_TIME.getTime() + 30 * 60_000));
-  await page.waitForTimeout(1200); // real time: the move from the shelf finishes
-  return { held: true, cleanup: () => page.clock.resume() };
+  await page.locator('.scene .bk').waitFor({ state: 'attached', timeout: 10000 });
+  await page.waitForTimeout(1200); // the move from the shelf finishes
+  return { held: true };
 }
 
 /**

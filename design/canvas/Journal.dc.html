@@ -188,11 +188,30 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
             </div>
           </sc-if>
         </div>
+
+        <!-- upright and on the iPhone there is no desk beside the book, so the X sits in the page's bottom-left corner -->
+        <sc-if value="{{xOnPage}}" hint-placeholder-val="{{ false }}">
+          <button type="button" aria-label="Close the journal" onClick="{{startClose}}" style="position: absolute; left: 4px; bottom: 4px; z-index: 6; width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <span style="width: 26px; height: 26px; border-radius: 13px; background: rgba(107,74,31,0.14); color: #6B4A1F; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </span>
+          </button>
+        </sc-if>
       </section>
     </div>
   </sc-if>
 
-  <!-- ─── the closed book and its opening: the navy book keeps its own 530:660 shape at every size ─── -->
+  <!-- close, sideways: a small X on the desk, outside the book, in the bottom-left corner of the left margin
+       (a 44 × 44 target, its bottom level with the book's). It plays the closing sequence, then the Library. -->
+  <sc-if value="{{xOnDesk}}" hint-placeholder-val="{{ true }}">
+    <button type="button" aria-label="Close the journal" onClick="{{startClose}}" style="position: absolute; left: {{xLeft}}px; top: {{xTop}}px; z-index: 6; width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <span style="width: 26px; height: 26px; border-radius: 13px; background: {{t.segBg}}; box-shadow: {{t.pillShadow}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </span>
+    </button>
+  </sc-if>
+
+  <!-- ─── the closed book and its opening: the book is the same size closed, opening and open (16 November 2026) ─── -->
   <!-- the box is the cover; its left edge is the spine. Sideways the book slides from the desk's centre until the spine sits on the screen's centre line -->
   <sc-if value="{{showBook}}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; left: {{bk.left}}px; top: {{bk.top}}px; width: {{bk.cw}}px; height: {{bk.ch}}px; transform: translateX({{bk.slide}}px); opacity: {{bk.op}}; transition: transform 0.9s cubic-bezier(0.35, 0.1, 0.2, 1), opacity 0.25s ease, top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)">
@@ -228,20 +247,20 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
     </div>
   </sc-if>
 
-  <!-- while it opens, a tap anywhere skips to the open page -->
-  <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
-    <button type="button" aria-label="Skip to the open page" onClick="{{skipOpen}}" style="position: absolute; left: 0; top: 0; width: {{W}}px; height: {{H}}px; z-index: 70; padding: 0; border: none; background: transparent; cursor: pointer"></button>
+  <!-- while it opens or closes, a tap anywhere skips to the end -->
+  <sc-if value="{{animating}}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="{{skipLabel}}" onClick="{{skipAnim}}" style="position: absolute; left: 0; top: 0; width: {{W}}px; height: {{H}}px; z-index: 70; padding: 0; border: none; background: transparent; cursor: pointer"></button>
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"view":{"editor":"enum","options":["day","calendar","menu","closed","opening","zoom"],"default":"day"},"step":{"editor":"enum","options":["strap","cover","riffle","grow"],"default":"strap"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"view":{"editor":"enum","options":["day","calendar","menu","closed","opening","zoom"],"default":"day"},"step":{"editor":"enum","options":["strap","cover","riffle"],"default":"strap"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     const marks = {};
     const E = Component.entries();
     Object.keys(E).forEach((k) => { marks[k] = { mood: E[k].mood, habits: E[k].habits.slice() }; });
-    this.state = { pop: undefined, zoom: undefined, day: null, calMonth: null, paper: 'lined', tool: 'pen', marks, seq: null, opened: false };
+    this.state = { pop: undefined, zoom: undefined, day: null, calMonth: null, paper: 'lined', tool: 'pen', marks, seq: null, opened: false, cseq: null, shut: false };
     this._timers = [];
     this._seq = null;
   }
@@ -249,7 +268,7 @@ class Component extends DCLogic {
   componentDidUpdate(prev) {
     if (prev.view !== this.props.view || prev.size !== this.props.size) {
       this.stopTimers();
-      this.setState({ pop: undefined, zoom: undefined, day: null, calMonth: null, seq: null, opened: false });
+      this.setState({ pop: undefined, zoom: undefined, day: null, calMonth: null, seq: null, opened: false, cseq: null, shut: false });
     }
   }
 
@@ -274,8 +293,7 @@ class Component extends DCLogic {
       // sideways the turned leaves land on the cover's inside, on the left; upright they swing off the screen's left edge
       riffle: { slide: 1, cover: -180, leaves: upright ? [-150, -72, -28] : [-155, -100, -40], strapOff: true, strapOp: 0, ribbonY: -6 }
     };
-    P.grow = Object.assign({}, P.riffle, { leaves: [-180, -180, -180], grow: 0.5 });
-    return Object.assign({ ribbonAway: false, landed: null, grow: 0 }, P[step] || P.closed);
+    return Object.assign({ ribbonAway: false, landed: null }, P[step] || P.closed);
   }
 
   // Tap the closed cover or the ribbon: strap, ribbon tug, cover, three leaves, ribbon put aside, then the open page.
@@ -301,8 +319,6 @@ class Component extends DCLogic {
     [690, 760, 820].forEach((ms, i) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = -180; set({ leaves: lv }); }));
     // once past upright, each sheet lands on top of the ones before it
     [930, 1020, 1090, 1150].forEach((ms, i) => later(ms, () => set({ landed: i + 1 })));
-    // the open book is shorter than the page: once the last leaf has landed it grows smoothly to the page's height
-    later(1700, () => set({ grow: 1 }));
     later(1900, () => set({ ribbonAway: true }));
     later(2260, () => set({ under: true }));
     later(2290, () => set({ fade: true }));
@@ -311,7 +327,35 @@ class Component extends DCLogic {
 
   finishOpen() {
     this.stopTimers();
-    this.setState({ seq: null, opened: true });
+    this.setState({ seq: null, opened: true, shut: false });
+  }
+
+  // The X: the original closing sequence (SPEC 5.7), the opening in reverse at the same size. The open book is
+  // already the closed book's size, so nothing shrinks: the ribbon swings back, the leaves and then the cover fall
+  // back over, the book slides back to the centre, and the strap goes back on. In the app the Library follows.
+  startClose() {
+    if (this._seq) return;
+    const upright = (this.props.size || 'ipadH') !== 'ipadH';
+    const set = (p) => { this._seq = Object.assign({}, this._seq, p); this.setState({ cseq: this._seq }); };
+    const later = (ms, fn) => this._timers.push(setTimeout(fn, ms));
+    this._seq = Object.assign(Component.pose('riffle', upright), { leaves: [-180, -180, -180], cover: -180, slide: 1, ribbonAway: true, landed: 4, under: true });
+    this.setState({ cseq: this._seq, pop: undefined, zoom: undefined });
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { later(200, () => this.finishClose()); return; }
+    later(80, () => set({ ribbonAway: false, ribbonY: -6 }));
+    later(300, () => set({ under: false }));
+    // the last leaf to land falls back first, the cover last; each lands on the right stack once past upright
+    [[2, 600], [1, 660], [0, 720]].forEach(([i, ms]) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = 0; set({ leaves: lv }); }));
+    later(780, () => set({ cover: 0 }));
+    [1025, 1085, 1145, 1205].forEach((ms, k) => later(ms, () => set({ landed: 3 - k })));
+    later(640, () => set({ slide: 0 }));
+    later(1750, () => set({ strapOff: false, strapOp: 1, ribbonY: 0 }));
+    later(2250, () => this.finishClose());
+  }
+
+  finishClose() {
+    this.stopTimers();
+    this.setState({ cseq: null, shut: true, opened: false });
   }
 
   // What has been written, and the mood and habits ticked, on a few days before today.
@@ -444,32 +488,30 @@ class Component extends DCLogic {
     }
     const shiftMonth = (n) => { const d = new Date(cm.y, cm.m + n, 1); this.setState({ calMonth: { y: d.getFullYear(), m: d.getMonth() } }); };
 
-    // The closed book keeps the book's own 530:660 shape at every size; it never takes the open page's shape.
-    // Sideways it is half the open page wide: open, its two halves are the one full page. Upright it is the page's width.
-    // It is centred on the open page's centre (the middle of the safe area). Its left edge is the spine.
+    // The book is the same size closed, while it opens and open: its boards are the open page's boards (10 beyond
+    // the page at the top and bottom), so nothing grows or shrinks. Sideways it is half the open page wide: open, its
+    // two halves are the one full page. Upright it is the page's width. Its left edge is the spine.
     const upright = size !== 'ipadH';
     const bcw = upright ? pw : pw / 2;
-    const bch = r2(bcw * 660 / 530);
-    const bTop = r2(pageTop + ph / 2 - bch / 2);
+    const bch = ph + 20;
+    const bTop = pageTop - 10;
     const closedLeft = upright ? pageLeft : r2((s.W - bcw) / 2);
     const openLeft = upright ? pageLeft : s.W / 2; // sideways, open, the spine is the screen's centre line
     // The hinge's perspective grows with the book (8 × its width), so a turning sheet looks the same at every size
     // and never reaches past the screen.
     const persp = 8 * bcw;
     const hinge = (deg) => 'perspective(' + persp + 'px) rotateY(' + deg + 'deg)';
-    const playing = view === 'closed' && !!st.seq && !st.opened;
-    const showBook = (view === 'closed' && !st.opened) || view === 'opening';
-    const showDay = !showBook || (playing && st.seq.under);
-    const step = ['strap', 'cover', 'riffle', 'grow'].includes(this.props.step) ? this.props.step : 'strap';
-    const ps = view === 'opening' ? Component.pose(step, upright) : playing ? st.seq : Component.pose('closed', upright);
+    const playing = !!st.seq;
+    const closing = !!st.cseq;
+    const showBook = playing || closing || st.shut || (view === 'closed' && !st.opened) || view === 'opening';
+    const showDay = !showBook || (playing && st.seq.under) || (closing && st.cseq.under);
+    const step = ['strap', 'cover', 'riffle'].includes(this.props.step) ? this.props.step : 'strap';
+    const ps = closing ? st.cseq : playing ? st.seq : view === 'opening' && !st.shut ? Component.pose(step, upright) : Component.pose('closed', upright);
     // a sheet past upright lands on the left stack, above the ones that landed before it (cover first)
     const sheetDeg = [ps.cover].concat(ps.leaves);
     const landed = (i) => (ps.landed !== null && ps.landed !== undefined ? i < ps.landed : sheetDeg[i] < -90);
     const sheetZ = (i) => (landed(i) ? 3 + i : 20 - i);
-    // grow 0 is the book's own height; grow 1 is the open page's, with the boards 10 beyond it, so the page takes over seamlessly
-    const g = ps.grow || 0;
-    const gch = r2(bch + (ph + 20 - bch) * g);
-    const gTop = r2(bTop + (pageTop - 10 - bTop) * g);
+    const gch = bch, gTop = bTop;
     const pgW = bcw - 10, pgH = r2(gch - 20);
     const bk = {
       left: closedLeft, top: gTop, cw: bcw, ch: gch, slide: r2((openLeft - closedLeft) * ps.slide), op: playing && st.seq.fade ? 0 : 1,
@@ -482,20 +524,28 @@ class Component extends DCLogic {
       }),
       strapLeft: r2(bcw * 0.857), strapW: r2(bcw * 0.043),
       strapT: ps.strapOff ? 'translateX(' + r2(pgW * 0.22) + 'px) rotate(7deg)' : 'none', strapOp: ps.strapOp,
-      // the ribbon runs from just under the top of the page to 22 below the cover; a tug lifts it 16
-      ribbonH: r2(gch + 18),
+      // the ribbon runs from just under the top of the page to 10 below the cover (inside the margin); a tug lifts it 16
+      ribbonH: r2(gch + 6),
       ribbonT: ps.ribbonAway ? 'translate(' + r2(pgW * 0.35) + 'px, ' + r2(-pgH * 0.12) + 'px) rotate(-24deg)' : 'translateY(' + ps.ribbonY + 'px)',
       ribbonOp: ps.ribbonAway ? 0 : 1,
-      // its 44 × 64 target overlaps the cover by 40 and ends 24 below it, inside the bottom safe area at every size
-      ribbonBtnTop: r2(gch - 40),
-      canTap: view === 'closed' && !playing, open: () => this.startOpen()
+      // its 44 × 64 target overlaps the cover by 54 and ends 10 below it, inside the bottom safe area at every size
+      ribbonBtnTop: r2(gch - 54),
+      canTap: (view === 'closed' || st.shut) && !playing && !closing, open: () => this.startOpen()
     };
 
     const lines = entry.lines.map((x) => ({ t: x }));
     const writingH = 2000;
     return {
       W: s.W, H: s.H, pw, ph, pageLeft, pageTop, t,
-      showDay, showBook, playing, skipOpen: () => this.finishOpen(),
+      showDay, showBook, playing, animating: playing || closing,
+      skipLabel: closing ? 'Skip to the closed book' : 'Skip to the open page',
+      skipAnim: () => (closing ? this.finishClose() : this.finishOpen()),
+      startClose: () => this.startClose(),
+      // the X: sideways on the desk, centred in the left margin with its bottom level with the book's; upright and
+      // on the iPhone (no desk beside the book) in the page's bottom-left corner. Hidden while the book is shut or moving.
+      xOnDesk: showDay && !playing && !closing && !upright,
+      xOnPage: showDay && !playing && !closing && upright,
+      xLeft: r2((pageLeft - 10 - 44) / 2), xTop: r2(pageTop + ph + 10 - 44),
       dayLabel: WD[day.getDay()] + ', ' + day.getDate() + ' ' + MONTHS[day.getMonth()],
       dateText: WD[day.getDay()] + ', ' + pad(day.getDate()) + '/' + pad(day.getMonth() + 1) + '/' + day.getFullYear(),
       isToday: sameDay(day, TODAY),

@@ -96,12 +96,8 @@ a:hover{color:#1E3A7B}
             <sc-if value="{{hasDone}}" hint-placeholder-val="{{ true }}">
               <div>
                 <div style="height: 1px; background: rgba(60,50,20,0.14); margin: 10px 0 4px"></div>
-                <button type="button" aria-expanded="{{expandedAttr}}" onClick="{{toggleDone}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 500; color: #6B6656; cursor: pointer">
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s; transform: rotate({{chevron}})"><path d="m6 9 6 6 6-6"></path></svg>
-                  <span>{{doneLabel}}</span>
-                </button>
-                <sc-if value="{{expanded}}" hint-placeholder-val="{{ false }}">
-                  <ul style="list-style: none; margin: 0; padding: 0">
+                <div style="min-height: 36px; display: flex; align-items: center; padding: 0 8px; font-size: 15px; font-weight: 500; color: #6B6656">{{doneLabel}}</div>
+                <ul style="list-style: none; margin: 0; padding: 0">
                     <sc-for list="{{doneItems}}" as="it" hint-placeholder-count="3">
                       <li style="min-height: 40px; padding-left: 22px; display: flex; align-items: center; gap: 2px; border-radius: 6px">
                         <button type="button" aria-label="Mark not done: {{it.text}}" onClick="{{it.toggle}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
@@ -114,7 +110,6 @@ a:hover{color:#1E3A7B}
                       </li>
                     </sc-for>
                   </ul>
-                </sc-if>
               </div>
             </sc-if>
           </div>
@@ -322,8 +317,8 @@ class Component extends DCLogic {
       year: { note: '#D6E8FB', strip: '#C2DBF6', ink: '#24497A', decorA: '#C6DDF7', decorB: '#E2EFFC', now: 'This year' },
       long: { note: '#E6DDF8', strip: '#D7CAF1', ink: '#4E3A82', decorA: '#D9CDF3', decorB: '#EEE8FB', now: '' }
     };
-    const PHONE = { w: 402, h: 874, top: 62, wide: false, stagePad: '10px 18px 16px', padMax: 'none', decorA: 'translate(7px, 6px) rotate(1.6deg)', decorB: 'translate(-5px, 4px) rotate(-1.1deg)', strip: 24, headPad: '8px 6px 2px 14px', subSize: 14, bodyPad: '4px 6px 12px 4px', text: 17, doneText: 16, addPad: '6px 10px 10px 4px', inputH: 44, inputSize: 17, btn: 44, btnR: 22, hzJustify: 'flex-start', hzPad: '4px 6px 34px', tabFlex: '1 1 0%', tabH: 58, tabSize: 12, swW: 26, swH: 18, swSelW: 32, swSelH: 22, sheetPadB: 34 };
-    const IPAD = { w: 820, h: 1180, top: 24, wide: true, stagePad: '14px 36px 22px', padMax: '760px', decorA: 'translate(12px, 9px) rotate(1.8deg)', decorB: 'translate(-9px, 6px) rotate(-1.2deg)', strip: 32, headPad: '12px 10px 4px 24px', subSize: 15, bodyPad: '8px 14px 16px 12px', text: 18, doneText: 17, addPad: '10px 16px 14px 12px', inputH: 48, inputSize: 18, btn: 48, btnR: 24, hzJustify: 'center', hzPad: '4px 24px 20px', tabFlex: '0 1 128px', tabH: 64, tabSize: 13, swW: 30, swH: 20, swSelW: 38, swSelH: 26, sheetPadB: 24 };
+    const PHONE = { w: 402, h: 874, top: 62, wide: false, stagePad: '10px 18px 16px', padMax: 'none', decorA: 'translate(7px, 6px) rotate(1.6deg)', decorB: 'translate(-5px, 4px) rotate(-1.1deg)', strip: 24, headPad: '8px 6px 2px 14px', subSize: 14, bodyPad: '4px 6px 12px 4px', text: 17, doneText: 17, addPad: '6px 10px 10px 4px', inputH: 44, inputSize: 17, btn: 44, btnR: 22, hzJustify: 'flex-start', hzPad: '4px 6px 34px', tabFlex: '1 1 0%', tabH: 58, tabSize: 12, swW: 26, swH: 18, swSelW: 32, swSelH: 22, sheetPadB: 34 };
+    const IPAD = { w: 820, h: 1180, top: 24, wide: true, stagePad: '14px 36px 22px', padMax: '760px', decorA: 'translate(12px, 9px) rotate(1.8deg)', decorB: 'translate(-9px, 6px) rotate(-1.2deg)', strip: 32, headPad: '12px 10px 4px 24px', subSize: 15, bodyPad: '8px 14px 16px 12px', text: 18, doneText: 18, addPad: '10px 16px 14px 12px', inputH: 48, inputSize: 18, btn: 48, btnR: 24, hzJustify: 'center', hzPad: '4px 24px 20px', tabFlex: '0 1 128px', tabH: 64, tabSize: 13, swW: 30, swH: 20, swSelW: 38, swSelH: 26, sheetPadB: 24 };
     const size = this.props.size === 'phone' || this.props.size === 'ipadV' ? this.props.size : 'ipadH';
     const z = size === 'phone' ? PHONE : size === 'ipadV' ? IPAD : Object.assign({}, IPAD, { w: 1180, h: 820 });
     const wide = z.wide;
@@ -405,7 +400,6 @@ class Component extends DCLogic {
     const openItems = rows.filter((x) => !x.done);
     const doneItems = rows.filter((x) => x.done);
     const filled = items.filter((i) => i.text.trim());
-    const expanded = !!s.expanded[key];
 
     const prevOff = h === 'long' && off <= 0;
     const nextOff = h === 'long' && off >= topics.length - 1;
@@ -546,10 +540,6 @@ class Component extends DCLogic {
       openItems, doneItems,
       hasDone: doneItems.length > 0,
       doneLabel: doneItems.length + ' completed',
-      expanded,
-      expandedAttr: expanded ? 'true' : 'false',
-      chevron: expanded ? '0deg' : '-90deg',
-      toggleDone: () => this.setState({ expanded: Object.assign({}, this.state.expanded, { [key]: !expanded }) }),
       draft: s.draft,
       placeholder: 'Add to ' + (isNow ? H.now.toLowerCase() : p.title),
       onDraft: (e) => this.setState({ draft: e.target.value }),

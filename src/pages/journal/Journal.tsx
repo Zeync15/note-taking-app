@@ -9,27 +9,24 @@ import { isPhone, shelfRects, usePhone } from '@/lib/viewport';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { BarChart, Calendar } from '@/components/Icons';
-import { BarContext, JournalPage, dayOfPage, firstPageOf, pageClass, pageCount } from './JournalPage';
+import { BarContext, JournalPage, ZOOM, dayOfPage, firstPageOf, pageClass, pageCount } from './JournalPage';
 import { InkToolbar } from './InkToolbar';
 import { BookScene, type BookGeom } from './BookScene';
 import { inkTools } from './ink';
 
 type Phase = 'closed' | 'open' | 'closing';
-type Layout = { portrait: boolean; pw: number; ph: number };
-
-const MARGIN = 16; // around the book; the 10 px cover boards sit inside it
+type Layout = { upright: boolean; pw: number; ph: number; sw: number; sh: number };
 
 /**
- * As large as fits: one page upright, a two-page spread sideways, centred, 530 : 660.
- * A phone held upright is too narrow for that shape to use its height, so there the
- * page fills the screen; ink is measured against the page width, so it keeps its shape.
+ * One page per day at every size, as large as fits inside a margin: 16 all round
+ * upright; sideways the book stands clear of the edges, 56 left and right and 24
+ * above and below. The navy cover boards show 10 beyond the page inside that margin.
  */
-function bookLayout(w: number, h: number, phone: boolean): Layout {
-  const portrait = w < h;
-  const availW = portrait ? w - 2 * MARGIN : (w - 2 * MARGIN) / 2;
-  if (portrait && phone) return { portrait, pw: Math.floor(availW), ph: Math.floor(Math.max(300, h - 2 * MARGIN)) };
-  const ph = Math.floor(Math.max(300, Math.min(h - 2 * MARGIN, (availW * 660) / 530)));
-  return { portrait, ph, pw: Math.floor((ph * 530) / 660) };
+function bookLayout(w: number, h: number): Layout {
+  const upright = w < h;
+  const mx = upright ? 16 : 56;
+  const my = upright ? 16 : 24;
+  return { upright, pw: Math.floor(Math.max(200, w - 2 * mx)), ph: Math.floor(Math.max(300, h - 2 * my)), sw: w, sh: h };
 }
 
 type Point = { x: number; y: number };
@@ -61,10 +58,10 @@ function allowTurnBack(pf: PageFlip) {
 }
 
 /**
- * page-flip finishes a dragged turn only once the finger crosses the spine.
- * Upright the spine is the page's left edge, so a slow forward drag nearly
- * always sprang back and any backward drag turned; there, finish the turn
- * once the finger passes the middle of the page, either way.
+ * page-flip finishes a dragged turn only once the finger crosses the spine. With
+ * one page showing, the spine is the page's left edge, so a slow forward drag
+ * nearly always sprang back and any backward drag turned; finish the turn once
+ * the finger passes the middle of the page, either way.
  */
 function finishPastMiddle(pf: PageFlip) {
   const flip = (pf as unknown as { flipController: FlipController }).flipController;
@@ -143,69 +140,111 @@ function ignoreFingersWhileWriting(pf: PageFlip, host: HTMLElement) {
   };
 }
 
+/** The iPhone's zoom: whether it is on, and a way to turn it on or off at a point on the page. */
+interface ZoomControl {
+  enabled: () => boolean;
+  isZoomed: (area: HTMLElement) => boolean;
+  set: (on: boolean, area: HTMLElement, x: number, y: number) => void;
+}
+
 /**
- * A day's two pages are one sheet, so they scroll as one. Native scrolling ran
- * each page on its own and copied the position across a frame or more later,
- * so the halves slid apart at the spine. Instead the writing areas don't scroll
- * themselves: a vertical finger drag (or a wheel) moves every writing area of
- * that day together, in the same frame, with a fling that coasts to a stop.
- * Sideways drags are left to page-flip. Listens on the book, inside the host,
- * so touches ignoreFingersWhileWriting stops never get here.
+ * Finger drags on the writing. The writing area doesn't scroll natively (page-flip
+ * would fight it): a vertical drag (or a wheel) scrolls it in script, with a fling
+ * that coasts to a stop, and a sideways drag is left to page-flip to turn the page.
+ * On the iPhone a pinch out or a double-tap zooms in (and a pinch in or another
+ * double-tap fits the page again); zoomed in, every drag pans the page both ways
+ * and never turns it. Listens on the book, inside the host, so touches
+ * ignoreFingersWhileWriting stops never get here.
  */
-function scrollDayTogether(pf: PageFlip, book: HTMLElement) {
+function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
   const app = pf as unknown as { ui: { touchPoint: unknown }; isUserTouch: boolean; isUserMove: boolean };
   const LOCK = 8; // px a finger moves before it counts as scrolling or not
-  let drag: { id: number; x: number; y: number; top: number; areas: HTMLElement[]; scrolling: boolean; samples: { t: number; y: number }[] } | null = null;
+  let drag: { id: number; x: number; y: number; top: number; left: number; t: number; area: HTMLElement; scrolling: boolean; samples: { t: number; y: number }[] } | null = null;
+  let pinch: { d0: number; area: HTMLElement; done: boolean } | null = null;
+  let lastTap: { t: number; x: number; y: number } | null = null;
   let coast = 0;
 
-  const areasOf = (target: EventTarget | null) => {
-    const el = (target as Element | null)?.closest?.<HTMLElement>('.writing');
-    return el ? Array.from(book.querySelectorAll<HTMLElement>(`.writing[data-day="${el.dataset.day}"]`)) : [];
-  };
-  const scrollTo = (areas: HTMLElement[], top: number) => {
-    for (const a of areas) a.scrollTop = top;
-    return areas[0]?.scrollTop ?? 0; // where it actually landed, after clamping
-  };
+  const areaOf = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('.writing') ?? null;
   const stopCoast = () => {
     cancelAnimationFrame(coast);
     coast = 0;
   };
+  const claim = (e: TouchEvent) => {
+    // take the touch from page-flip, so it never curls or turns the page
+    app.ui.touchPoint = null;
+    app.isUserTouch = false;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+  };
+  const gap = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 
   const start = (e: TouchEvent) => {
     stopCoast();
+    const area = areaOf(e.target);
+    if (e.touches.length === 2 && area && zoom.enabled() && !app.isUserMove) {
+      drag = null;
+      pinch = { d0: gap(e.touches[0], e.touches[1]), area, done: false };
+      claim(e);
+      return;
+    }
     const t = e.changedTouches[0];
-    if (drag || e.touches.length > 1 || (t as Touch & { touchType?: string }).touchType === 'stylus') return;
-    const areas = areasOf(e.target);
-    if (!areas.length) return;
-    drag = { id: t.identifier, x: t.clientX, y: t.clientY, top: areas[0].scrollTop, areas, scrolling: false, samples: [{ t: e.timeStamp, y: t.clientY }] };
+    if (drag || pinch || e.touches.length > 1 || (t as Touch & { touchType?: string }).touchType === 'stylus' || !area) return;
+    drag = { id: t.identifier, x: t.clientX, y: t.clientY, top: area.scrollTop, left: area.scrollLeft, t: e.timeStamp, area, scrolling: false, samples: [{ t: e.timeStamp, y: t.clientY }] };
+    if (zoom.isZoomed(area)) claim(e);
   };
   const move = (e: TouchEvent) => {
+    if (pinch) {
+      claim(e);
+      if (pinch.done || e.touches.length < 2) return;
+      const ratio = gap(e.touches[0], e.touches[1]) / pinch.d0;
+      const zoomed = zoom.isZoomed(pinch.area);
+      if ((ratio > 1.25 && !zoomed) || (ratio < 0.8 && zoomed)) {
+        pinch.done = true;
+        zoom.set(!zoomed, pinch.area, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      }
+      return;
+    }
     const t = drag && Array.from(e.changedTouches).find((c) => c.identifier === drag!.id);
     if (!drag || !t) return;
     const dx = t.clientX - drag.x;
     const dy = t.clientY - drag.y;
+    const zoomed = zoom.isZoomed(drag.area);
     if (!drag.scrolling) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < LOCK) return;
-      // sideways first, or page-flip already has the page: it's a turn, not a scroll
-      if (Math.abs(dx) >= Math.abs(dy) || app.isUserMove) {
+      // at fit, sideways first (or page-flip already has the page) is a turn, not a scroll
+      if (!zoomed && (Math.abs(dx) >= Math.abs(dy) || app.isUserMove)) {
         drag = null;
         return;
       }
       drag.scrolling = true;
-      // take the touch from page-flip, so a vertical drag never curls the page
-      app.ui.touchPoint = null;
-      app.isUserTouch = false;
     }
-    e.stopPropagation();
-    if (e.cancelable) e.preventDefault();
-    scrollTo(drag.areas, drag.top - dy);
+    claim(e);
+    drag.area.scrollTop = drag.top - dy;
+    if (zoomed) drag.area.scrollLeft = drag.left - dx;
     drag.samples.push({ t: e.timeStamp, y: t.clientY });
     if (drag.samples.length > 6) drag.samples.shift();
   };
   const end = (e: TouchEvent) => {
-    if (!drag || !Array.from(e.changedTouches).some((c) => c.identifier === drag!.id)) return;
-    const { scrolling, samples, areas } = drag;
+    if (pinch) {
+      if (e.touches.length === 0) pinch = null;
+      e.stopPropagation();
+      return;
+    }
+    const t = drag && Array.from(e.changedTouches).find((c) => c.identifier === drag!.id);
+    if (!drag || !t) return;
+    const { scrolling, samples, area } = drag;
+    const tap = !scrolling && e.type === 'touchend' && e.timeStamp - drag.t < 300;
     drag = null;
+    if (tap && zoom.enabled()) {
+      // a double-tap on the writing zooms in at that spot, or back out to fit
+      if (lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
+        lastTap = null;
+        claim(e);
+        zoom.set(!zoom.isZoomed(area), area, t.clientX, t.clientY);
+        return;
+      }
+      lastTap = { t: e.timeStamp, x: t.clientX, y: t.clientY };
+    }
     if (!scrolling) return;
     e.stopPropagation();
     // fling: the finger's speed over its last ~100 ms, easing off like a native scroll
@@ -213,28 +252,30 @@ function scrollDayTogether(pf: PageFlip, book: HTMLElement) {
     const first = samples.find((s) => last.t - s.t <= 100) ?? last;
     let v = e.type === 'touchend' && last.t > first.t ? -(last.y - first.y) / (last.t - first.t) : 0; // px per ms, + is down the page
     if (Math.abs(v) < 0.1 || reducedMotion()) return;
-    let top = areas[0].scrollTop;
+    let top = area.scrollTop;
     let prev = performance.now();
     const step = (now: number) => {
       const dt = Math.min(now - prev, 50);
       prev = now;
       top += v * dt;
       v *= Math.pow(0.95, dt / 16);
-      const landed = scrollTo(areas, top);
-      if (Math.abs(v) < 0.02 || Math.abs(landed - top) > 1) return stopCoast();
+      area.scrollTop = top;
+      if (Math.abs(v) < 0.02 || Math.abs(area.scrollTop - top) > 1) return stopCoast();
       coast = requestAnimationFrame(step);
     };
     coast = requestAnimationFrame(step);
   };
   const wheel = (e: WheelEvent) => {
-    const areas = areasOf(e.target);
-    if (!areas.length || !e.deltaY) return;
+    const area = areaOf(e.target);
+    if (!area || (!e.deltaY && !e.deltaX)) return;
     e.preventDefault();
     stopCoast();
-    scrollTo(areas, areas[0].scrollTop + (e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY));
+    const k = e.deltaMode === 1 ? 40 : 1;
+    area.scrollTop += e.deltaY * k;
+    if (zoom.isZoomed(area)) area.scrollLeft += e.deltaX * k;
   };
 
-  book.addEventListener('touchstart', start, true);
+  book.addEventListener('touchstart', start, { capture: true, passive: false });
   book.addEventListener('touchmove', move, { capture: true, passive: false });
   book.addEventListener('touchend', end, true);
   book.addEventListener('touchcancel', end, true);
@@ -247,6 +288,19 @@ function scrollDayTogether(pf: PageFlip, book: HTMLElement) {
     book.removeEventListener('touchcancel', end, true);
     book.removeEventListener('wheel', wheel);
   };
+}
+
+/** The small X that closes the journal. */
+function CloseX({ onClose, onDesk, style }: { onClose: () => void; onDesk: boolean; style?: CSSProperties }) {
+  return (
+    <button type="button" className={'close-x' + (onDesk ? ' on-desk' : ' on-page')} aria-label="Close the journal" style={style} onClick={onClose}>
+      <span>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </span>
+    </button>
+  );
 }
 
 export default function Journal() {
@@ -263,27 +317,31 @@ export default function Journal() {
   const total = pageCount(nDays);
   const requested = parseYmd(params.get('day'));
   const startIndex = requested ? firstPageOf(Math.min(Math.max(dayIndex(requested), 1), nDays)) : todayPage;
-  const animateIn = !!(location.state as { animate?: boolean } | null)?.animate && !requested && !reducedMotion();
+  // Opened from the Library, the closed book comes onto the desk and waits for a tap; otherwise it opens straight away.
+  const fromShelf = !!(location.state as { animate?: boolean } | null)?.animate && !requested && !reducedMotion();
 
-  const [phase, setPhase] = useState<Phase>(animateIn ? 'closed' : 'open');
-  const [sceneFading, setSceneFading] = useState(false);
+  const [phase, setPhase] = useState<Phase>(fromShelf ? 'closed' : 'open');
+  const [scene, setScene] = useState<'opening' | 'closing' | null>(fromShelf ? 'opening' : null);
   const [cur, setCur] = useState(startIndex);
   const curRef = useRef(startIndex);
   curRef.current = cur;
+  const [zoomedDay, setZoomedDay] = useState<number | null>(null);
+  const zoomRef = useRef(zoomedDay);
+  zoomRef.current = zoomedDay;
+  const zoomAt = useRef<{ area: HTMLElement; left: number; top: number } | null>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [geom, setGeom] = useState<BookGeom | null>(null);
   const [pages, setPages] = useState<HTMLElement[]>([]);
   const stageRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const pfRef = useRef<PageFlip | null>(null);
-  const bookRef = useRef<HTMLDivElement | null>(null);
 
-  // Size the book from the screen, and again whenever the iPad rotates.
+  // Size the book from the screen, and again whenever it rotates.
   useLayoutEffect(() => {
     const stage = stageRef.current!;
     const update = () => {
-      const next = bookLayout(stage.clientWidth, stage.clientHeight, isPhone());
-      setLayout((l) => (l && l.portrait === next.portrait && l.pw === next.pw && l.ph === next.ph ? l : next));
+      const next = bookLayout(stage.clientWidth, stage.clientHeight);
+      setLayout((l) => (l && l.upright === next.upright && l.pw === next.pw && l.ph === next.ph && l.sw === next.sw && l.sh === next.sh ? l : next));
     };
     update();
     const ro = new ResizeObserver(update);
@@ -292,16 +350,11 @@ export default function Journal() {
   }, []);
 
   const measure = useCallback(() => {
-    const pf = pfRef.current;
-    const book = bookRef.current;
-    if (!pf || !book) return;
-    const br = book.getBoundingClientRect();
-    const b = pf.getBoundsRect();
-    if (!b.pageWidth) return;
-    const landscape = pf.getOrientation() === 'landscape';
-    // Upright, the bounds include the hidden left page; the visible page is the right one.
-    setGeom({ gx: br.left + b.left + (landscape ? 0 : b.pageWidth), gy: br.top + b.top, pw: b.pageWidth, ph: b.height, landscape });
-  }, []);
+    const host = hostRef.current;
+    if (!host || !layout) return;
+    const r = host.getBoundingClientRect();
+    setGeom({ gx: r.left, gy: r.top, pw: layout.pw, ph: layout.ph, upright: layout.upright });
+  }, [layout]);
 
   // page-flip owns (and on destroy removes) its element, so it gets one made
   // here rather than one React renders. Page contents go in through portals.
@@ -323,8 +376,8 @@ export default function Journal() {
       width: pw,
       height: ph,
       size: 'stretch',
-      // The host is one page wide upright and two sideways; this threshold makes
-      // page-flip pick the matching mode (portrait below 2 × minWidth).
+      // The host is one page wide at every size; this threshold keeps page-flip on
+      // one page at a time (portrait below 2 × minWidth), so a swipe turns the whole page.
       minWidth: Math.round(pw * 0.6),
       maxWidth: pw,
       minHeight: Math.round(ph * 0.6),
@@ -349,25 +402,50 @@ export default function Journal() {
     finishPastMiddle(pf);
     allowTurnBack(pf);
     const stopIgnoring = ignoreFingersWhileWriting(pf, host);
-    const stopScrolling = scrollDayTogether(pf, book);
+    const stopDragging = dragTheWriting(pf, book, {
+      enabled: () => isPhone(),
+      isZoomed: (area) => zoomRef.current !== null && area.dataset.day === ymd(dayAt(zoomRef.current)),
+      set: (on, area, x, y) => {
+        const r = area.getBoundingClientRect();
+        // keep the spot under the fingers where it is
+        const k = on ? ZOOM : 1 / ZOOM; // everything on the page grows or shrinks by this
+        zoomAt.current = { area, left: (area.scrollLeft + x - r.left) * k - (x - r.left), top: (area.scrollTop + y - r.top) * k - (y - r.top) };
+        setZoomedDay(on ? dayIndex(parseYmd(area.dataset.day!)!) : null);
+      },
+    });
     pf.on('flip', (e) => setCur(e.data));
-    pf.on('changeOrientation', () => setTimeout(measure, 0));
-    pf.on('init', () => measure());
     pfRef.current = pf;
-    bookRef.current = book;
     setPages(els);
     return () => {
       stopIgnoring();
-      stopScrolling();
+      stopDragging();
       pf.destroy();
       // The library's requestAnimationFrame loop has no stop; make it a no-op.
       (pf.getRender() as { render: () => void }).render = () => {};
       book.remove();
       pfRef.current = null;
-      bookRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout]);
+
+  useLayoutEffect(measure, [measure]);
+
+  // Turning the page fits it again.
+  useEffect(() => setZoomedDay(null), [cur]);
+
+  // Once the page has zoomed in or out, scroll it so the spot under the fingers stays put.
+  useLayoutEffect(() => {
+    const z = zoomAt.current;
+    zoomAt.current = null;
+    if (!z) return;
+    const go = () => {
+      z.area.scrollLeft = z.left;
+      z.area.scrollTop = z.top;
+    };
+    go();
+    // the ink layer grows taller to fit its larger ink a frame later; scroll again once it has
+    requestAnimationFrame(() => requestAnimationFrame(go));
+  }, [zoomedDay]);
 
   // Arrow keys turn pages on a keyboard.
   useEffect(() => {
@@ -390,30 +468,21 @@ export default function Journal() {
     }
   };
 
-  const opened = () => {
-    pfRef.current?.turnToPage(startIndex);
-    setCur(startIndex);
-    setPhase('open');
-    setSceneFading(true);
-    setTimeout(() => setSceneFading(false), 220);
+  const startClose = () => {
+    if (scene) return;
+    measure();
+    setZoomedDay(null);
+    flushAll();
+    setPhase('closing');
+    setScene('closing');
   };
 
-  // No back button: the system's back (edge swipe, or the browser's back) returns to the Library.
+  // The system's back (edge swipe, or the browser's back) still returns to the Library, without the closing.
   // Save anything still waiting as soon as the screen goes.
   useEffect(() => () => flushAll(), []);
 
-  const landscape = layout ? !layout.portrait : true;
-  const spreadLeft = todayPage - (todayPage % 2);
-  const sceneRight = landscape ? spreadLeft + 1 : todayPage;
-  const sceneLeft = landscape ? spreadLeft : todayPage - 1;
-  const staticPage = (i: number) => (
-    <div className={pageClass(i)}>
-      <JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live={false} near />
-    </div>
-  );
-
+  const upright = layout ? layout.upright : false;
   const curDay = dayAt(Math.max(1, Math.min(dayOfPage(cur), nDays)));
-  const showScene = geom && (phase !== 'open' || sceneFading);
 
   // Undo/redo fall back to the day in view when nothing was written yet.
   useEffect(() => {
@@ -421,17 +490,12 @@ export default function Journal() {
     if (a && Math.abs(dayIndex(parseYmd(a)!) - dayOfPage(cur)) > 1) inkTools.set({ activeDay: null });
   }, [cur]);
 
-  // Ruled lines scale with the page width, like the ink: 80 px pitch on a 530 px wide page.
-  const scale = { '--k': (layout?.pw ?? 530) / 530 } as CSSProperties;
+  // Ruled lines scale with the page width, like the ink: an 80 px pitch for every 1060 px of page.
+  const scale = { '--k': (layout?.pw ?? 1060) / 1060, '--z': ZOOM } as CSSProperties;
 
-  // The controls each page draws in its band (see BarContext).
+  // What each page draws besides its day (see BarContext).
   const bar = {
-    upright: !landscape,
-    left: (
-      <>
-        {!phone && <InkToolbar fallbackDay={ymd(curDay)} />}
-      </>
-    ),
+    left: <>{!phone && <InkToolbar fallbackDay={ymd(curDay)} />}</>,
     right: (
       <>
         <button className="pill honey" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
@@ -467,40 +531,50 @@ export default function Journal() {
         <SettingsMenu paper />
       </>
     ),
+    // upright and on the iPhone there is no desk beside the book, so the X sits in the page's bottom-left corner
+    close: upright ? <CloseX onClose={startClose} onDesk={false} /> : null,
+    zoomedDay,
+    onUnzoom: () => setZoomedDay(null),
   };
 
+  // Sideways, the X sits on the desk in the bottom-left corner of the left margin, its bottom level with the book's.
+  const deskX =
+    layout && !upright
+      ? { left: ((layout.sw - layout.pw) / 2 - 10 - 44) / 2, top: (layout.sh - layout.ph) / 2 + layout.ph + 10 - 44 }
+      : null;
+
   return (
-    <div className={'app journal' + (landscape ? '' : ' portrait')} style={scale}>
+    <div className={'app journal' + (upright ? ' portrait' : '') + (phone ? ' phone' : '')} style={scale}>
       <main className="stage" ref={stageRef}>
-        <div
-          ref={hostRef}
-          className={'book-host' + (phase !== 'open' ? ' closed' : '') + (landscape ? ' landscape' : ' portrait')}
-          style={layout ? { width: landscape ? 2 * layout.pw : layout.pw, height: layout.ph } : undefined}
-        >
-          {/* the navy cover boards showing around the open pages */}
+        <div ref={hostRef} className={'book-host' + (phase !== 'open' ? ' closed' : '')} style={layout ? { width: layout.pw, height: layout.ph } : undefined}>
+          {/* the navy cover boards showing around the open page */}
           <div className="boards" aria-hidden="true" />
         </div>
+        {deskX && phase === 'open' && !scene && <CloseX onClose={startClose} onDesk style={deskX} />}
       </main>
       <BarContext.Provider value={bar}>
         {pages.map((el, i) =>
-          createPortal(<JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live near={Math.abs(i - cur) <= 5} />, el, 'p' + i),
-        )}
-        {showScene && (
-          <div className={'scene-wrap' + (sceneFading ? ' fade' : '') + (landscape ? '' : ' portrait')} style={scale}>
-            <BookScene
-              key={phase === 'closing' ? 'closing' : 'opening'}
-              geom={geom}
-              start={phase === 'closing' ? 'open' : 'closed'}
-              autoPlay={animateIn}
-              shelf={shelfRects.journal}
-              leftPage={staticPage(sceneLeft)}
-              rightPage={staticPage(sceneRight)}
-              onOpened={opened}
-              onClosed={() => navigate('/', { state: { back: 'journal' } })}
-            />
-          </div>
+          createPortal(<JournalPage index={i} nDays={nDays} todayIndex={todayIndex} live={phase === 'open'} near={Math.abs(i - cur) <= 3} />, el, 'p' + i),
         )}
       </BarContext.Provider>
+      {geom && scene && (
+        <div className="scene-wrap">
+          <BookScene
+            key={scene}
+            geom={geom}
+            start={scene === 'closing' ? 'open' : 'closed'}
+            shelf={scene === 'opening' ? shelfRects.journal : undefined}
+            onUnder={() => {
+              if (scene !== 'opening') return;
+              pfRef.current?.turnToPage(startIndex);
+              setCur(startIndex);
+              setPhase('open');
+            }}
+            onOpened={() => setScene(null)}
+            onClosed={() => navigate('/', { state: { back: 'journal' } })}
+          />
+        </div>
+      )}
     </div>
   );
 }

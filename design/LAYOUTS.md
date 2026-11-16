@@ -40,7 +40,7 @@ The four notebooks fill the grid: daily journal, weekly to do, overview and long
 
 ## Daily journal
 
-Path `/journal`. Designed on the canvas on 16 November 2026 (boards `Journal*`); **not built yet**: the code still draws a two-page spread sideways and a first and second page upright.
+Path `/journal`. Designed on the canvas on 16 November 2026 (boards `Journal*`) and built the same day.
 
 **One page per day, at every size.** A day is one sheet across the whole width of the book, never a left and a right half. The book is as large as fits inside the safe areas and a margin (16 upright; sideways the book stands clear of the edges, 56 left and right and 24 above and below), and navy cover boards show 10 beyond the page on all four sides, the left edge included.
 
@@ -67,7 +67,9 @@ Band heights: 122 sideways, 178 on the iPad upright, 230 on the iPhone.
 
 **Turning.** A finger swipe turns the whole page over, sideways as well as upright; there is no half-page leaf.
 
-**The closed book keeps the book's own shape.** Its cover is always 530 : 660, like the Library cover, never the open page's shape. Sideways it is 534 × 665, half the open page's width, centred: as it opens the cover swings to the left while the book slides right, so its two open halves become the one full page. Upright it is the page's width (788 × 981 on the iPad, 370 × 461 on the iPhone), centred, and the cover swings away off the left edge. Once the last leaf has landed, the open book grows smoothly (0.55 s) from its own height to the page's full height, so the page takes over without a jump. The canvas section "Opening the journal" shows the frames (closed, strap off, cover turning, pages riffling, page growing, open page), with the timings from `SPEC.md`.
+**The book is the same size closed, opening and open.** Its boards are the open page's boards (10 beyond the page on every side), so nothing grows or shrinks. Sideways it is half the open page's width (534 × 748 on the iPad), centred: as it opens the cover swings to the left while the book slides right until its spine is the page's centre line, so its two open halves become the one full page. Upright it is the page's width and its height plus the boards (788 × 1124 on the iPad, 370 × 766 on the iPhone), and the cover swings away off the left edge. Opened from the Library it waits for a tap on the cover or the ribbon's tail. The canvas section "Opening the journal" shows the frames (closed, strap off, cover turning, pages riffling), with the timings from `SPEC.md`.
+
+**Closing.** A small X (a 26 circle in a 44 × 44 target) plays the closing sequence, then shows the Library. Sideways it sits on the desk, outside the book, in the bottom-left corner of the left margin: centred in the 46 between the screen edge and the boards, its bottom level with the book's. Upright and on the iPhone it sits in the page's bottom-left corner, 4 in from each edge, and hides while the iPhone page is zoomed in (the 250% pill and its hint take that space).
 
 **Dark mode** (the canvas default): the desk and the popovers go dark; the paper, the band, its controls and the cover keep their colours.
 
