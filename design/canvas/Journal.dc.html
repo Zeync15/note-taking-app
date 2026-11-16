@@ -201,19 +201,19 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   <!-- ─── the closed book and its opening: the book is the same size closed, opening and open (16 November 2026) ─── -->
   <!-- the box is the cover; its left edge is the spine. Sideways the book slides from the desk's centre until the spine sits on the screen's centre line -->
   <sc-if value="{{showBook}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; left: {{bk.left}}px; top: {{bk.top}}px; width: {{bk.cw}}px; height: {{bk.ch}}px; transform: translateX({{bk.slide}}px); opacity: {{bk.op}}; transition: transform 0.9s cubic-bezier(0.35, 0.1, 0.2, 1), opacity 0.25s ease, top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)">
+    <div style="position: absolute; left: {{bk.left}}px; top: {{bk.top}}px; width: {{bk.cw}}px; height: {{bk.ch}}px; transform: translateX({{bk.slide}}px); opacity: {{bk.op}}; transition: transform 0.9s {{bk.turnEase}}, opacity 0.25s ease, top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)">
       <!-- the back board under the page block -->
       <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; border-radius: {{bk.blockR}}; background: #2A2C49; box-shadow: {{t.boardShadow}}; z-index: 0; transition: height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)"></div>
       <!-- the ribbon lies along the marked page by the spine; closed, only its tail shows below the cover -->
-      <div aria-hidden="true" style="position: absolute; left: {{bk.ribbonLeft}}px; top: 4px; width: 8px; height: {{bk.ribbonH}}px; border-radius: 1px 1px 3px 3px; background: #1B1C22; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transform-origin: top center; transform: {{bk.ribbonT}}; opacity: {{bk.ribbonOp}}; transition: transform 0.22s ease, opacity 0.2s; z-index: 15"></div>
+      <div aria-hidden="true" style="position: absolute; left: {{bk.ribbonLeft}}px; top: 4px; width: 8px; height: {{bk.ribbonH}}px; border-radius: 1px 1px 3px 3px; background: #1B1C22; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transform-origin: top center; transform: {{bk.ribbonT}}; opacity: {{bk.ribbonOp}}; transition: transform 0.22s {{bk.ribbonEase}}, opacity 0.2s; z-index: 15"></div>
       <!-- The paper inside is the journal's own (16 November 2026): the page block is the day that opens (its right
            half sideways), and the three leaves that riffle over are the three days before it. Sideways each leaf's back
            is the left half of the next day, so the last leaf lands as the open page's left half. The book opens onto
            the real page and closes from it, with no blank paper. The first sheet here is the page block; it never turns. -->
       <sc-for list="{{bk.sheets}}" as="lf" hint-placeholder-count="4">
-        <div aria-hidden="true" style="position: absolute; left: {{bk.inset}}px; top: 10px; width: {{bk.pgW}}px; height: {{bk.pgH}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{lf.t}}; z-index: {{lf.z}}; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1)">
+        <div aria-hidden="true" style="position: absolute; left: {{bk.inset}}px; top: 10px; width: {{bk.pgW}}px; height: {{bk.pgH}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{lf.t}}; z-index: {{lf.z}}; transition: transform 0.85s {{bk.turnEase}}">
           <sc-for list="{{lf.faces}}" as="fc" hint-placeholder-count="2">
-            <div style="position: absolute; inset: 0; overflow: hidden; border-radius: {{fc.r}}; background: #FFF6C7; transform: {{fc.t}}; backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{fc.vis}}; transition: visibility 0s linear 0.27s">
+            <div style="position: absolute; top: 0; right: 0; bottom: 0; left: {{fc.l}}px; overflow: hidden; border-radius: {{fc.r}}; background: #FFF6C7; transform: {{fc.t}}; backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{fc.vis}}; transition: visibility 0s linear {{bk.faceDelay}}">
               <sc-if value="{{fc.has}}" hint-placeholder-val="{{ true }}">
                 <!-- the whole day's page, cut to the half this sheet shows -->
                 <div style="position: absolute; top: 0; left: {{fc.left}}px; width: {{pw}}px; height: {{ph}}px; display: flex; flex-direction: column; color: #1E2B4A">
@@ -274,8 +274,8 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
       </sc-for>
       <!-- the cover, hinged at the spine: its face, and the plain inside of the cover on its back. Each face hides
            itself at 0.27 s, the moment the turn passes upright, so Safari never shows the face mirrored -->
-      <div style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{bk.coverT}}; z-index: {{bk.coverZ}}; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1)">
-        <div style="position: absolute; inset: 0; border-radius: 14px; background: #2A2C49; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{bk.coverFrontVis}}; transition: visibility 0s linear 0.27s">
+      <div style="position: absolute; left: 0; top: 0; width: {{bk.cw}}px; height: {{bk.ch}}px; transform-origin: left center; transform-style: preserve-3d; transform: {{bk.coverT}}; z-index: {{bk.coverZ}}; transition: transform 0.85s {{bk.turnEase}}">
+        <div style="position: absolute; inset: 0; border-radius: 14px; background: #2A2C49; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{bk.coverFrontVis}}; transition: visibility 0s linear {{bk.faceDelay}}">
           <span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
           <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
             <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
@@ -283,11 +283,12 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <span style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></span>
           <span aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,{{bk.coverShade}})"></span>
         </div>
-        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px 4px 4px 14px; background: #2A2C49; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{bk.coverBackVis}}; transition: visibility 0s linear 0.27s; box-shadow: inset -10px 0 14px -10px rgba(0,0,0,0.35)"></div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px 4px 4px 14px; background: #2A2C49; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; visibility: {{bk.coverBackVis}}; transition: visibility 0s linear {{bk.faceDelay}}; box-shadow: inset -10px 0 14px -10px rgba(0,0,0,0.35)"></div>
+        <!-- the elastic strap near the opening edge, 3 beyond the cover top and bottom: a flat band with no shadow
+             (17 November 2026). It sits on the cover itself, just in front of its face, so it shows with the book from
+             the first frame and can never drop behind it; it comes off as the book lands, sliding past the right edge -->
+        <div aria-hidden="true" style="position: absolute; left: {{bk.strapLeft}}px; width: {{bk.strapW}}px; top: -3px; bottom: -3px; border-radius: 2px; background: #171829; transform: {{bk.strapT}}; opacity: {{bk.strapOp}}; transition: transform 0.38s {{bk.strapEase}}, opacity 0.38s"></div>
       </div>
-      <!-- the elastic strap near the opening edge, 3 beyond the cover top and bottom; it comes off as the book lands, sliding past the right edge.
-           While the book lies shut nothing is in 3D, so the strap always shows over the cover from the first frame -->
-      <div aria-hidden="true" style="position: absolute; left: {{bk.strapLeft}}px; width: {{bk.strapW}}px; top: -3px; bottom: -3px; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.1), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.3); transform: {{bk.strapT}}; opacity: {{bk.strapOp}}; transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; z-index: 30"></div>
       <!-- no tap to open: the book opens by itself as soon as it lands on the desk -->
     </div>
   </sc-if>
@@ -349,9 +350,10 @@ class Component extends DCLogic {
     const P = {
       closed: { slide: 0, cover: 0, leaves: [0, 0, 0], strapOff: false, strapOp: 1, ribbonY: 0 },
       strap: { slide: 0, cover: 0, leaves: [0, 0, 0], strapOff: true, strapOp: 0.45, ribbonY: -16 },
-      cover: { slide: 0.5, cover: -62, leaves: [0, 0, 0], strapOff: true, strapOp: 0, ribbonY: -6 },
+      // the ribbon fades as the cover lifts, so no dark line ever lies across the pages
+      cover: { slide: 0.5, cover: -62, leaves: [0, 0, 0], strapOff: true, strapOp: 0, ribbonY: -6, ribbonAway: true },
       // sideways the turned leaves land on the cover's inside, on the left; upright they swing off the screen's left edge
-      riffle: { slide: 1, cover: -180, leaves: upright ? [-150, -72, -28] : [-155, -100, -40], strapOff: true, strapOp: 0, ribbonY: -6 }
+      riffle: { slide: 1, cover: -180, leaves: upright ? [-150, -72, -28] : [-155, -100, -40], strapOff: true, strapOp: 0, ribbonY: -6, ribbonAway: true }
     };
     return Object.assign({ ribbonAway: false, landed: null }, P[step] || P.closed);
   }
@@ -376,11 +378,11 @@ class Component extends DCLogic {
     later(20, () => set({ strapOff: true, strapOp: 0 }));
     later(140, () => set({ ribbonY: -16 }));
     later(300, () => set({ ribbonY: -6 }));
-    later(360, () => set({ slide: 1, cover: -180 }));
+    // the ribbon fades as the cover lifts: no dark line ever lies across the pages (17 November 2026)
+    later(360, () => set({ slide: 1, cover: -180, ribbonAway: true }));
     [450, 520, 580].forEach((ms, i) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = -180; set({ leaves: lv }); }));
-    // once past upright, each sheet lands on top of the ones before it
-    [690, 780, 850, 910].forEach((ms, i) => later(ms, () => set({ landed: i + 1 })));
-    later(1450, () => set({ ribbonAway: true }));
+    // as each sheet passes upright (0.27 s into its turn) it lands on top of the ones before it
+    [630, 720, 790, 850].forEach((ms, i) => later(ms, () => set({ landed: i + 1 })));
     // the book has opened onto the real page, so the live page under it and the fade are the same picture
     later(1800, () => set({ under: true }));
     later(1830, () => set({ fade: true }));
@@ -393,11 +395,13 @@ class Component extends DCLogic {
     this.setState({ seq: null, opened: true, shut: false });
   }
 
-  // The X: the original closing sequence (SPEC 5.7), the opening in reverse at the same size. It starts from the page
-  // exactly as it is (the same day, its writing and marks), and the live page stays under the book until the first
-  // leaf lifts, so nothing goes blank. The ribbon swings back, the leaves and then the cover fall back over, the book
-  // slides back to the centre, and the strap goes back on. In the app the Library follows; here the closed book lies
-  // a moment, then opens again as if tapped on the shelf.
+  // The X: the opening played backwards (SPEC 5.7, 17 November 2026). The opening's moves from the strap coming off
+  // (20 ms) to the last leaf landing (1430 ms) are mirrored in time about 1450 ms, each with its easing reversed:
+  // the leaves fall back at once (last to land first), the book slides back to the centre and the cover falls back,
+  // the ribbon's tail shows again with its tug backwards, and the strap slides back on. It starts from the page exactly
+  // as it is, so nothing goes blank. The opening's still tail (lying open, then the fade to the identical live page)
+  // has no move to reverse, so the closing starts straight away. In the app the closed book then flies back onto its
+  // shelf spot (the grow from the shelf, backwards) and the Library shows; here it lies a moment, then opens again.
   startClose() {
     if (this._seq) return;
     const upright = (this.props.size || 'ipadH') !== 'ipadH';
@@ -407,15 +411,22 @@ class Component extends DCLogic {
     this.setState({ cseq: this._seq, pop: undefined, zoom: undefined });
     const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { later(200, () => this.finishClose()); return; }
-    later(80, () => set({ ribbonAway: false, ribbonY: -6 }));
-    later(580, () => set({ under: false }));
-    // the last leaf to land falls back first, the cover last; each lands on the right stack once past upright
-    [[2, 600], [1, 660], [0, 720]].forEach(([i, ms]) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = 0; set({ leaves: lv }); }));
-    later(780, () => set({ cover: 0 }));
-    [1025, 1085, 1145, 1205].forEach((ms, k) => later(ms, () => set({ landed: 3 - k })));
-    later(640, () => set({ slide: 0 }));
-    later(1750, () => set({ strapOff: false, strapOp: 1, ribbonY: 0 }));
-    later(2250, () => this.finishClose());
+    later(20, () => set({ under: false }));
+    // the leaves fall back, the last to land first (opening 580, 520, 450 ms, each 850 ms long)
+    [[2, 20], [1, 80], [0, 150]].forEach(([i, ms]) => later(ms, () => { const lv = this._seq.leaves.slice(); lv[i] = 0; set({ leaves: lv }); }));
+    // the book slides back to the centre (opening 360 ms, 900 ms long) and the cover falls back (opening 360 ms, 850 ms)
+    later(190, () => set({ slide: 0 }));
+    later(240, () => set({ cover: 0 }));
+    // with the easing reversed a sheet passes upright 0.58 s into its fall: it moves to the right stack then, on top of
+    // the ones before it, so the cover never slides under the pages
+    [600, 660, 730, 820].forEach((ms, k) => later(ms, () => set({ landed: 3 - k })));
+    // the ribbon's tail shows again once the cover is down (opening fade 360 ms), with its tug backwards (140, 300 ms)
+    later(890, () => set({ ribbonAway: false }));
+    later(930, () => set({ ribbonY: -16 }));
+    later(1090, () => set({ ribbonY: 0 }));
+    // the strap slides back on (opening 20 ms, 380 ms long)
+    later(1050, () => set({ strapOff: false, strapOp: 1 }));
+    later(1450, () => this.finishClose());
   }
 
   finishClose() {
@@ -582,9 +593,8 @@ class Component extends DCLogic {
     const sheetZ = (i) => (landed(i) ? 3 + i : 20 - i);
     const gch = bch, gTop = bTop;
     const pgW = upright ? pw : pw / 2, pgH = ph;
-    // lying shut and still, nothing is in 3D, so Safari paints the strap over the cover by plain stacking order
-    const flat = !playing && !closing && ps.cover === 0 && ps.leaves.every((d) => d === 0);
-    const turn = (deg) => (flat ? 'none' : hinge(deg));
+    // every hinge is in 3D from the first frame (switching from flat to 3D as the opening starts left Safari showing the shut book)
+    const turn = hinge;
 
     // Page i of the journal as it stands (its band, marks and writing), for the sheets inside the book.
     const sheetOf = (d) => {
@@ -605,11 +615,11 @@ class Component extends DCLogic {
     // a face shows the left or right half of a day sideways, all of it upright
     const face = (d, half, extra) => {
       const sh = d ? sheetOf(d) : null;
-      return Object.assign({ has: !!sh, s: sh || {}, left: half === 'right' ? -pw / 2 : 0, t: 'none', vis: 'visible', shade: 'none' }, extra);
+      return Object.assign({ has: !!sh, s: sh || {}, left: half === 'right' ? -pw / 2 : 0, l: 0, t: 'none', vis: 'visible', shade: 'none' }, extra);
     };
-    const spineShade = 'linear-gradient(to right, rgba(90,70,20,0.16), rgba(90,70,20,0) 14px)';
+    // No shading or edge line at the spine on any sheet: nothing draws a line down the middle while the book opens or closes.
     // the page block: the day that opens (or closes), its right half sideways
-    const sheets = [{ t: 'none', z: 1, faces: [face(day, upright ? 'all' : 'right', { r: upright ? '4px' : '0 4px 4px 0', shade: upright ? 'none' : spineShade })] }];
+    const sheets = [{ t: 'none', z: 1, faces: [face(day, upright ? 'all' : 'right', { r: upright ? '4px' : '0 4px 4px 0' })] }];
     // leaf k (0 turns first) is the day 3 − k before it; sideways its back is the left half of the day after that,
     // so the last leaf to land is the open page's left half
     ps.leaves.forEach((deg, k) => {
@@ -619,8 +629,9 @@ class Component extends DCLogic {
       sheets.push({
         t: turn(deg), z: sheetZ(k + 1),
         faces: [
-          face(dayAt(k - 3), upright ? 'all' : 'right', { r: upright ? '4px' : '0 4px 4px 0', vis: over ? 'hidden' : 'visible', shade: dim + ', linear-gradient(to right, rgba(60,50,30,0.1), rgba(60,50,30,0) 30%)' }),
-          face(upright ? null : dayAt(k - 2), 'left', { r: '4px 0 0 4px', t: 'rotateY(180deg)', vis: over ? 'visible' : 'hidden', shade: dim + ', linear-gradient(to left, rgba(60,50,30,0.1), rgba(60,50,30,0) 30%)' })
+          face(dayAt(k - 3), upright ? 'all' : 'right', { r: upright ? '4px' : '0 4px 4px 0', vis: over ? 'hidden' : 'visible', shade: dim }),
+          // turned, the back reaches 1 px past the spine over the page block, so the navy board never shows through a hairline gap
+          face(upright ? null : dayAt(k - 2), 'left', { r: '4px 0 0 4px', l: -1, t: 'rotateY(180deg)', vis: over ? 'visible' : 'hidden', shade: dim })
         ]
       });
     });
@@ -631,12 +642,18 @@ class Component extends DCLogic {
       inset: bInset, pgW, pgH, sheets,
       coverT: turn(ps.cover), coverZ: sheetZ(0), coverShade: r2(0.14 * Math.abs(Math.sin(ps.cover * Math.PI / 180))),
       coverFrontVis: ps.cover < -90 ? 'hidden' : 'visible', coverBackVis: ps.cover < -90 ? 'visible' : 'hidden',
+      // closing is the opening played backwards: every easing mirrored, cubic-bezier(a,b,c,d) becoming (1−c,1−d,1−a,1−b),
+      // and a turning face now passes upright 0.58 s into its 0.85 s turn, so that is when it swaps sides
+      turnEase: closing ? 'cubic-bezier(0.8, 0, 0.65, 0.9)' : 'cubic-bezier(0.35, 0.1, 0.2, 1)',
+      faceDelay: closing ? '0.58s' : '0.27s',
+      strapEase: closing ? 'cubic-bezier(0.4, 0, 0.5, 1)' : 'cubic-bezier(0.5, 0, 0.6, 1)',
+      ribbonEase: closing ? 'cubic-bezier(0.75, 0, 0.75, 0.9)' : 'ease',
       strapLeft: r2(bcw * 0.857), strapW: r2(bcw * 0.043),
-      strapT: ps.strapOff ? 'translateX(' + r2(pgW * 0.22) + 'px) rotate(7deg)' : 'none', strapOp: ps.strapOp,
+      strapT: ps.strapOff ? 'translate3d(' + r2(pgW * 0.22) + 'px, 0, 1px) rotate(7deg)' : 'translate3d(0, 0, 1px)', strapOp: ps.strapOp,
       // the ribbon runs from just under the top of the page to 10 below the cover (inside the margin); a tug lifts it 16
       ribbonLeft: bInset + 18,
       ribbonH: r2(gch + 6),
-      ribbonT: ps.ribbonAway ? 'translate(' + r2(pgW * 0.35) + 'px, ' + r2(-pgH * 0.12) + 'px) rotate(-24deg)' : 'translateY(' + ps.ribbonY + 'px)',
+      ribbonT: 'translateY(' + ps.ribbonY + 'px)',
       ribbonOp: ps.ribbonAway ? 0 : 1
     };
 

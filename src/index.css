@@ -182,7 +182,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .cover .speck { position: absolute; }
 .cover .logo { position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center; pointer-events: none; }
 .cover .logo img { width: 47%; height: auto; }
-.strap { position: absolute; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.1), inset -1.5px 0 0 rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3); transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
+.strap { position: absolute; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
 
 /* the pad and the pie sit centred up and down against the journal cover beside them */
 .note-pad { position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; }
@@ -317,9 +317,10 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .bk-leaf { position: absolute; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1); }
 /* each leaf is a page of the days before on the front and, sideways, the left half of the next day on the back */
 .bk-leaf-face { position: absolute; inset: 0; overflow: hidden; border-radius: 0 4px 4px 0; background: var(--paper); box-shadow: 1px 0 0 rgba(120, 95, 20, 0.15); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s linear 0.27s; }
-/* the fold by the spine, on the front only: the back, once landed, is the open page and has none */
-.bk-leaf-face:not(.bk-leaf-back)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(60, 50, 30, 0.12), rgba(60, 50, 30, 0) 18%); pointer-events: none; }
-.bk-leaf-back { border-radius: 4px 0 0 4px; transform: rotateY(180deg); visibility: hidden; }
+/* no shading or edge line at the spine on either side, so no line shows down the middle */
+.bk-leaf-back { border-radius: 4px 0 0 4px; box-shadow: none; transform: rotateY(180deg); visibility: hidden; }
+/* turned, the back reaches 1 px past the spine over the page block, so the navy board never shows through a hairline gap between the halves */
+.bk-leaf .bk-leaf-back { left: -1px; }
 .bk-leaf.turned .bk-leaf-face { visibility: hidden; }
 .bk-leaf.turned .bk-leaf-back { visibility: visible; }
 .bk-cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.35, 0.1, 0.2, 1); }
@@ -332,7 +333,13 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .bk-cover.turned .bk-inside { visibility: visible; }
 .bk-inside { border-radius: 14px 4px 4px 14px; background: #2a2c49; transform: rotateY(180deg); visibility: hidden; box-shadow: inset -10px 0 14px -10px rgba(0, 0, 0, 0.35); }
 /* the elastic strap near the opening edge, 3 beyond the cover top and bottom */
-.bk-strap { position: absolute; top: -3px; bottom: -3px; z-index: 30; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.1), inset -1.5px 0 0 rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3); transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
+.bk-strap { position: absolute; top: -3px; bottom: -3px; border-radius: 2px; background: #171829; transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
+/* closing is the opening played backwards: every easing is mirrored, cubic-bezier(a,b,c,d) becoming (1−c,1−d,1−a,1−b), and a
+   turning face now passes upright 0.58 s into its 0.85 s turn, so that is when it swaps sides */
+.bk.rev, .bk.rev .bk-cover, .bk.rev .bk-leaf { transition-timing-function: cubic-bezier(0.8, 0, 0.65, 0.9); }
+.bk.rev .bk-face, .bk.rev .bk-leaf-face { transition-delay: 0.58s; }
+.bk.rev .bk-strap { transition-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
+.bk.rev .bk-ribbon { transition-timing-function: cubic-bezier(0.75, 0, 0.75, 0.9); }
 
 /* ─── planner: the note fills the screen, its head carries the period and ‹ ›, horizons sit in a bottom bar ─── */
 .planner { padding-bottom: 0; }

@@ -118,18 +118,29 @@ Opened from the Library, the closed book comes onto the desk with the strap on a
 |---|---|
 | 20 to 400 ms | The strap slides off past the right edge (translate right 22% of the page block's width, rotate 7°, fade out) |
 | 140 to 300 ms | The ribbon gets a small tug upward (16 px) and settles (6 px) |
-| 360 ms | The cover turns (0° to −180° around the spine, 850 ms, `cubic-bezier(.35,.1,.2,1)`); sideways the book slides to its open place over 900 ms |
+| 360 ms | The cover turns (0° to −180° around the spine, 850 ms, `cubic-bezier(.35,.1,.2,1)`); sideways the book slides to its open place over 900 ms. The ribbon fades out as the cover lifts, so no dark line ever lies across the pages |
 | 450, 520, 580 ms | The three leaves (the days before) riffle over the same way |
-| 690, 780, 850, 910 ms | Each sheet lands on the left stack, above the ones before it (cover first) |
-| 1450 ms | The ribbon lifts out and swings away (translate right and up, rotate −24°, fade); it is put aside, not left in the book |
+| 630, 720, 790, 850 ms | As each sheet passes upright (0.27 s into its turn) it moves to the left stack, above the ones before it (cover first) |
 | 1800 ms | The live page shows under the book |
 | 1830 to 2100 ms | The book fades away over the open page, which is the same picture |
 
-Tapping during the animation skips to the end. With reduced motion, fade straight to the open page. Opened any other way (a link to a day, or with reduced motion) the journal opens straight on the page.
+The strap is a flat band with no shadow, and it sits on the cover itself, so it shows with the book from the first frame. No sheet has shading or an edge line at the spine, so no line runs down the middle while the book opens or closes. Tapping during the animation skips to the end. With reduced motion, fade straight to the open page. Opened any other way (a link to a day, or with reduced motion) the journal opens straight on the page.
 
 ### 5.7 Closing animation
 
-The X plays the opening in reverse at the same size, starting from the page as it is (same day, same scroll), so nothing on the page disappears: at 80 ms the ribbon swings back along the spine; the leaves fall back at 600, 660 and 720 ms and the cover at 780 ms, each landing on the right stack once past upright (1025 to 1205 ms); at 640 ms the book slides back to the centre; at 1750 ms the strap goes back on; at 2250 ms the closed book fades where it lies and the Library shows. Skippable by tapping; with reduced motion it is a short fade.
+The X plays the opening backwards, exactly (17 November 2026): the opening's moves from the strap coming off (20 ms) to the last leaf landing (1430 ms), mirrored in time, each with its easing reversed (`cubic-bezier(a,b,c,d)` becomes `(1−c,1−d,1−a,1−b)`). It starts from the page as it is (same day, same scroll), so nothing on the page disappears. The opening's still tail (lying open, then the fade to the identical live page) has no move to reverse, so the closing starts at once. Times from the tap on the X:
+
+| Time | What happens |
+|---|---|
+| 20, 80, 150 ms | The three leaves fall back, the last to land first (850 ms each); the open page underneath goes as the first lifts |
+| 190 ms | Sideways the book slides back to the centre (900 ms) |
+| 240 ms | The cover falls back (850 ms) |
+| 600, 660, 730, 820 ms | As each sheet passes upright (0.58 s into its fall, with the reversed easing) it moves to the right stack, on top of the ones before it, so the cover never slides under the pages |
+| 890 to 1090 ms | The ribbon's tail shows again under the shut cover, with its tug backwards (up 16 px, then back down) |
+| 1050 to 1430 ms | The strap slides back on |
+| 1510 to 1960 ms | The closed book flies back onto its spot on the shelf (the grow from the shelf, backwards, easing `cubic-bezier(.8,0,.8,.2)`), and the Library shows |
+
+Opened without the Library's move (a link to a day, a reload), the closed book fades where it lies instead. Skippable by tapping; with reduced motion it is a short fade.
 
 ## 6. Overview
 

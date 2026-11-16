@@ -33,7 +33,7 @@ type Point = { x: number; y: number };
 interface FlipController {
   calc: { getPosition(): Point; getCorner(): 'top' | 'bottom'; getDirection(): 0 | 1 } | null; // 0 forward, 1 back
   getBoundsRect(): { height: number; pageWidth: number };
-  animateFlippingTo(start: Point, dest: Point, isTurned: boolean): void;
+  animateFlippingTo(start: Point, dest: Point, isTurned: boolean, needReset?: boolean): void;
   stopMove(): void;
   flipPrev(corner: 'top' | 'bottom'): void;
 }
@@ -42,6 +42,11 @@ interface FlipController {
  * A backward turn in code (flipPrev, and flip(page) going back) aims at the
  * single page's left edge, which page-flip's tap-a-corner check rejects while
  * taps are off, so it did nothing. Let those turns past the check.
+ *
+ * page-flip also draws a backward turn as if a left-hand page sat beside this
+ * one: the day before starts a whole page width off to the left, so half the
+ * turn played off screen and a swipe back looked like a jump. With one page
+ * showing, start it at the page's left edge, so all of it is seen coming over.
  */
 function allowTurnBack(pf: PageFlip) {
   const flip = (pf as unknown as { flipController: FlipController }).flipController;
@@ -54,6 +59,12 @@ function allowTurnBack(pf: PageFlip) {
     } finally {
       settings.disableFlipByClick = true;
     }
+  };
+  const animate = flip.animateFlippingTo.bind(flip);
+  flip.animateFlippingTo = (start, dest, isTurned, needReset) => {
+    // x is mirrored going back: above 0 is off the page to its left
+    const back = pf.getOrientation() === 'portrait' && isTurned && flip.calc?.getDirection() === 1;
+    animate(back && start.x > 0 && dest.x < 0 ? { x: 0, y: start.y } : start, dest, isTurned, needReset);
   };
 }
 
@@ -566,7 +577,7 @@ export default function Journal() {
               start={scene === 'closing' ? 'open' : 'closed'}
               index={scene === 'closing' ? cur : startIndex}
               page={pageCopy}
-              shelf={scene === 'opening' ? shelfRects.journal : undefined}
+              shelf={shelfRects.journal}
               onUnder={() => {
                 if (scene !== 'opening') return;
                 pfRef.current?.turnToPage(startIndex);
@@ -576,7 +587,7 @@ export default function Journal() {
               }}
               onLift={() => setHostHidden(true)}
               onOpened={() => setScene(null)}
-              onClosed={() => navigate('/', { state: { back: 'journal' } })}
+              onClosed={(flown) => navigate('/', flown ? undefined : { state: { back: 'journal' } })}
             />
           </div>
         )}
