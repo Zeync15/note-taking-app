@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
@@ -6,7 +6,6 @@ import { startOfToday } from '@/lib/dates';
 import { HORIZONS, HZ, TODO_PHOTO, reducedMotion } from '@/lib/assets';
 import { flipTransform, MOVE_EASE, shelfRects, usePhone } from '@/lib/viewport';
 import type { Horizon } from '@/lib/types';
-import { BackButton, SavedIndicator, TopBar } from '@/components/TopBar';
 import { Popover } from '@/components/SettingsMenu';
 import { ChevronDown } from '@/components/Icons';
 import { StickyNote, type NoteNav } from './StickyNote';
@@ -42,7 +41,6 @@ export default function Planner() {
   const location = useLocation();
   const animateIn = !!(location.state as { animate?: boolean } | null)?.animate && !!shelfRects.pad && !reducedMotion();
   const [photo, setPhoto] = useState(animateIn); // the signpost top note, crossfading
-  const [leaving, setLeaving] = useState(false);
   const photoRef = useRef<HTMLDivElement>(null);
 
   /**
@@ -90,14 +88,9 @@ export default function Planner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Going back, the note keeps its size and the screen fades out; the Library fades in.
-  const goBack = () => {
-    flushAll();
-    if (leaving) return;
-    if (reducedMotion()) return navigate('/');
-    setLeaving(true);
-    setTimeout(() => navigate('/', { state: { back: 'pad' } }), 200);
-  };
+  // No back button: the system's back (edge swipe, or the browser's back) returns to the Library.
+  // Save anything still waiting as soon as the screen goes.
+  useEffect(() => () => flushAll(), []);
 
   /** Peel the top note off the pad: dir +1 = next period, -1 = previous. */
   function peel(dir: number) {
@@ -237,8 +230,8 @@ export default function Planner() {
   };
 
   return (
-    <div className={'app planner' + (phone ? ' phone' : ' wide') + (animateIn ? ' enter' : '') + (leaving ? ' leave' : '')}>
-      <TopBar back={<BackButton label="Notebooks" onClick={goBack} />} title="To Do" actions={<SavedIndicator />} />
+    <div className={'app planner' + (phone ? ' phone' : ' wide') + (animateIn ? ' enter' : '')}>
+      <h1 className="todo-title">To Do</h1>
       <div className="plan-stage">
         <div className="pad-area">
           <div className="pad" ref={padRef} onPointerDown={onPointerDown}>

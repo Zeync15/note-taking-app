@@ -122,5 +122,23 @@
       "done": 6,
       "rejected": 7
     }
+  },
+  {
+    "at": "2026-11-16T08:10:17.609Z",
+    "commit": "3d0062d",
+    "branch": "feature/no-back-buttons",
+    "dirty": true,
+    "engine": "webkit",
+    "screenshots": 148,
+    "failed": 0,
+    "changed": 138,
+    "flagged": 74,
+    "findings": {
+      "proposed": 0,
+      "open": 0,
+      "fixed": 0,
+      "done": 6,
+      "rejected": 7
+    }
   }
 ]

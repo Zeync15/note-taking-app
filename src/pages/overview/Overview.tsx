@@ -5,6 +5,7 @@ import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday,
 import { MOODS, NOT_LOGGED_COLOR, iconSrc } from '@/lib/assets';
 import { Check, ChevronLeft, ChevronRight } from '@/components/Icons';
 import { usePortrait } from '@/lib/viewport';
+import { useScrollIndicator } from '@/lib/scroll';
 import { daysIn, habitStats, habitsFor, moodMix, rangeBounds, shiftAnchor, topMood, type DayInfo, type Range } from './stats';
 
 const RANGES: Range[] = ['week', 'month', 'quarter', 'year'];
@@ -27,6 +28,8 @@ export default function Overview() {
   const atStart = from <= DAY0;
   const atEnd = to >= today;
   const portrait = usePortrait();
+  // upright, the whole stage scrolls over the desk; sideways each page body scrolls on its paper
+  const stageRef = useScrollIndicator<HTMLDivElement>('desk');
   const days = daysIn(from, to, today);
   const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, { replace: true });
   const openDay = (d: DayInfo) => d.state === 'past' && navigate(`/journal?day=${d.key}`);
@@ -72,7 +75,7 @@ export default function Overview() {
           </div>
         </nav>
       </div>
-      <div className="ov-stage">
+      <div className="ov-stage" ref={stageRef}>
         <div className="ov-spread">
           <Page title="Mood">
             {range === 'week' && <WeekMood {...props} />}
@@ -93,12 +96,13 @@ type P = { days: DayInfo[]; today: Date; openDay: (d: DayInfo) => void; from: Da
 
 /** The band stays put; the body scrolls inside the page if a period has more than fits. */
 function Page({ title, children }: { title: string; children: ReactNode }) {
+  const bodyRef = useScrollIndicator<HTMLDivElement>('paper');
   return (
     <section className="ov-page" aria-label={title}>
       <div className="band">
         <h2>{title}</h2>
       </div>
-      <div className="ov-body">{children}</div>
+      <div className="ov-body" ref={bodyRef}>{children}</div>
     </section>
   );
 }

@@ -22,6 +22,10 @@ Two switches in `src/lib/viewport.ts` choose the layout, both from the available
 
 Every tap target is at least 44 × 44 at every size.
 
+**No back buttons.** No screen has one (decided 16 November 2026): the system's own back, an edge swipe on the iPad and iPhone or the browser's back on a desktop, returns to where a screen was opened from. The app always opens on the Library, so there is always somewhere to go back to.
+
+**No desktop scrollbars.** A scroll area shows a thin iOS-style indicator instead: 3 wide and rounded, 3 in from its right edge, as long as the visible share of the content (at least 36), shown while scrolling and fading 0.9 s after (`src/lib/scroll.ts`). It is dark on paper and notes, and follows the light or dark chrome on the desk and in sheets.
+
 ## Library
 
 Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The notebooks sit in a grid made for four, each with only its name underneath: bold, lowercase, centred. Covers are 3:4; the To Do pad and the Overview pie are squares centred up and down in that space, so their middles line up with the journal cover's.
@@ -52,14 +56,14 @@ Sizes are on the real devices, after the safe areas (62 top and 34 bottom on the
 
 **The yellow band runs across the whole page.**
 
-- **Top row, left:** back, then the Pencil tools (pen, highlighter, eraser, lasso), a divider, undo and redo.
+- **Top row, left:** the Pencil tools (pen, highlighter, eraser, lasso), a divider, undo and redo. There is no back button.
 - **Top row, right:** the month button, calendar and ⋯ menu.
 - **Second row:** the date (with a Today tag on today). Sideways, the five moods, a divider and the five habits sit at its right, 44 each.
 - **Upright:** the moods and habits drop to their own row, 52 each, on the iPad; on the iPhone the moods take one row and the habits another, 52 each.
 
 Band heights: 122 sideways, 178 on the iPad upright, 230 on the iPhone.
 
-**The iPhone reads; the iPad writes.** An iPhone has no Apple Pencil and only the Pencil writes, so the phone has no Pencil tools and no undo or redo: its top row is back on the left and the month button, calendar and ⋯ on the right. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad.
+**The iPhone reads; the iPad writes.** An iPhone has no Apple Pencil and only the Pencil writes, so the phone has no Pencil tools and no undo or redo: its top row has the month button, calendar and ⋯ on the right and nothing on the left. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad.
 
 **Turning.** A finger swipe turns the whole page over, sideways as well as upright; there is no half-page leaf.
 
@@ -94,7 +98,7 @@ On the iPhone the Mood page's seven day columns also sit with no gap, for the sa
 
 ## To Do
 
-Path `/todo/week`, `month`, `quarter`, `year` or `long`. The top bar has "‹ Notebooks" and the title; there is no "Saved" notice (the canvas removed it on 16 November 2026; the code still shows one until this is built). One sticky note fills the space below it, and a bar of the five horizons sits at the bottom of the screen.
+Path `/todo/week`, `month`, `quarter`, `year` or `long`. There is no top bar: no title, no back button and no "Saved" notice. One sticky note fills the screen from just under the status bar, and a bar of the five horizons sits at the bottom of the screen.
 
 The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›, then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
 

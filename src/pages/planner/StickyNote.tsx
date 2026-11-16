@@ -3,6 +3,7 @@ import { planner, useStore } from '@/lib/stores';
 import { HZ } from '@/lib/assets';
 import type { Horizon, NoteItem } from '@/lib/types';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Dots, Plus } from '@/components/Icons';
+import { useScrollIndicator } from '@/lib/scroll';
 import type { Period } from './periods';
 
 /** The note head's ‹ › and jump list; a missing handler disables its button. */
@@ -39,6 +40,7 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
   const done = items.filter((i) => i.done);
   const expanded = n?.completed_expanded ?? true;
   const bodyRef = useRef<HTMLDivElement>(null);
+  useScrollIndicator('paper', bodyRef);
   const focusId = useRef<string | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
 

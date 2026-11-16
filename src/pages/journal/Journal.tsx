@@ -8,7 +8,7 @@ import { flushAll } from '@/lib/save';
 import { isPhone, shelfRects, usePhone } from '@/lib/viewport';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
-import { BarChart, Calendar, ChevronLeft } from '@/components/Icons';
+import { BarChart, Calendar } from '@/components/Icons';
 import { BarContext, JournalPage, dayOfPage, firstPageOf, pageClass, pageCount } from './JournalPage';
 import { InkToolbar } from './InkToolbar';
 import { BookScene, type BookGeom } from './BookScene';
@@ -398,16 +398,9 @@ export default function Journal() {
     setTimeout(() => setSceneFading(false), 220);
   };
 
-  const goBack = () => {
-    flushAll();
-    if (phase !== 'open') return;
-    if (reducedMotion() || !geom) return navigate('/');
-    // Jump to today's spread, then play the closing sequence over it.
-    pfRef.current?.turnToPage(todayPage);
-    setCur(todayPage);
-    measure();
-    setPhase('closing');
-  };
+  // No back button: the system's back (edge swipe, or the browser's back) returns to the Library.
+  // Save anything still waiting as soon as the screen goes.
+  useEffect(() => () => flushAll(), []);
 
   const landscape = layout ? !layout.portrait : true;
   const spreadLeft = todayPage - (todayPage % 2);
@@ -436,9 +429,6 @@ export default function Journal() {
     upright: !landscape,
     left: (
       <>
-        <button className="jback" type="button" aria-label="Back to Notebooks" onClick={goBack}>
-          <ChevronLeft size={24} />
-        </button>
         {!phone && <InkToolbar fallbackDay={ymd(curDay)} />}
       </>
     ),

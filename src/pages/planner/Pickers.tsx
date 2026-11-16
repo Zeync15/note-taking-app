@@ -6,12 +6,14 @@ import type { Horizon } from '@/lib/types';
 import { HZ } from '@/lib/assets';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { ChevronLeft, ChevronRight } from '@/components/Icons';
+import { useScrollIndicator } from '@/lib/scroll';
 import { monthOffset, period, quarterOffset, weekOffset, yearOffset, type Period } from './periods';
 
 const SHEET_TITLES: Record<Horizon, string> = { week: 'Jump to a week', month: 'Jump to a month', quarter: 'Jump to a quarter', year: 'Jump to a year', long: 'Long-term goals' };
 
 /** The jump-to list as a bottom sheet, each period with how much is left to do on it; `onNew` adds a "+ New goal" cell. */
 export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Horizon; p: Period; off: number; now: Date; onPick: (off: number) => void; onNew?: () => void; onClose: () => void }) {
+  const gridRef = useScrollIndicator<HTMLDivElement>('desk');
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', key);
@@ -39,7 +41,7 @@ export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Hor
           </button>
         </div>
         {(h === 'month' || h === 'quarter') && <span className="sheet-year">{p.year}</span>}
-        <div className={'sheet-grid' + (cols > 1 ? ' c' : '')} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        <div ref={gridRef} className={'sheet-grid' + (cols > 1 ? ' c' : '')} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {offs.map((o) => {
             const sp = period(h, o, now, topics);
             if (!sp) return null;
