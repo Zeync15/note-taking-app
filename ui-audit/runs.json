@@ -104,5 +104,23 @@
       "done": 4,
       "rejected": 7
     }
+  },
+  {
+    "at": "2026-11-16T07:56:28.647Z",
+    "commit": "3d0062d",
+    "branch": "feature/library-overview-notebook",
+    "dirty": true,
+    "engine": "webkit",
+    "screenshots": 148,
+    "failed": 0,
+    "changed": 56,
+    "flagged": 72,
+    "findings": {
+      "proposed": 0,
+      "open": 0,
+      "fixed": 0,
+      "done": 6,
+      "rejected": 7
+    }
   }
 ]

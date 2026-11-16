@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { LibraryJournal, LibraryPad } from '@/components/Covers';
+import { LibraryJournal, LibraryPad, LibraryPie } from '@/components/Covers';
 import { SettingsMenu } from '@/components/SettingsMenu';
 import { shelfRects } from '@/lib/viewport';
 
@@ -15,6 +15,7 @@ export default function Library() {
     navigate(to, { state: { animate: true } });
   };
 
+  // A grid made for four notebooks: one row of four sideways, two by two upright.
   return (
     <section className={'view library' + (back ? ' enter from-' + back : '')} aria-label="Notebooks">
       <div className="lib-head">
@@ -22,20 +23,20 @@ export default function Library() {
         <SettingsMenu />
       </div>
       <div className="shelf">
-        <button className="book book-journal" type="button" aria-label="Open Daily journal" onClick={(e) => open(e, 'journal', '/journal')}>
-          <LibraryJournal />
-          <span className="cap">
-            <strong>Daily journal</strong>
-            <span>Opens to today</span>
-          </span>
-        </button>
-        <button className="book book-pad" type="button" aria-label="Open Weekly To Do" onClick={(e) => open(e, 'pad', '/todo')}>
-          <LibraryPad />
-          <span className="cap">
-            <strong>Weekly To Do</strong>
-            <span>Opens to this week</span>
-          </span>
-        </button>
+        <div className="shelf-grid">
+          <button className="book book-journal" type="button" aria-label="Open Daily journal" onClick={(e) => open(e, 'journal', '/journal')}>
+            <LibraryJournal />
+            <span className="cap">Daily journal</span>
+          </button>
+          <button className="book book-pad" type="button" aria-label="Open Weekly To Do" onClick={(e) => open(e, 'pad', '/todo')}>
+            <LibraryPad />
+            <span className="cap">Weekly To Do</span>
+          </button>
+          <button className="book book-overview" type="button" aria-label="Open Overview" onClick={() => navigate('/overview/week')}>
+            <LibraryPie />
+            <span className="cap">Overview</span>
+          </button>
+        </div>
       </div>
     </section>
   );

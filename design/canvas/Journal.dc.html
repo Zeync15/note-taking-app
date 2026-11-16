@@ -12,6 +12,7 @@
 <style>
 body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
+.ios-scroll{scrollbar-width:none}.ios-scroll::-webkit-scrollbar{display:none}
 </style>
 </helmet>
 <div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; box-sizing: border-box; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; color: {{t.ink}}">
@@ -27,12 +28,10 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
         <!-- the yellow band, across the whole page -->
         <div style="flex-shrink: 0; background: #FBE591; border-radius: 4px 4px 0 0; padding: 12px 14px 10px 14px; display: flex; flex-direction: column; gap: 4px">
 
-          <!-- top row: back and the Pencil tools left; month, calendar and ⋯ right -->
+          <!-- top row: the Pencil tools left (iPad); month, calendar and ⋯ right. No back button: the system's own back
+               (edge swipe on the iPad and iPhone, the browser's back on a desktop) returns to the Library. -->
           <div style="height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #111111">
             <div style="display: flex; align-items: center; gap: 6px; min-width: 0">
-              <a href="{{backHref}}" aria-label="Back to Notebooks" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; color: #111111; display: flex; align-items: center; justify-content: center">
-                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg>
-              </a>
               <sc-if value="{{pencil}}" hint-placeholder-val="{{ true }}">
                 <div role="toolbar" aria-label="Ink tools" style="display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 26px; flex-shrink: 0">
                   <button type="button" aria-label="Pen" aria-pressed="{{tb.pen.on}}" onClick="{{tb.pen.pick}}" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: none; border-radius: 22px; background: {{tb.pen.bg}}; color: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer">
@@ -167,7 +166,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
         <!-- the writing: ink is a drawing measured against the page width, so its lines never re-wrap; it scales with the page -->
         <div style="flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 0 0 4px 4px">
           <!-- zoomed, the writing scrolls both ways (drag or trackpad in Play); at fit it never scrolls sideways -->
-          <div onDoubleClick="{{toggleZoom}}" onScroll="{{onInkScroll}}" style="position: absolute; inset: 0; overflow-x: {{inkScrollX}}; overflow-y: {{inkScrollY}}; overscroll-behavior: contain; scrollbar-width: none">
+          <div class="ios-scroll" onDoubleClick="{{toggleZoom}}" onScroll="{{onInkScroll}}" style="position: absolute; inset: 0; overflow-x: {{inkScrollX}}; overflow-y: {{inkScrollY}}; overscroll-behavior: contain; scrollbar-width: none">
             <div style="width: {{inkW}}px; height: {{inkH}}px; background-image: {{paperImage}}; background-size: {{paperSize}}; background-position: {{paperPos}}; box-sizing: border-box; padding: {{inkTop}}px 0 0 {{inkLeft}}px; font-family: 'Caveat', cursive; font-size: {{fs}}px; line-height: {{pitch}}px; font-weight: 500; color: #111111">
               <sc-for list="{{lines}}" as="ln" hint-placeholder-count="3">
                 <div style="white-space: nowrap">{{ln.t}}</div>
@@ -521,7 +520,7 @@ class Component extends DCLogic {
       lines, moods, habits, tr,
       zoomed, thumbPct: Math.round(100 / Z), toggleZoom: () => { if (phone || view === 'zoom') { clearTimeout(this._fade); this.setState({ zoom: !zoomed, scroll: null }); } },
       pencil: !phone, tb, undoOff: !hasInk, undoOp: hasInk ? 1 : 0.3,
-      backHref: s.lib, overviewHref: 'Overview-month' + s.sfx + '.dc.html', signInHref: s.signIn,
+      overviewHref: 'Overview-month' + s.sfx + '.dc.html', signInHref: s.signIn,
       monthName: MONTHS[day.getMonth()],
       calOpen: pop === 'cal', calOpenStr: pop === 'cal' ? 'true' : 'false', calBtnBg: pop === 'cal' ? 'rgba(107,74,31,0.1)' : 'transparent',
       menuOpen: pop === 'menu', menuOpenStr: pop === 'menu' ? 'true' : 'false', menuBtnBg: pop === 'menu' ? 'rgba(107,74,31,0.1)' : 'transparent',

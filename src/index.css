@@ -56,6 +56,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 #root { height: 100%; }
+/* read by screen readers, not shown (a screen's name where there is no visible title) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 button { font-family: inherit; color: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -134,15 +136,23 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 /* ─── library ─────────────────────────────────────────────────────────────── */
 .lib-head { padding: 28px 32px 0 44px; display: flex; align-items: center; justify-content: space-between; }
 .lib-head h1 { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
-.shelf { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 7vw, 80px); padding: 0 20px 56px; flex-wrap: wrap; }
-@media (orientation: portrait) { .shelf { align-items: center; flex-wrap: nowrap; padding-bottom: 80px; } }
+/* A grid made for four notebooks. Sideways: one row of four covers (236 wide), on the bottom with 56 below.
+   Upright: two by two, centred, 80 kept below (260 wide on the iPad, 160 on the iPhone). Rows with fewer than
+   the full count start at the left. Columns shrink with the window, never grow past the design. */
+.shelf { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 56px; }
+.shelf-grid { width: min(1100px, 100%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(20px, 4.4vw, 52px); row-gap: 40px; align-items: start; }
+@media (orientation: portrait) {
+  .shelf { align-items: center; padding-bottom: 80px; }
+  .shelf-grid { width: min(600px, 100%); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 80px; row-gap: 56px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .shelf-grid { width: min(348px, 100%); column-gap: 28px; row-gap: 32px; }
+}
 .library.from-journal, .library.from-pad { animation: fade-in 0.2s ease both; }
-.book { border: none; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 14px; text-align: left; color: inherit; cursor: pointer; }
-/* 260 px wide, so the to-do photo (505 px) shows at 252 pt: its real size on a 2x iPad screen, never enlarged */
-.book .holder { display: block; position: relative; width: min(260px, 38vw); aspect-ratio: 3 / 4; }
-.book .cap { display: flex; flex-direction: column; gap: 2px; padding-left: 4px; }
-.book .cap strong { font-size: 17px; }
-.book .cap span { font-size: 15px; color: var(--ui-muted); }
+.book { border: none; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 14px; text-align: center; color: inherit; cursor: pointer; }
+.book .holder { display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; }
+/* the notebook's name only, lowercase, centred under its cover */
+.book .cap { font-size: 17px; font-weight: 700; text-transform: lowercase; }
 .book:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 8px; }
 .lib-ribbon { position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1b1c22; }
 .lib-cover-shadow { position: absolute; inset: 0; border-radius: 14px; box-shadow: 0 2px 4px rgba(30, 25, 15, 0.14), 0 20px 40px rgba(30, 25, 15, 0.2); }
@@ -154,7 +164,10 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .cover .logo img { width: 47%; height: auto; }
 .strap { position: absolute; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.1), inset -1.5px 0 0 rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3); transition: transform 0.38s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.38s; }
 
-.note-pad { position: absolute; left: 1.5%; right: 1.5%; bottom: 1.5%; aspect-ratio: 1 / 1; }
+/* the pad and the pie sit centred up and down against the journal cover beside them */
+.note-pad { position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; }
+.pie { position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: 0 2px 4px rgba(30, 25, 15, 0.14), 0 20px 40px rgba(30, 25, 15, 0.2); }
+.pie svg { display: block; width: 100%; height: 100%; }
 .pn { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 2px 6px rgba(60, 50, 20, 0.12); }
 .pn.l1 { background: #e6ddf8; transform: translate(4%, -3.4%) rotate(4.5deg); }
 .pn.l2 { background: #d6e8fb; transform: translate(-3.4%, -2%) rotate(-3.5deg); }
@@ -412,8 +425,8 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 }
 
 /* ─── overviews ───────────────────────────────────────────────────────────── */
-/* navigator centred under the title, switcher right-aligned; upright they sit left and right */
-.ov-controls { flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 2px 16px 0; }
+/* the only top row (no title bar, no back button): navigator centred, switcher right-aligned; upright they sit left and right */
+.ov-controls { flex-shrink: 0; min-height: 60px; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 4px 16px 0; }
 .ov-period { grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .ov-period strong { font-size: 20px; min-width: 180px; text-align: center; white-space: nowrap; }
 .ov-switch { grid-column: 3; justify-self: end; display: flex; }

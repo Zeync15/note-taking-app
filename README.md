@@ -1,6 +1,6 @@
 # Ze Yen Notebook
 
-A personal iPad note-taking app, installed to the home screen as a PWA. Two notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, and a **Weekly To Do** planner of sticky notes that peel off a pad. It is also used on an iPhone.
+A personal iPad note-taking app, installed to the home screen as a PWA. Notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, a **Weekly To Do** planner of sticky notes that peel off a pad, and **Overview**, the journal's moods and habits by week, month, quarter and year. It is also used on an iPhone.
 
 Two folders keep the app honest. [design/](design/) says what the app should be; [ui-audit/](ui-audit/) checks whether it is.
 
@@ -49,7 +49,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | `src/lib/stores.ts` | In-memory journal and planner stores the screens read. Changes apply at once and are saved through `src/lib/save.ts`, which debounces per day, note or item (about 1.2 s), shows "Saved", and retries failed writes when the device comes back online. |
 | `src/pages/journal/` | The book. `Journal.tsx` drives `page-flip` (StPageFlip 2.0.7, vanilla) and renders each page into it with React portals; `BookScene.tsx` is the closed book and the open and close sequences; `InkCanvas.tsx` and `ink.ts` are Pencil ink with `perfect-freehand`. |
 | `src/pages/planner/` | The sticky-note planner: periods, the Keep-style checklist, peel gesture, index tabs and pickers. |
-| `src/pages/overview/` | Week, month, quarter and year overviews, computed on the client from the daily entries. |
+| `src/pages/overview/` | Overview (`/overview/<range>`): week, month, quarter and year, computed on the client from the daily entries. Its own notebook on the Library, also opened from the journal's month pill. |
 | `supabase/migrations/` | Schema and RLS. |
 | `scripts/gen-icons.mjs` | Regenerates the app icons from the cover art (`pnpm gen:icons`). |
 | `scripts/ui-audit/` | The UI audit (`pnpm ui-audit`), described below. Its record is `ui-audit/findings.json`. |

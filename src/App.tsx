@@ -62,7 +62,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Library /> },
       { path: '/journal', element: <Journal /> },
-      { path: '/journal/overview/:range', element: <Overview /> },
+      { path: '/overview/:range', element: <Overview /> },
       { path: '/todo/:horizon?', element: <Planner /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

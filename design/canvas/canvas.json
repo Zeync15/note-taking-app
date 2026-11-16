@@ -10,7 +10,7 @@
       "title": "iPad sideways: Daily journal, go to date",
       "w": 1180,
       "x": 1260,
-      "y": 6428
+      "y": 14096
     },
     "Journal-calendar-ipadV.dc.html": {
       "h": 1180,
@@ -20,7 +20,7 @@
       "title": "iPad upright: Daily journal, go to date",
       "w": 820,
       "x": 900,
-      "y": 5128
+      "y": 12796
     },
     "Journal-calendar-phone.dc.html": {
       "h": 874,
@@ -30,7 +30,7 @@
       "title": "iPhone: Daily journal, go to date",
       "w": 402,
       "x": 964,
-      "y": 4134
+      "y": 11802
     },
     "Journal-closed-ipadH.dc.html": {
       "h": 820,
@@ -70,7 +70,7 @@
       "title": "iPad upright: Daily journal, a day's page",
       "w": 820,
       "x": 0,
-      "y": 5128
+      "y": 12796
     },
     "Journal-day-phone.dc.html": {
       "h": 874,
@@ -80,7 +80,7 @@
       "title": "iPhone: Daily journal, a day's page",
       "w": 402,
       "x": 0,
-      "y": 4134
+      "y": 11802
     },
     "Journal-menu-ipadH.dc.html": {
       "h": 820,
@@ -90,7 +90,7 @@
       "title": "iPad sideways: Daily journal, settings menu",
       "w": 1180,
       "x": 2520,
-      "y": 6428
+      "y": 14096
     },
     "Journal-menu-ipadV.dc.html": {
       "h": 1180,
@@ -100,7 +100,7 @@
       "title": "iPad upright: Daily journal, settings menu",
       "w": 820,
       "x": 1800,
-      "y": 5128
+      "y": 12796
     },
     "Journal-menu-phone.dc.html": {
       "h": 874,
@@ -110,7 +110,7 @@
       "title": "iPhone: Daily journal, settings menu",
       "w": 402,
       "x": 1446,
-      "y": 4134
+      "y": 11802
     },
     "Journal.dc.html": {
       "h": 820,
@@ -120,7 +120,7 @@
       "title": "iPad sideways: Daily journal, a day's page",
       "w": 1180,
       "x": 0,
-      "y": 6428
+      "y": 14096
     },
     "JournalV.dc.html": {
       "h": 1180,
@@ -138,8 +138,8 @@
       "radius": 18,
       "title": "iPad upright: Library",
       "w": 820,
-      "x": 900,
-      "y": 1294
+      "x": 0,
+      "y": 5128
     },
     "Library-phone.dc.html": {
       "h": 874,
@@ -148,8 +148,8 @@
       "radius": 36,
       "title": "iPhone: Library",
       "w": 402,
-      "x": 482,
-      "y": 300
+      "x": 0,
+      "y": 4134
     },
     "LibraryV.dc.html": {
       "h": 1180,
@@ -186,8 +186,8 @@
       "radius": 18,
       "title": "iPad sideways: Library",
       "w": 1180,
-      "x": 1260,
-      "y": 2594
+      "x": 0,
+      "y": 6428
     },
     "Monthly.dc.html": {
       "h": 820,
@@ -237,7 +237,7 @@
       "title": "iPad sideways: Daily journal, month overview",
       "w": 1180,
       "x": 1260,
-      "y": 14096
+      "y": 17930
     },
     "Overview-month-ipadV.dc.html": {
       "h": 1180,
@@ -247,7 +247,7 @@
       "title": "iPad upright: Daily journal, month overview",
       "w": 820,
       "x": 900,
-      "y": 12796
+      "y": 16630
     },
     "Overview-month-phone.dc.html": {
       "h": 874,
@@ -257,7 +257,7 @@
       "title": "iPhone: Daily journal, month overview",
       "w": 402,
       "x": 482,
-      "y": 11802
+      "y": 15636
     },
     "Overview-quarter-ipadH.dc.html": {
       "h": 820,
@@ -267,7 +267,7 @@
       "title": "iPad sideways: Daily journal, quarter overview",
       "w": 1180,
       "x": 2520,
-      "y": 14096
+      "y": 17930
     },
     "Overview-quarter-ipadV.dc.html": {
       "h": 1180,
@@ -277,7 +277,7 @@
       "title": "iPad upright: Daily journal, quarter overview",
       "w": 820,
       "x": 1800,
-      "y": 12796
+      "y": 16630
     },
     "Overview-quarter-phone.dc.html": {
       "h": 874,
@@ -287,7 +287,7 @@
       "title": "iPhone: Daily journal, quarter overview",
       "w": 402,
       "x": 964,
-      "y": 11802
+      "y": 15636
     },
     "Overview-week-ipadV.dc.html": {
       "h": 1180,
@@ -297,7 +297,7 @@
       "title": "iPad upright: Daily journal, week overview",
       "w": 820,
       "x": 0,
-      "y": 12796
+      "y": 16630
     },
     "Overview-week-phone.dc.html": {
       "h": 874,
@@ -307,7 +307,7 @@
       "title": "iPhone: Daily journal, week overview",
       "w": 402,
       "x": 0,
-      "y": 11802
+      "y": 15636
     },
     "Overview-year-ipadH.dc.html": {
       "h": 820,
@@ -317,7 +317,7 @@
       "title": "iPad sideways: Daily journal, year overview",
       "w": 1180,
       "x": 3780,
-      "y": 14096
+      "y": 17930
     },
     "Overview-year-ipadV.dc.html": {
       "h": 1180,
@@ -327,7 +327,7 @@
       "title": "iPad upright: Daily journal, year overview",
       "w": 820,
       "x": 2700,
-      "y": 12796
+      "y": 16630
     },
     "Overview-year-phone.dc.html": {
       "h": 874,
@@ -337,7 +337,7 @@
       "title": "iPhone: Daily journal, year overview",
       "w": 402,
       "x": 1446,
-      "y": 11802
+      "y": 15636
     },
     "Overview.dc.html": {
       "h": 820,
@@ -347,7 +347,7 @@
       "title": "iPad sideways: Daily journal, week overview",
       "w": 1180,
       "x": 0,
-      "y": 14096
+      "y": 17930
     },
     "OverviewMonth.dc.html": {
       "h": 820,
@@ -463,8 +463,8 @@
       "radius": 18,
       "title": "iPad sideways: To Do, jump to a month",
       "w": 1180,
-      "x": 7560,
-      "y": 17930
+      "x": 6300,
+      "y": 21764
     },
     "Todo-jump-month-ipadV.dc.html": {
       "h": 1180,
@@ -473,8 +473,8 @@
       "radius": 18,
       "title": "iPad upright: To Do, jump to a month",
       "w": 820,
-      "x": 5400,
-      "y": 16630
+      "x": 4500,
+      "y": 20464
     },
     "Todo-jump-month-phone.dc.html": {
       "h": 874,
@@ -483,8 +483,8 @@
       "radius": 36,
       "title": "iPhone: To Do, jump to a month",
       "w": 402,
-      "x": 2892,
-      "y": 15636
+      "x": 2410,
+      "y": 19470
     },
     "Todo-jump-week-ipadH.dc.html": {
       "h": 820,
@@ -493,8 +493,8 @@
       "radius": 18,
       "title": "iPad sideways: To Do, jump to a week",
       "w": 1180,
-      "x": 6300,
-      "y": 17930
+      "x": 5040,
+      "y": 21764
     },
     "Todo-jump-week-ipadV.dc.html": {
       "h": 1180,
@@ -503,8 +503,8 @@
       "radius": 18,
       "title": "iPad upright: To Do, jump to a week",
       "w": 820,
-      "x": 4500,
-      "y": 16630
+      "x": 3600,
+      "y": 20464
     },
     "Todo-jump-week-phone.dc.html": {
       "h": 874,
@@ -513,38 +513,8 @@
       "radius": 36,
       "title": "iPhone: To Do, jump to a week",
       "w": 402,
-      "x": 2410,
-      "y": 15636
-    },
-    "Todo-long-ipadH.dc.html": {
-      "h": 820,
-      "is_interactive": true,
-      "page": "design",
-      "radius": 18,
-      "title": "iPad sideways: To Do, long term",
-      "w": 1180,
-      "x": 5040,
-      "y": 17930
-    },
-    "Todo-long-ipadV.dc.html": {
-      "h": 1180,
-      "is_interactive": true,
-      "page": "design",
-      "radius": 18,
-      "title": "iPad upright: To Do, long term",
-      "w": 820,
-      "x": 3600,
-      "y": 16630
-    },
-    "Todo-long-phone.dc.html": {
-      "h": 874,
-      "is_interactive": true,
-      "page": "design",
-      "radius": 36,
-      "title": "iPhone: To Do, long term",
-      "w": 402,
       "x": 1928,
-      "y": 15636
+      "y": 19470
     },
     "Todo-month-ipadH.dc.html": {
       "h": 820,
@@ -554,7 +524,7 @@
       "title": "iPad sideways: To Do, month",
       "w": 1180,
       "x": 1260,
-      "y": 17930
+      "y": 21764
     },
     "Todo-month-ipadV.dc.html": {
       "h": 1180,
@@ -564,7 +534,7 @@
       "title": "iPad upright: To Do, month",
       "w": 820,
       "x": 900,
-      "y": 16630
+      "y": 20464
     },
     "Todo-month-phone.dc.html": {
       "h": 874,
@@ -574,7 +544,7 @@
       "title": "iPhone: To Do, month",
       "w": 402,
       "x": 482,
-      "y": 15636
+      "y": 19470
     },
     "Todo-quarter-ipadH.dc.html": {
       "h": 820,
@@ -584,7 +554,7 @@
       "title": "iPad sideways: To Do, quarter",
       "w": 1180,
       "x": 2520,
-      "y": 17930
+      "y": 21764
     },
     "Todo-quarter-ipadV.dc.html": {
       "h": 1180,
@@ -594,7 +564,7 @@
       "title": "iPad upright: To Do, quarter",
       "w": 820,
       "x": 1800,
-      "y": 16630
+      "y": 20464
     },
     "Todo-quarter-phone.dc.html": {
       "h": 874,
@@ -604,7 +574,7 @@
       "title": "iPhone: To Do, quarter",
       "w": 402,
       "x": 964,
-      "y": 15636
+      "y": 19470
     },
     "Todo-week-ipadV.dc.html": {
       "h": 1180,
@@ -614,7 +584,7 @@
       "title": "iPad upright: To Do, week",
       "w": 820,
       "x": 0,
-      "y": 16630
+      "y": 20464
     },
     "Todo-week-phone.dc.html": {
       "h": 874,
@@ -624,7 +594,7 @@
       "title": "iPhone: To Do, week",
       "w": 402,
       "x": 0,
-      "y": 15636
+      "y": 19470
     },
     "Todo-year-ipadH.dc.html": {
       "h": 820,
@@ -634,7 +604,7 @@
       "title": "iPad sideways: To Do, year",
       "w": 1180,
       "x": 3780,
-      "y": 17930
+      "y": 21764
     },
     "Todo-year-ipadV.dc.html": {
       "h": 1180,
@@ -644,7 +614,7 @@
       "title": "iPad upright: To Do, year",
       "w": 820,
       "x": 2700,
-      "y": 16630
+      "y": 20464
     },
     "Todo-year-phone.dc.html": {
       "h": 874,
@@ -654,7 +624,7 @@
       "title": "iPhone: To Do, year",
       "w": 402,
       "x": 1446,
-      "y": 15636
+      "y": 19470
     },
     "Todo.dc.html": {
       "h": 820,
@@ -664,7 +634,7 @@
       "title": "iPad sideways: To Do, week",
       "w": 1180,
       "x": 0,
-      "y": 17930
+      "y": 21764
     },
     "Turning.dc.html": {
       "h": 820,
@@ -721,7 +691,7 @@
       "title": "iPhone: Daily journal, pinch-zoomed to 250%",
       "w": 402,
       "x": 482,
-      "y": 4134
+      "y": 11802
     },
     "Journal-open-strap-phone.dc.html": {
       "x": 482,
@@ -842,6 +812,116 @@
       "is_interactive": false,
       "title": "iPad sideways: Opening the journal, 5 · page growing to full height",
       "page": "design"
+    },
+    "Goals-list-phone.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 36,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Long term goals, the list",
+      "x": 0,
+      "y": 23304
+    },
+    "Goals-goal-phone.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 36,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Long term goals, one goal",
+      "x": 482,
+      "y": 23304
+    },
+    "Goals-new-phone.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 36,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Long term goals, a new goal",
+      "x": 964,
+      "y": 23304
+    },
+    "Goals-list-ipadV.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 820,
+      "h": 1180,
+      "title": "iPad upright: Long term goals, the list",
+      "x": 0,
+      "y": 24298
+    },
+    "Goals-goal-ipadV.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 820,
+      "h": 1180,
+      "title": "iPad upright: Long term goals, one goal",
+      "x": 900,
+      "y": 24298
+    },
+    "Goals-new-ipadV.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 820,
+      "h": 1180,
+      "title": "iPad upright: Long term goals, a new goal",
+      "x": 1800,
+      "y": 24298
+    },
+    "Goals.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 1180,
+      "h": 820,
+      "title": "iPad sideways: Long term goals",
+      "x": 0,
+      "y": 25598
+    },
+    "Goals-new-ipadH.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 1180,
+      "h": 820,
+      "title": "iPad sideways: Long term goals, a new goal",
+      "x": 1260,
+      "y": 25598
+    },
+    "Goals-checklist-phone.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 36,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Long term goals, a checklist goal",
+      "x": 1446,
+      "y": 23304
+    },
+    "Goals-checklist-ipadV.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 820,
+      "h": 1180,
+      "title": "iPad upright: Long term goals, a checklist goal",
+      "x": 2700,
+      "y": 24298
+    },
+    "Goals-checklist-ipadH.dc.html": {
+      "page": "design",
+      "is_interactive": true,
+      "radius": 18,
+      "w": 1180,
+      "h": 820,
+      "title": "iPad sideways: Long term goals, a checklist goal",
+      "x": 2520,
+      "y": 25598
     }
   },
   "createdOnFiles": {
@@ -871,12 +951,15 @@
     "oldTitle",
     "designIntro",
     "secAccess",
+    "secLibrary",
     "secJournal",
     "secOverview",
     "secTodo",
     "journalOnePage",
     "secOpening",
-    "openingNote"
+    "openingNote",
+    "secGoals",
+    "goalsNote"
   ],
   "notes": {
     "daily": {
@@ -982,7 +1065,7 @@
       "kind": "title1",
       "maxW": 6000,
       "page": "design",
-      "text": "Sign in and Library",
+      "text": "Sign in",
       "w": 240,
       "x": 0,
       "y": 0
@@ -994,16 +1077,16 @@
       "text": "Daily journal",
       "w": 240,
       "x": 0,
-      "y": 3834
+      "y": 11502
     },
     "secOverview": {
       "kind": "title1",
       "maxW": 6000,
       "page": "design",
-      "text": "Daily journal: overview",
+      "text": "Overview",
       "w": 240,
       "x": 0,
-      "y": 11502
+      "y": 15336
     },
     "secTodo": {
       "kind": "title1",
@@ -1012,7 +1095,7 @@
       "text": "Weekly To Do",
       "w": 240,
       "x": 0,
-      "y": 15336
+      "y": 19170
     },
     "signin": {
       "fill": "gray",
@@ -1064,7 +1147,7 @@
       "size": 24,
       "w": 560,
       "x": 3300,
-      "y": 4134,
+      "y": 11802,
       "page": "design",
       "text": "One page per day at every size: the whole width is one sheet, never a left and a right half. Handwriting is a drawing, so it never re-wraps; you choose where each line ends. On the iPad upright and the iPhone the same page is fitted to the width, so the same lines show smaller (on the iPhone about a third of iPad size); pinch or double-tap to zoom in. The phone has no Pencil tools: it reads, the iPad writes. Navy boards show on all four sides."
     },
@@ -1085,6 +1168,31 @@
       "y": 7968,
       "page": "design",
       "text": "The closed book always keeps the book’s own shape (530 : 660), like the Library cover. Sideways it is half the open page wide: the cover swings open to the left while the book slides right, so its two open halves become the one full page. Upright it is the page’s width and the cover swings away off the left edge. Read each row left to right: closed, strap off, cover turning, leaves riffling, the open book growing smoothly to the page2019s full height, then the open page (the last frame is the Daily journal board above). Tap the closed book in Play to watch it open."
+    },
+    "secLibrary": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Library",
+      "w": 240,
+      "x": 0,
+      "y": 3834
+    },
+    "secGoals": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Long term goals",
+      "w": 240,
+      "x": 0,
+      "y": 23004
+    },
+    "goalsNote": {
+      "page": "design",
+      "w": 520,
+      "x": 3700,
+      "y": 23304,
+      "text": "A goal is a title and its items, and you can make as many as you like: type one in the box under the list. A goal is a checklist (order does not matter; done items fold under \"N done\", and its card previews what is left) or a path of steps (in order, with the trail: one stop per step, filled when done, the flag red when every step is done). A new goal starts as a checklist; switch with ⋯ → Show as steps / Show as a checklist, or the \"Make it a path of steps\" button an empty goal shows. Checklist to steps puts the done items first, in the order they were ticked. The iPhone and the iPad upright show the list or one goal (the system back returns to the list); the iPad sideways shows both."
     }
   },
   "order": [
@@ -1135,21 +1243,18 @@
     "Todo-month-phone.dc.html",
     "Todo-quarter-phone.dc.html",
     "Todo-year-phone.dc.html",
-    "Todo-long-phone.dc.html",
     "Todo-jump-week-phone.dc.html",
     "Todo-jump-month-phone.dc.html",
     "Todo-week-ipadV.dc.html",
     "Todo-month-ipadV.dc.html",
     "Todo-quarter-ipadV.dc.html",
     "Todo-year-ipadV.dc.html",
-    "Todo-long-ipadV.dc.html",
     "Todo-jump-week-ipadV.dc.html",
     "Todo-jump-month-ipadV.dc.html",
     "Todo.dc.html",
     "Todo-month-ipadH.dc.html",
     "Todo-quarter-ipadH.dc.html",
     "Todo-year-ipadH.dc.html",
-    "Todo-long-ipadH.dc.html",
     "Todo-jump-week-ipadH.dc.html",
     "Todo-jump-month-ipadH.dc.html",
     "Old-Library.dc.html",
@@ -1172,7 +1277,18 @@
     "WeekNoteV.dc.html",
     "PhoneTodo.dc.html",
     "PhoneTodoPicker.dc.html",
-    "PhoneTodoLong.dc.html"
+    "PhoneTodoLong.dc.html",
+    "Goals-list-phone.dc.html",
+    "Goals-goal-phone.dc.html",
+    "Goals-new-phone.dc.html",
+    "Goals-list-ipadV.dc.html",
+    "Goals-goal-ipadV.dc.html",
+    "Goals-new-ipadV.dc.html",
+    "Goals.dc.html",
+    "Goals-new-ipadH.dc.html",
+    "Goals-checklist-phone.dc.html",
+    "Goals-checklist-ipadV.dc.html",
+    "Goals-checklist-ipadH.dc.html"
   ],
   "pages": [
     {
