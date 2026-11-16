@@ -39,8 +39,8 @@ export const Route = (p: P) => <Svg {...p}><circle cx="6" cy="19" r="2" /><circl
 export const ListCheck = (p: P) => <Svg {...p}><path d="m4 7 2 2 3-3M4 16l2 2 3-3M13 8h7M13 17h7" /></Svg>;
 export const Trash = (p: P) => <Svg {...p}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Svg>;
 
-export const Dots = () => (
-  <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill="#9A927F">
+export const Dots = ({ fill = '#9A927F' }: { fill?: string }) => (
+  <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill={fill}>
     <circle cx="4" cy="4" r="1.6" /><circle cx="10" cy="4" r="1.6" /><circle cx="4" cy="9" r="1.6" />
     <circle cx="10" cy="9" r="1.6" /><circle cx="4" cy="14" r="1.6" /><circle cx="10" cy="14" r="1.6" />
   </svg>

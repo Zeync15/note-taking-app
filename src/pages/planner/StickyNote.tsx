@@ -19,9 +19,8 @@ interface Props {
   isNow: boolean;
   under?: boolean;
   picker?: ReactNode; // iPad: the ▾ picker beside the title
-  focusTitle?: boolean;
   nav: NoteNav;
-  wide: boolean; // iPad: editable title with its ▾ and tag in the top row
+  wide: boolean; // iPad: the title with its ▾ and tag in the top row
 }
 
 /** Item text wraps, so each textarea grows to fit its lines. */
@@ -31,36 +30,20 @@ function fitText(t: HTMLTextAreaElement) {
 }
 
 /** One sticky note: title, progress, a Keep-style checklist and its completed section. */
-export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h, p, isNow, under, picker, focusTitle, nav, wide }, ref) {
+export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h, p, isNow, under, picker, nav, wide }, ref) {
   useStore(planner);
   const H = HZ[h];
   const n = planner.note(h, p.key);
   const items = planner.itemsOf(n?.id);
   const open = items.filter((i) => !i.done);
   const done = items.filter((i) => i.done);
-  const expanded = n?.completed_expanded ?? true;
   const bodyRef = useRef<HTMLDivElement>(null);
   useScrollIndicator('paper', bodyRef);
   const focusId = useRef<string | null>(null);
-  const titleRef = useRef<HTMLInputElement>(null);
 
-  // ─── title ───
-  const shownTitle = n?.title || p.title;
-  const [title, setTitle] = useState(shownTitle);
-  useEffect(() => setTitle(shownTitle), [shownTitle]);
-  const sub = n?.title && h !== 'year' ? `${p.title}, ${p.sub}` : p.sub;
-  const commitTitle = () => {
-    const v = title.trim();
-    const next = v && v !== p.title ? v : null;
-    if (next !== (n?.title ?? null)) planner.setTitle(h, p.key, next);
-    setTitle(next ?? p.title);
-  };
-  useEffect(() => {
-    if (focusTitle && titleRef.current) {
-      titleRef.current.focus();
-      titleRef.current.select();
-    }
-  }, [focusTitle]);
+  // ─── title: the period's own name, never renamed (decided 16 November 2026) ───
+  const shownTitle = p.title;
+  const sub = p.sub;
 
   // ─── item heights follow their text and the note's width ───
   useLayoutEffect(() => {
@@ -232,20 +215,9 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
       <div className="strip" style={{ background: H.strip }} />
       <div className="note-head">
         {wide ? (
-          // iPad: the title stays editable, with its ▾ and the tag beside it
+          // iPad: the title as plain text, with its ▾ and the tag beside it
           <div className="title-row">
-            <input
-              ref={titleRef}
-              className="sticky-title"
-              aria-label="Note title"
-              enterKeyHint="done"
-              tabIndex={under ? -1 : undefined}
-              value={title}
-              size={Math.max(3, title.length)}
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={commitTitle}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-            />
+            <h2 className="sticky-title">{shownTitle}</h2>
             {picker ??
               (nav.onJump && (
                 <button type="button" className="icon-btn" aria-label={`Choose ${label}`} onClick={nav.onJump}>
@@ -276,11 +248,9 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
         {done.length > 0 && (
           <>
             <div className="sep" />
-            <button className="done-toggle" type="button" aria-expanded={expanded} onClick={() => planner.setExpanded(h, p.key, !expanded)}>
-              <ChevronDown size={16} />
-              <span>{done.length} completed</span>
-            </button>
-            {expanded && <ul className="items done-list">{done.map((it) => row(it, true))}</ul>}
+            {/* always open: done items never fold away (decided 16 November 2026) */}
+            <div className="done-label">{done.length} completed</div>
+            <ul className="items done-list">{done.map((it) => row(it, true))}</ul>
           </>
         )}
       </div>

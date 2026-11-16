@@ -247,7 +247,8 @@ function QuarterMood({ days }: P) {
       {months.map((md) => {
         const mix = moodMix(md);
         const top = topMood(mix);
-        const logged = mix.slice(0, 4).reduce((a, b) => a + b, 0);
+        // every mood counts as logged, Sick included; only the last entry (not logged) is left out
+        const logged = mix.slice(0, MOODS.length).reduce((a, b) => a + b, 0);
         const future = md.every((d) => d.state !== 'past');
         const name = MONTHS[md[0].date.getMonth()];
         return (
@@ -257,7 +258,7 @@ function QuarterMood({ days }: P) {
               <span>Not yet</span>
             ) : (
               <>
-                {top !== null ? <img src={iconSrc(MOODS[top].icon)} alt="" width={34} height={34} /> : <span className="emoji-circle empty" />}
+                {top !== null && <img src={iconSrc(MOODS[top].icon)} alt="" width={34} height={34} />}
                 <span>{top !== null ? 'Mostly ' + MOODS[top].label.toLowerCase() : 'Nothing logged'}</span>
                 <div className="w-full">
                   <StackBar mix={mix} height={8} />

@@ -6,7 +6,7 @@ import { usePhone, usePortrait } from '@/lib/viewport';
 import { useScrollIndicator } from '@/lib/scroll';
 import type { GoalTopic, NoteItem } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
-import { Check, ChevronDown, Dots, ListCheck, More, Plus, Route, Trash } from '@/components/Icons';
+import { Check, ChevronDown, Dots, More, Plus, Route } from '@/components/Icons';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const goalKey = (g: GoalTopic) => 'l-' + g.id;
@@ -113,7 +113,7 @@ export default function Goals() {
               </label>
               <input id="goal-new" type="text" value={draft} placeholder="New goal" enterKeyHint="done" autoComplete="off" onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addGoal()} />
               <button type="button" className="goal-new-btn" aria-label="Add goal" onClick={addGoal}>
-                <Plus />
+                <Plus strokeWidth={2.4} />
               </button>
             </div>
           </section>
@@ -202,7 +202,7 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
       >
         {canMove && (
           <span className="handle" aria-hidden="true" onPointerDown={(e) => startDrag(e, item)}>
-            <Dots />
+            <Dots fill="#A8977F" />
           </span>
         )}
         <button type="button" className="gi-chk" aria-label={(item.done ? 'Mark not done: ' : 'Mark done: ') + item.text} aria-pressed={item.done} onClick={() => planner.toggleGoalItem(item.id)}>
@@ -243,11 +243,11 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
                     close();
                   }}
                 >
-                  {steps ? <ListCheck size={18} /> : <Route size={18} />}
+                  <Route size={18} />
                   {steps ? 'Show as a checklist' : 'Show as steps'}
                 </button>
                 <button
-                  className="menu-item with-icon danger"
+                  className="menu-item indent danger"
                   type="button"
                   onClick={() => {
                     close();
@@ -255,7 +255,6 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
                     onDeleted();
                   }}
                 >
-                  <Trash size={18} />
                   Delete goal
                 </button>
               </div>
@@ -289,6 +288,7 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
             <ul className="goal-items">{ordered(open).map((i) => row(i, true))}</ul>
             {done.length > 0 && (
               <>
+                <div className="goal-sep" />
                 <button type="button" className="goal-done-toggle" aria-expanded={doneOpen} onClick={() => planner.setExpanded('long', key, !doneOpen)}>
                   <ChevronDown size={16} style={{ transform: doneOpen ? undefined : 'rotate(-90deg)' }} />
                   {done.length} done
@@ -306,7 +306,7 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
         </label>
         <input id="goal-add" type="text" value={draft} placeholder={addLabel} enterKeyHint="done" autoComplete="off" onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <button type="button" className="goal-add-btn" aria-label={addLabel} onClick={add}>
-          <Plus />
+          <Plus strokeWidth={2.4} />
         </button>
       </div>
     </section>
