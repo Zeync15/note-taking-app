@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MON, ymd } from '@/lib/dates';
 import { planner } from '@/lib/stores';
-import type { Horizon } from '@/lib/types';
+import type { PlanHorizon } from '@/lib/types';
 import { HZ } from '@/lib/assets';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { ChevronLeft, ChevronRight } from '@/components/Icons';
 import { useScrollIndicator } from '@/lib/scroll';
 import { monthOffset, period, quarterOffset, weekOffset, yearOffset, type Period } from './periods';
 
-const SHEET_TITLES: Record<Horizon, string> = { week: 'Jump to a week', month: 'Jump to a month', quarter: 'Jump to a quarter', year: 'Jump to a year', long: 'Long-term goals' };
+const SHEET_TITLES: Record<PlanHorizon, string> = { week: 'Jump to a week', month: 'Jump to a month', quarter: 'Jump to a quarter', year: 'Jump to a year' };
 
-/** The jump-to list as a bottom sheet, each period with how much is left to do on it; `onNew` adds a "+ New goal" cell. */
-export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Horizon; p: Period; off: number; now: Date; onPick: (off: number) => void; onNew?: () => void; onClose: () => void }) {
+/** The jump-to list as a bottom sheet, each period with how much is left to do on it. */
+export function PeriodSheet({ h, p, off, now, onPick, onClose }: { h: PlanHorizon; p: Period; off: number; now: Date; onPick: (off: number) => void; onClose: () => void }) {
   const gridRef = useScrollIndicator<HTMLDivElement>('desk');
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -20,13 +20,11 @@ export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Hor
     return () => document.removeEventListener('keydown', key);
   }, [onClose]);
 
-  const topics = planner.topics;
   let offs: number[];
   if (h === 'week') offs = [-3, -2, -1, 0, 1, 2, 3, 4].map((d) => off + d);
   else if (h === 'month') offs = MON.map((_, m) => monthOffset(p.year, m, now));
   else if (h === 'quarter') offs = [0, 1, 2, 3].map((q) => quarterOffset(p.year, q, now));
-  else if (h === 'year') offs = [-1, 0, 1, 2].map((d) => off + d);
-  else offs = topics.map((_, i) => i);
+  else offs = [-1, 0, 1, 2].map((d) => off + d);
   const cols = h === 'month' ? 3 : h === 'quarter' || h === 'year' ? 2 : 1;
 
   return createPortal(
@@ -43,10 +41,10 @@ export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Hor
         {(h === 'month' || h === 'quarter') && <span className="sheet-year">{p.year}</span>}
         <div ref={gridRef} className={'sheet-grid' + (cols > 1 ? ' c' : '')} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {offs.map((o) => {
-            const sp = period(h, o, now, topics);
+            const sp = period(h, o, now);
             if (!sp) return null;
             const left = planner.itemsOf(planner.note(h, sp.key)?.id).filter((i) => !i.done && i.text.trim()).length;
-            const meta = [h !== 'long' && o === 0 ? 'Now' : '', left ? `${left} to do` : ''].filter(Boolean).join(' · ') || (h === 'month' || h === 'quarter' ? 'Empty' : sp.sub);
+            const meta = [o === 0 ? 'Now' : '', left ? `${left} to do` : ''].filter(Boolean).join(' · ') || (h === 'month' || h === 'quarter' ? 'Empty' : sp.sub);
             const label = h === 'month' ? MON[sp.index] : h === 'quarter' ? `Q${sp.index + 1}` : sp.title;
             const sel = o === off;
             return (
@@ -63,11 +61,6 @@ export function PeriodSheet({ h, p, off, now, onPick, onNew, onClose }: { h: Hor
               </button>
             );
           })}
-          {onNew && (
-            <button type="button" className="sheet-cell new" onClick={onNew}>
-              <span className="lbl">+ New goal</span>
-            </button>
-          )}
         </div>
       </div>
     </div>,
@@ -90,7 +83,7 @@ function YearNav({ label, onShift }: { label: string; onShift: (n: number) => vo
 }
 
 /** Jump-to pickers for each horizon: week calendar, month, quarter and year grids. */
-export function Picker({ h, p, off, now, onPick }: { h: Horizon; p: Period; off: number; now: Date; onPick: (off: number) => void }) {
+export function Picker({ h, p, off, now, onPick }: { h: PlanHorizon; p: Period; off: number; now: Date; onPick: (off: number) => void }) {
   const [year, setYear] = useState(h === 'year' ? now.getFullYear() + off - 4 : p.year);
   const snap = (
     <button className="pill" type="button" onClick={() => onPick(0)}>

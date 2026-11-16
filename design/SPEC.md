@@ -8,7 +8,7 @@ Where things sit on each screen on the owner's iPhone 17 and iPad 11, upright an
 
 ## 1. What the app is
 
-A self-use iPad app of notebooks on a Library screen: the Daily journal, the Weekly To Do and Overview (Long term goals is designed and follows). The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter, year and long-term goals; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
+A self-use iPad app of notebooks on a Library screen: the Daily journal, the Weekly To Do, Overview and Long term goals. The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter and year; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
 
 The app is a PWA because the owner has no Mac. It must work offline enough to keep writing when the connection drops (see section 9) and must feel native on iPad Safari when launched from the home screen.
 
@@ -19,7 +19,8 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 | Library ("Notebooks") | App start | Library |
 | Daily journal (closed book, then open spread) | Tap the Ze Yen cover | Daily journal: one page per day; Turning |
 | Overview: Week, Month, Quarter, Year | Its own notebook on the Library (the colour pie), or the month pill in the journal's band | Overview (`Overview*`) |
-| Weekly To Do: Week, Month, Quarter, Year, Long term notes | Tap the sticky-note pad | To do: week / month / quarter / year / long term |
+| Weekly To Do: Week, Month, Quarter, Year | Tap the sticky-note pad | To Do (`Todo*`) |
+| Long term goals: the goals, one goal | Its own notebook on the Library (the trail cover) | Long term goals (`Goals*`) |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
 
 No screen has a back control (decided 16 November 2026): the system's own back, an edge swipe on the iPad and iPhone or the browser's back on a desktop, returns to where a screen was opened from. Going back from the journal therefore no longer plays the closing animation. Only one screen shows at a time, full screen.
@@ -44,16 +45,18 @@ No screen has a back control (decided 16 November 2026): the system's own back, 
 | Month note | `#FFDDC2`, strip `#F7CBA9`, ink `#8A4520` | Peach |
 | Quarter note | `#D4F0DA`, strip `#BFE6C8`, ink `#2E6143` | Mint |
 | Year note | `#D6E8FB`, strip `#C2DBF6`, ink `#24497A` | Sky |
-| Long-term note | `#E6DDF8`, strip `#D7CAF1`, ink `#4E3A82` | Lilac |
+| Goals | paper `#FBF1E4`, band `#F6D7AE`, ink `#3B2E22`, muted `#6B5A4E`, steps `#5F6B38`, flag `#C8392F` | Long term goals (golden hour, like its cover) |
 | Mood colours (charts) | happy `#E3B12C`, meh `#B59F5C`, sad `#5B9BD5`, angry `#DE5F3D`, sick `#7DB46C`, not logged `#D6C27A` | Overviews |
 
 Typography is Instrument Sans (Google Fonts) for all UI text. Caveat appears only as stand-in "handwriting" in mockups; real handwriting is Pencil ink. Minimum touch target is 44 by 44 px everywhere. Support light and dark system appearance for the desk and chrome; the paper, notes and covers keep their colours in dark mode.
 
 ## 4. Library
 
-**Changed on 16 November 2026 (canvas board `Main` and its size wrappers):** the shelf is a grid made for four notebooks: one row of four sideways, two by two upright. Each item has only its name underneath, in bold, lowercase and centred. The pad and the pie sit centred up and down against the journal cover beside them. The items are the Daily journal, the Weekly To Do and Overview; a fourth, Long term goals, follows. `LAYOUTS.md` has the sizes.
+**Changed on 16 November 2026 (canvas board `Main` and its size wrappers):** the shelf is a grid made for four notebooks: one row of four sideways, two by two upright. Each item has only its name underneath, in bold, lowercase and centred. The pad and the pie sit centred up and down against the journal cover beside them. The four items are the Daily journal, the Weekly To Do, Overview and Long term goals. `LAYOUTS.md` has the sizes.
 
 The **Overview** item is not a book either: it is a round pie of ten equal slices in ten bright colours, clockwise from the top red, orange, yellow, lime, green, teal, blue, indigo, purple and pink, with thin cream lines between the slices. Tapping it opens the week overview.
+
+The **Long term goals** item is a picture, edge to edge with rounded corners and no spine: a dotted trail winding up a snow-capped peak to a red flag, at golden hour, with a big low sun partly behind the mountain. Tapping it opens the goals.
 
 The **Daily journal cover** is a navy book (`#2A2C49`) with 14 px rounded corners on all four corners (spine side as well as the opening edge), a darker spine strip, about 150 speckles in light blue and gold, the owner's yellow signature "Ze Yen" (`public/assets/covers/ze-yen-signature.png`, about 47% of the cover width, near the top), a dark blue elastic strap running vertically near the right edge and overhanging the top and bottom by a few pixels, and a dark ribbon tail. Generate the speckles from a seeded random so they never shift.
 
@@ -152,7 +155,6 @@ A column of index tabs sits on the **left** edge of the note, fully outside it a
 | Month | Jan to Dec of the note's year | `October 2026` | `1 – 31 Oct` |
 | Quarter | Q1 to Q4 | `Q4 2026` | `Oct – Dec` |
 | Year | Years in **descending** order (for example 2028, 2027, 2026, 2025, 2024) | `2026` | `Jan – Dec 2026` |
-| Long term | One tab per goal topic with a short name (Home, Health, Skills), then a dashed "+ New" tab | Topic title (can be longer, e.g. "Home & coffee") | `Long-term goal, 1 of 3` |
 
 Weeks start on Monday. A brown tag ("This week", "This month", "This quarter", "This year") marks the current period. The title is editable; a custom title (for example the year note called "2026 upgrade") replaces the period name, and the subtitle then shows the period. Tapping the title (it carries a small ▾) opens the picker for that horizon: a small calendar for weeks, a 12-month grid for months, Q1 to Q4 per year for quarters, and a grid of years for years. Pickers show the current period highlighted, a dot on periods with items, and a button to snap back to the current one. There are no side arrows and no strip of chips under the note in the final design.
 
@@ -167,6 +169,17 @@ With the Apple Pencil, writing into an item uses the iPad's built-in Scribble to
 ### 7.3 Peel-off swiping
 
 Dragging the note sideways with a finger or mouse (never the Pencil) peels it off the pad. The gesture only starts when horizontal movement exceeds 10 px and is clearly more horizontal than vertical; it must not start on buttons or drag handles, and with a mouse not on text inputs. As soon as the direction is known, render the destination note underneath (drag left = next period, drag right = previous). While dragging, the note hinges on its top edge: `transformOrigin: top center`, translateX by half the drag, lift up to 30 px, `rotateX` up to 40° and `rotateZ` up to 12° in the drag direction, with a growing shadow; if there is no period in that direction the note moves at a quarter of the distance and springs back. Releasing past 110 px, or faster than 0.6 px/ms, completes the peel: 480 ms `cubic-bezier(.45,0,.8,.3)` to `translate(±520px, −160px) rotateX(72deg) rotateZ(∓30deg)` while fading out, then the note underneath becomes the current one. Otherwise it springs back in 300 ms. Index tabs and pickers jump without animation or with a single peel.
+
+## 7b. Long term goals
+
+**Added on 16 November 2026** (canvas boards `Goals*`): long-term goals moved out of the To Do into their own notebook. A goal is a title and its items, and there can be as many goals as the owner likes. Each goal is shown one of two ways:
+
+- **A checklist** (the default for a new goal): order does not matter. The open items show in order with drag handles; ticked items fold under an "N done" toggle, struck through, in the order they were ticked. Its card shows "4 to do · 12 done" and previews the next open items.
+- **A path of steps**: every item is a step, in order, with drag handles, and done steps stay in place, ticked. The next step to take is bold. The band and the card show the trail: one stop per step, filled when done, with a flag that turns red when every step is done. The card says "3 of 7 steps done".
+
+The goal's ⋯ menu switches between the two ("Show as steps" / "Show as a checklist") and deletes the goal. A new goal with no items also offers "Make it a path of steps" once. Switching keeps every item: checklist to steps puts the done items first, in the order they were ticked (the path already walked), then the open ones in list order; steps to checklist folds the done items away.
+
+The list of goals has a "New goal" box under it. The goal's title is edited in place in its band, which also says how far along it is and when it was started; items are added in the box pinned to the bottom of the page and edited in place. There is no back button: the system's back returns from a goal to the list, and from the list to the Library. `LAYOUTS.md` has the sizes.
 
 ## 8. Data model (Supabase)
 
@@ -203,10 +216,14 @@ create type horizon as enum ('week','month','quarter','year','long');
 create table goal_topics (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users,
-  title text not null,           -- e.g. 'Home & coffee'
-  short_label text not null,     -- tab text, e.g. 'Home'
-  sort int not null default 0
+  title text not null,           -- a long-term goal, e.g. 'Run a half marathon'
+  short_label text not null,     -- its old To Do tab text; still filled in
+  sort int not null default 0,
+  kind text not null default 'list' check (kind in ('list', 'steps')),  -- checklist or path of steps
+  created_at timestamptz not null default now()                         -- "started"
 );
+-- A goal's items are the note with horizon 'long' and period_key 'l-<goal id>';
+-- note_items.done_at (timestamptz) records when an item was ticked off.
 
 create table notes (
   id uuid primary key default gen_random_uuid(),
@@ -230,7 +247,7 @@ create table note_items (
 );
 ```
 
-Seed the five default habits and three goal topics for a new user on first sign-in. Overviews are computed on the client from `journal_days` for the visible range; if that gets slow, add a Postgres view or RPC later.
+Seed the five default habits for a new user on first sign-in (goals start empty). Overviews are computed on the client from `journal_days` for the visible range; if that gets slow, add a Postgres view or RPC later.
 
 ## 9. Saving and offline
 

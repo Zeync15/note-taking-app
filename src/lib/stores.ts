@@ -261,21 +261,82 @@ class PlannerStore extends Emitter {
     this.updateItem(id, { sort });
   }
 
-  addTopic(): GoalTopic {
-    const t: GoalTopic = { id: uuid(), title: 'New goal', short_label: 'New', sort: this.topics.length ? Math.max(...this.topics.map((x) => x.sort)) + 1 : 0 };
+  // ─── long-term goals: their own notebook. A goal is a topic; its items are the note 'l-<goal id>'. ───
+  goalItems(goalId: string): NoteItem[] {
+    return this.itemsOf(this.note('long', 'l-' + goalId)?.id);
+  }
+
+  private saveGoal(id: string, delay?: number) {
+    scheduleSave('topic:' + id, async () => {
+      const t = this.topics.find((x) => x.id === id);
+      if (t) await api.saveGoalTopic(t);
+    }, delay);
+  }
+
+  /** A new goal starts as a checklist. */
+  addGoal(title: string): GoalTopic {
+    const clean = title.trim();
+    const t: GoalTopic = {
+      id: uuid(), title: clean, short_label: shortLabel(clean), kind: 'list', created_at: new Date().toISOString(),
+      sort: this.topics.length ? Math.max(...this.topics.map((x) => x.sort)) + 1 : 0,
+    };
     this.topics = [...this.topics, t];
     this.emit();
-    scheduleSave('topic:' + t.id, () => api.saveGoalTopic(t), 0);
+    this.saveGoal(t.id, 0);
     return t;
   }
 
-  renameTopic(id: string, title: string) {
-    const clean = title.trim() || 'Untitled goal';
-    const short = clean.split(/[\s&,]+/)[0].slice(0, 10) || clean.slice(0, 10);
-    this.topics = this.topics.map((t) => (t.id === id ? { ...t, title: clean, short_label: short } : t));
+  /** Kept as typed while editing; an empty title shows as "Untitled goal". */
+  renameGoal(id: string, title: string) {
+    this.topics = this.topics.map((t) => (t.id === id ? { ...t, title, short_label: shortLabel(title) } : t));
     this.emit();
-    scheduleSave('topic:' + id, () => api.saveGoalTopic(this.topics.find((t) => t.id === id)!));
+    this.saveGoal(id);
   }
+
+  /**
+   * Switching keeps every item. Checklist to steps: the done items go first, in the order they were
+   * ticked (the path already walked), then the open ones in list order. Steps to checklist: nothing moves.
+   */
+  setGoalKind(id: string, kind: GoalTopic['kind']) {
+    this.topics = this.topics.map((t) => (t.id === id ? { ...t, kind } : t));
+    if (kind === 'steps') {
+      const items = this.goalItems(id);
+      const ticked = (i: NoteItem) => (i.done_at ? Date.parse(i.done_at) : -Infinity);
+      const done = items.filter((i) => i.done).sort((x, y) => ticked(x) - ticked(y) || x.sort - y.sort);
+      [...done, ...items.filter((i) => !i.done)].forEach((it, k) => {
+        if (it.sort !== k + 1) this.updateItem(it.id, { sort: k + 1 });
+      });
+    }
+    this.emit();
+    this.saveGoal(id, 0);
+  }
+
+  /** Ticking a goal's item keeps its place (a step stays on the trail) and records when. */
+  toggleGoalItem(itemId: string) {
+    const it = this.items.get(itemId);
+    if (!it) return;
+    this.updateItem(itemId, { done: !it.done, done_at: it.done ? null : new Date().toISOString() });
+  }
+
+  /** Deletes the goal with its note and items. */
+  deleteGoal(id: string) {
+    const n = this.note('long', 'l-' + id);
+    for (const it of this.goalItems(id)) this.deleteItem(it.id);
+    if (n) {
+      this.notes.delete(noteKey('long', n.period_key));
+      if (this.unsavedNotes.delete(n.id)) scheduleSave('note:' + n.id, async () => undefined, 0);
+      else scheduleSave('note:' + n.id, () => api.deleteNote(n.id), 0);
+    }
+    this.topics = this.topics.filter((t) => t.id !== id);
+    this.emit();
+    scheduleSave('topic:' + id, () => api.deleteGoalTopic(id), 0);
+  }
+}
+
+/** The short name a goal had as a To Do tab; kept for its database column. */
+function shortLabel(title: string) {
+  const clean = title.trim();
+  return clean.split(/[s&,]+/)[0].slice(0, 10) || clean.slice(0, 10);
 }
 
 export const planner = new PlannerStore();

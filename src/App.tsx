@@ -8,6 +8,7 @@ import Login from '@/pages/Login';
 import Journal from '@/pages/journal/Journal';
 import Overview from '@/pages/overview/Overview';
 import Planner from '@/pages/planner/Planner';
+import Goals from '@/pages/goals/Goals';
 
 /** Signs in (Supabase mode), loads the data once, then shows the screens. */
 function Gate() {
@@ -64,6 +65,7 @@ const router = createBrowserRouter([
       { path: '/journal', element: <Journal /> },
       { path: '/overview/:range', element: <Overview /> },
       { path: '/todo/:horizon?', element: <Planner /> },
+      { path: '/goals/:id?', element: <Goals /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

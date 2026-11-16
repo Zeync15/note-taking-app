@@ -31,13 +31,23 @@ export interface UserSettings {
   paper_style: PaperStyle;
 }
 
+/** 'long' is no longer a To Do horizon: it is the note that holds a long-term goal's items. */
 export type Horizon = 'week' | 'month' | 'quarter' | 'year' | 'long';
 
+/** The To Do's horizons: Long term moved out into its own notebook on 16 November 2026. */
+export type PlanHorizon = Exclude<Horizon, 'long'>;
+
+/** How a goal is shown: a checklist (done items fold away) or a path of steps (in order, with the trail). */
+export type GoalKind = 'list' | 'steps';
+
+/** A long-term goal. Its items are the note with horizon 'long' and period_key 'l-<id>'. */
 export interface GoalTopic {
   id: string;
   title: string;
   short_label: string;
   sort: number;
+  kind: GoalKind;
+  created_at?: string;
 }
 
 export interface Note {
@@ -54,6 +64,8 @@ export interface NoteItem {
   note_id: string;
   text: string;
   done: boolean;
+  /** When it was ticked off (null while open, and for items ticked before goals had steps). */
+  done_at?: string | null;
   sort: number;
   updated_at?: string;
 }

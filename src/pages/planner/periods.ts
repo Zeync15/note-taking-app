@@ -1,17 +1,16 @@
 import { addDays, daysInMonth, isoWeek, MON, MONTHS, mondayOf, ymd } from '@/lib/dates';
-import type { GoalTopic, Horizon } from '@/lib/types';
+import type { PlanHorizon } from '@/lib/types';
 
 export interface Period {
   key: string; // notes.period_key
   title: string;
   sub: string;
-  topic?: GoalTopic;
   year: number; // the year the period sits in (for month and quarter tabs)
-  index: number; // month 0-11, quarter 0-3, topic position
+  index: number; // month 0-11, quarter 0-3
 }
 
-/** The period `off` steps away from the current one (null past the last topic). */
-export function period(h: Horizon, off: number, now: Date, topics: GoalTopic[]): Period | null {
+/** The period `off` steps away from the current one. */
+export function period(h: PlanHorizon, off: number, now: Date): Period | null {
   if (h === 'week') {
     const m = addDays(mondayOf(now), 7 * off);
     const e = addDays(m, 6);
@@ -31,13 +30,8 @@ export function period(h: Horizon, off: number, now: Date, topics: GoalTopic[]):
     const q = ((q0 % 4) + 4) % 4;
     return { key: `q-${y}-${q + 1}`, title: `Q${q + 1} ${y}`, sub: `${MON[q * 3]} – ${MON[q * 3 + 2]}`, year: y, index: q };
   }
-  if (h === 'year') {
-    const y = now.getFullYear() + off;
-    return { key: 'y-' + y, title: String(y), sub: `Jan – Dec ${y}`, year: y, index: 0 };
-  }
-  const t = topics[off];
-  if (!t) return null;
-  return { key: 'l-' + t.id, title: t.title, sub: `Long-term goal, ${off + 1} of ${topics.length}`, topic: t, year: 0, index: off };
+  const y = now.getFullYear() + off;
+  return { key: 'y-' + y, title: String(y), sub: `Jan – Dec ${y}`, year: y, index: 0 };
 }
 
 /** Offsets from the current period, for jumping from tabs and pickers. */

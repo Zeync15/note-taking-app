@@ -1,6 +1,6 @@
 # Ze Yen Notebook
 
-A personal iPad note-taking app, installed to the home screen as a PWA. Notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, a **Weekly To Do** planner of sticky notes that peel off a pad, and **Overview**, the journal's moods and habits by week, month, quarter and year. It is also used on an iPhone.
+A personal iPad note-taking app, installed to the home screen as a PWA. Notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, a **Weekly To Do** planner of sticky notes that peel off a pad, **Overview**, the journal's moods and habits by week, month, quarter and year, and **Long term goals**, each a checklist or a path of steps. It is also used on an iPhone.
 
 Two folders keep the app honest. [design/](design/) says what the app should be; [ui-audit/](ui-audit/) checks whether it is.
 
@@ -33,7 +33,7 @@ Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE
 4. Put the project URL and publishable (anon) key in `.env` locally and in the Vercel project's environment variables.
 5. Sign in with Google once, which creates your user, then turn off "Allow new users to sign up" under Authentication → Sign In / Providers, since the app is single-user.
 
-Every table has `user_id uuid default auth.uid()` and a `user_id = auth.uid()` RLS policy, so the anon key can safely ship in the client. The five default habits and three goal topics are seeded on first sign-in.
+Every table has `user_id uuid default auth.uid()` and a `user_id = auth.uid()` RLS policy, so the anon key can safely ship in the client. The five default habits are seeded on first sign-in.
 
 ### Deploying
 
@@ -50,6 +50,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | `src/lib/scroll.ts` | The iOS-style scroll indicator every scroll area uses in place of the browser's scrollbar. |
 | `src/pages/journal/` | The book. `Journal.tsx` drives `page-flip` (StPageFlip 2.0.7, vanilla) and renders each page into it with React portals; `BookScene.tsx` is the closed book and the open and close sequences; `InkCanvas.tsx` and `ink.ts` are Pencil ink with `perfect-freehand`. |
 | `src/pages/planner/` | The sticky-note planner: periods, the Keep-style checklist, peel gesture, index tabs and pickers. |
+| `src/pages/goals/` | Long term goals (`/goals`, `/goals/<id>`): the list of goals and one goal, as a checklist or a path of steps. Goals are `goal_topics` rows; their items live on the `l-<goal id>` note. |
 | `src/pages/overview/` | Overview (`/overview/<range>`): week, month, quarter and year, computed on the client from the daily entries. Its own notebook on the Library, also opened from the journal's month pill. |
 | `supabase/migrations/` | Schema and RLS. |
 | `scripts/gen-icons.mjs` | Regenerates the app icons from the cover art (`pnpm gen:icons`). |
@@ -132,7 +133,7 @@ A finding that is still open, but that the latest run no longer detects, shows "
 | M1 Library and journal pages | Done. |
 | M2 Pencil ink | Done: pressure pen, highlighter, stroke eraser, lasso select (move and delete), three colours, per-page undo and redo. Needs a check on a real iPad with a Pencil. |
 | M3 Book animations | Done, ported from the prototype's timings, skippable by tapping. |
-| M4 Planner | Done: all five horizons, Keep-style lists with drag reorder, peel, left index tabs, pickers, new long-term topics. |
+| M4 Planner | Done: week, month, quarter and year, Keep-style lists with drag reorder, peel, left index tabs, pickers. Long-term goals moved to their own notebook on 16 November 2026. |
 | M5 Overviews | Done, with tap-a-day links back into the journal. |
 | M6 Polish | Partly: JSON export (⋯ menu), dark mode for the chrome, persistent storage request, save retry when offline. Still to do: a local-first Dexie cache so the app opens and edits fully offline, and the habit-list editor. |
 

@@ -5,7 +5,7 @@ import { flushAll } from '@/lib/save';
 import { startOfToday } from '@/lib/dates';
 import { HORIZONS, HZ, TODO_PHOTO, reducedMotion } from '@/lib/assets';
 import { flipTransform, MOVE_EASE, shelfRects, usePhone } from '@/lib/viewport';
-import type { Horizon } from '@/lib/types';
+import type { PlanHorizon } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
 import { ChevronDown } from '@/components/Icons';
 import { StickyNote, type NoteNav } from './StickyNote';
@@ -17,17 +17,15 @@ const PEEL_MS = 480;
 export default function Planner() {
   const navigate = useNavigate();
   const params = useParams();
-  const h: Horizon = HORIZONS.includes(params.horizon as Horizon) ? (params.horizon as Horizon) : 'week';
+  const h: PlanHorizon = HORIZONS.includes(params.horizon as PlanHorizon) ? (params.horizon as PlanHorizon) : 'week';
   useStore(planner);
   const now = useMemo(startOfToday, []);
-  const [offs, setOffs] = useState<Record<Horizon, number>>({ week: 0, month: 0, quarter: 0, year: 0, long: 0 });
+  const [offs, setOffs] = useState<Record<PlanHorizon, number>>({ week: 0, month: 0, quarter: 0, year: 0 });
   const off = offs[h];
   const setOff = (o: number) => setOffs((s) => ({ ...s, [h]: o }));
-  const topics = planner.topics;
-  const per = (o: number) => period(h, o, now, topics);
+  const per = (o: number) => period(h, o, now);
   const p = per(off) ?? per(0);
   const [underDir, setUnderDir] = useState(0);
-  const [focusTitle, setFocusTitle] = useState<string | null>(null);
   const curRef = useRef<HTMLElement | null>(null);
   const padRef = useRef<HTMLDivElement>(null);
   const peeling = useRef(false);
@@ -191,7 +189,7 @@ export default function Planner() {
     pad.addEventListener('pointercancel', up);
   }
 
-  const switchHorizon = (k: Horizon) => {
+  const switchHorizon = (k: PlanHorizon) => {
     if (peeling.current || k === h) return;
     setSheet(false);
     navigate('/todo/' + k, { replace: true });
@@ -202,9 +200,9 @@ export default function Planner() {
   const wide = !phone;
 
   // iPad: every note gets its own ▾ popover, the one underneath too, so the arrow is already there when a peel
-  // uncovers it. Long-term goals (and the phone) use the jump list instead.
+  // uncovers it. The phone uses the jump list instead.
   const pickerFor = (q: Period, o: number) =>
-    h !== 'long' && wide ? (
+    wide ? (
       <Popover key={q.key} trigger={<ChevronDown size={18} />} label="Choose period" align="left">
         {(close) => (
           <Picker
@@ -220,14 +218,6 @@ export default function Planner() {
         )}
       </Popover>
     ) : undefined;
-
-  // A new long-term goal opens with its title selected, ready to rename (the iPad's title is editable).
-  const newGoal = () => {
-    const t = planner.addTopic();
-    setOff(planner.topics.length - 1);
-    setFocusTitle(t.id);
-    setSheet(false);
-  };
 
   return (
     <div className={'app planner' + (phone ? ' phone' : ' wide') + (animateIn ? ' enter' : '')}>
@@ -248,7 +238,6 @@ export default function Planner() {
                 picker={pickerFor(p, off)}
                 nav={nav}
                 wide={wide}
-                focusTitle={!!p.topic && focusTitle === p.topic.id}
               />
             )}
             {photo && (
@@ -277,7 +266,6 @@ export default function Planner() {
             jump(o);
             setSheet(false);
           }}
-          onNew={wide && h === 'long' ? newGoal : undefined}
           onClose={() => setSheet(false)}
         />
       )}

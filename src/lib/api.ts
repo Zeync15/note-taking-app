@@ -24,11 +24,6 @@ export const DEFAULT_HABITS: Omit<Habit, 'id'>[] = [
   { name: 'Travel', icon: 'habit-travel', sort: 4, archived: false },
 ];
 
-export const DEFAULT_TOPICS: Omit<GoalTopic, 'id'>[] = [
-  { title: 'Home & coffee', short_label: 'Home', sort: 0 },
-  { title: 'Health', short_label: 'Health', sort: 1 },
-  { title: 'Skills', short_label: 'Skills', sort: 2 },
-];
 
 // ─── auth ─────────────────────────────────────────────────────────────────────
 export const isLocalMode = !hasSupabase;
@@ -109,13 +104,14 @@ export async function saveSettings(s: UserSettings) {
 }
 
 // ─── goal topics ──────────────────────────────────────────────────────────────
-const TOPIC_COLS = 'id, title, short_label, sort';
+const TOPIC_COLS = 'id, title, short_label, sort, kind, created_at';
 
 export async function listGoalTopics(): Promise<GoalTopic[]> {
   const rows = hasSupabase
     ? unwrap(await sb().from('goal_topics').select(TOPIC_COLS).order('sort'))
     : await idb.getAll<GoalTopic>('goal_topics');
-  return rows.sort((a, b) => a.sort - b.sort);
+  // goals saved before they had a kind are checklists
+  return rows.map((t) => ({ ...t, kind: t.kind ?? 'list' })).sort((a, b) => a.sort - b.sort);
 }
 
 export async function saveGoalTopic(t: GoalTopic) {
@@ -123,9 +119,14 @@ export async function saveGoalTopic(t: GoalTopic) {
   else await idb.put('goal_topics', t);
 }
 
+export async function deleteGoalTopic(id: string) {
+  if (hasSupabase) unwrap(await sb().from('goal_topics').delete().eq('id', id));
+  else await idb.del('goal_topics', id);
+}
+
 // ─── notes and items ──────────────────────────────────────────────────────────
 const NOTE_COLS = 'id, horizon, period_key, title, completed_expanded, updated_at';
-const ITEM_COLS = 'id, note_id, text, done, sort, updated_at';
+const ITEM_COLS = 'id, note_id, text, done, done_at, sort, updated_at';
 
 export async function listNotes(): Promise<Note[]> {
   if (hasSupabase) return unwrap(await sb().from('notes').select(NOTE_COLS));
@@ -136,6 +137,12 @@ export async function saveNote(n: Note) {
   const row = { ...n, updated_at: nowIso() };
   if (hasSupabase) unwrap(await sb().from('notes').upsert(row));
   else await idb.put('notes', row);
+}
+
+/** Deletes a note; in Supabase its items go with it (on delete cascade). */
+export async function deleteNote(id: string) {
+  if (hasSupabase) unwrap(await sb().from('notes').delete().eq('id', id));
+  else await idb.del('notes', id);
 }
 
 export async function listNoteItems(): Promise<NoteItem[]> {
@@ -155,16 +162,13 @@ export async function deleteNoteItem(id: string) {
 }
 
 // ─── first run and export ─────────────────────────────────────────────────────
-/** Seed the default habits and goal topics. Default habits added later (matched by
+/** Seed the default habits (goals start empty). Default habits added later (matched by
  *  icon, archived ones included) also reach users who already have habits. */
 export async function ensureDefaults(): Promise<{ habits: Habit[]; topics: GoalTopic[] }> {
-  let [habits, topics] = await Promise.all([listHabits(), listGoalTopics()]);
+  let habits = await listHabits();
+  const topics = await listGoalTopics();
   const missing = DEFAULT_HABITS.filter((d) => !habits.some((h) => h.icon === d.icon));
   if (missing.length) habits = [...habits, ...(await createHabits(missing))];
-  if (!topics.length) {
-    topics = DEFAULT_TOPICS.map((t) => ({ ...t, id: uuid() }));
-    await Promise.all(topics.map(saveGoalTopic));
-  }
   return { habits, topics };
 }
 

@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { planner, useStore } from '@/lib/stores';
 import { HZ } from '@/lib/assets';
-import type { Horizon, NoteItem } from '@/lib/types';
+import type { NoteItem, PlanHorizon } from '@/lib/types';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Dots, Plus } from '@/components/Icons';
 import { useScrollIndicator } from '@/lib/scroll';
 import type { Period } from './periods';
@@ -14,7 +14,7 @@ export interface NoteNav {
 }
 
 interface Props {
-  h: Horizon;
+  h: PlanHorizon;
   p: Period;
   isNow: boolean;
   under?: boolean;
@@ -45,18 +45,15 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
   const titleRef = useRef<HTMLInputElement>(null);
 
   // ─── title ───
-  const shownTitle = p.topic ? p.topic.title : n?.title || p.title;
+  const shownTitle = n?.title || p.title;
   const [title, setTitle] = useState(shownTitle);
   useEffect(() => setTitle(shownTitle), [shownTitle]);
-  const sub = p.topic ? p.sub : n?.title && h !== 'year' ? `${p.title}, ${p.sub}` : p.sub;
+  const sub = n?.title && h !== 'year' ? `${p.title}, ${p.sub}` : p.sub;
   const commitTitle = () => {
     const v = title.trim();
-    if (p.topic) planner.renameTopic(p.topic.id, v);
-    else {
-      const next = v && v !== p.title ? v : null;
-      if (next !== (n?.title ?? null)) planner.setTitle(h, p.key, next);
-      setTitle(next ?? p.title);
-    }
+    const next = v && v !== p.title ? v : null;
+    if (next !== (n?.title ?? null)) planner.setTitle(h, p.key, next);
+    setTitle(next ?? p.title);
   };
   useEffect(() => {
     if (focusTitle && titleRef.current) {
@@ -217,7 +214,7 @@ export const StickyNote = forwardRef<HTMLElement, Props>(function StickyNote({ h
     );
   }
 
-  const label = h === 'long' ? 'goal' : h;
+  const label = h;
   const arrows = (
     <>
       <button type="button" className="icon-btn" aria-label={`Previous ${label}`} disabled={!nav.onPrev} onClick={nav.onPrev}>
