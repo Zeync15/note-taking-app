@@ -33,6 +33,10 @@ export const Eraser = (p: P) => <Svg {...p}><path d="M8.5 20H20" /><path d="M5.2
 export const Lasso = (p: P) => <Svg {...p} strokeDasharray="3 3"><ellipse cx="12" cy="10" rx="8" ry="6" /><path d="M8 15.5c-1 2 0 4.5 2.5 4.5" strokeDasharray="none" /></Svg>;
 export const Undo = (p: P) => <Svg {...p}><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Svg>;
 export const Redo = (p: P) => <Svg {...p}><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></Svg>;
+/** A path between two points: "show as steps". */
+export const Route = (p: P) => <Svg {...p}><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16" /></Svg>;
+/** A ticked list: "show as a checklist". */
+export const ListCheck = (p: P) => <Svg {...p}><path d="m4 7 2 2 3-3M4 16l2 2 3-3M13 8h7M13 17h7" /></Svg>;
 export const Trash = (p: P) => <Svg {...p}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Svg>;
 
 export const Dots = () => (

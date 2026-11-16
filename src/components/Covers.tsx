@@ -68,6 +68,27 @@ const PIE_PATHS = (() => {
   return PIE.map((_, k) => `M100 100 L${pt(k)} A98 98 0 0 1 ${pt(k + 1)} Z`);
 })();
 
+/** Long term goals: a dotted trail winding up a snow-capped peak to a red flag, at golden hour, edge to edge. */
+export function LibraryGoals() {
+  return (
+    <span className="holder">
+      <span className="lib-cover-shadow" />
+      <span className="goals-cover">
+        <svg viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="84" cy="80" r="21" fill="#F4A64A" />
+          <path d="M0 147V96L60 40L110 98V147Z" fill="#8A6F69" />
+          <path d="M60 40L48 54L56 51L60 56L65 50L72 54Z" fill="#FBF1E4" />
+          <path d="M0 147V108L34 96L52 108L74 92L110 112V147Z" fill="#8C8E4F" />
+          <path d="M0 147V126L40 118L66 130L92 120L110 128V147Z" fill="#5F6B38" />
+          <path d="M36 140C70 132 30 118 64 108S40 90 62 80S52 62 60 52" fill="none" stroke="#F3DDB2" strokeWidth="2.4" strokeDasharray="3 4" strokeLinecap="round" />
+          <line x1="60" y1="40" x2="60" y2="22" stroke="#3B2E22" strokeWidth="1.6" />
+          <path d="M60 22L72 26L60 30Z" fill="#C8392F" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 export function LibraryPie() {
   return (
     <span className="holder">

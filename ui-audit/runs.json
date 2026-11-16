@@ -140,5 +140,23 @@
       "done": 6,
       "rejected": 7
     }
+  },
+  {
+    "at": "2026-11-16T08:57:29.892Z",
+    "commit": "4accbd3",
+    "branch": "feature/long-term-goals",
+    "dirty": true,
+    "engine": "webkit",
+    "screenshots": 170,
+    "failed": 0,
+    "changed": 12,
+    "flagged": 24,
+    "findings": {
+      "proposed": 0,
+      "open": 0,
+      "fixed": 0,
+      "done": 6,
+      "rejected": 7
+    }
   }
 ]

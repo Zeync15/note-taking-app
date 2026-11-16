@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { LibraryJournal, LibraryPad, LibraryPie } from '@/components/Covers';
+import { LibraryGoals, LibraryJournal, LibraryPad, LibraryPie } from '@/components/Covers';
 import { SettingsMenu } from '@/components/SettingsMenu';
 import { shelfRects } from '@/lib/viewport';
 
@@ -35,6 +35,10 @@ export default function Library() {
           <button className="book book-overview" type="button" aria-label="Open Overview" onClick={() => navigate('/overview/week')}>
             <LibraryPie />
             <span className="cap">Overview</span>
+          </button>
+          <button className="book book-goals" type="button" aria-label="Open Long term goals" onClick={() => navigate('/goals')}>
+            <LibraryGoals />
+            <span className="cap">Long term goals</span>
           </button>
         </div>
       </div>

@@ -115,7 +115,10 @@ export const SCREENS = [
   todo('month', 'Month'),
   todo('quarter', 'Quarter'),
   todo('year', 'Year'),
-  todo('long', 'Long-term goal'),
+  { id: 'goals', group: 'Long term goals', title: 'The goals (sideways: with the first goal)', path: '/goals', ready: '.goal-list' },
+  { id: 'goals-steps', group: 'Long term goals', title: 'A goal shown as steps', path: '/goals/seed-goal-0', ready: '.goal-page' },
+  { id: 'goals-checklist', group: 'Long term goals', title: 'A checklist goal', path: '/goals/seed-goal-1', ready: '.goal-page' },
+  { id: 'goals-new', group: 'Long term goals', title: 'A new, empty goal', path: '/goals/seed-goal-4', ready: '.goal-page' },
   {
     id: 'todo-jump',
     group: 'To Do',

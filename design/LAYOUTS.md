@@ -36,7 +36,7 @@ Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The no
 | iPad upright | Two by two, covers 260 wide, 80 apart across and 56 down, centred vertically with 80 kept below. |
 | iPad sideways | One row of four, covers 236 wide, 52 apart, on the bottom with 56 below. |
 
-A row with fewer notebooks than columns starts at the left: today there are three, and Long term goals takes the fourth place. A narrower window shrinks the columns; they never grow past these widths.
+The four notebooks fill the grid: daily journal, weekly to do, overview and long term goals. A narrower window shrinks the columns; they never grow past these widths.
 
 ## Daily journal
 
@@ -98,7 +98,7 @@ On the iPhone the Mood page's seven day columns also sit with no gap, for the sa
 
 ## To Do
 
-Path `/todo/week`, `month`, `quarter`, `year` or `long`. There is no top bar: no title, no back button and no "Saved" notice. One sticky note fills the screen from just under the status bar, and a bar of the five horizons sits at the bottom of the screen.
+Path `/todo/week`, `month`, `quarter` or `year` (Long term goals are their own notebook). There is no top bar: no title, no back button and no "Saved" notice. One sticky note fills the screen from just under the status bar, and a bar of the four horizons sits at the bottom of the screen.
 
 The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›, then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
 
@@ -109,4 +109,18 @@ The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›
 
 ## Choose a period
 
-On the iPhone, and for long-term goals everywhere, the note's title opens a sheet that slides up from the bottom: full width, at most 75% of the screen's height, with a grid of periods that scrolls. On the iPad the sheet is a centred card 560 wide, and Week, Month, Quarter and Year notes use a popover picker under the ▾ in its place.
+On the iPhone the note's title opens a sheet that slides up from the bottom: full width, at most 75% of the screen's height, with a grid of periods that scrolls. On the iPad the sheet is a centred card 560 wide, and Week, Month, Quarter and Year notes use a popover picker under the ▾ in its place.
+
+## Long term goals
+
+Path `/goals` for the list, `/goals/<goal id>` for one goal. There is no title bar and no back button: the system's back returns from a goal to the list, and from the list to the Library.
+
+| Size | Layout |
+|---|---|
+| iPhone upright | The list or one goal, 18 either side, 10 below the status bar. Cards full width; title 24; items 17. |
+| iPad upright | The list or one goal, 36 either side. Cards two across; title 28; items 18. |
+| iPad sideways | Both: the list 360 wide on the left (picking a goal marks its card with an orange ring and swaps the right page in place), the chosen goal on the right; 28 either side, 24 between. |
+
+**The list.** Cards on the desk, cream paper, 14 rounded, at least 116 tall: the title (two lines at most), the progress line, then the trail for a path of steps or the next open items for a checklist. Under the cards, the "New goal" box with a red + button (44).
+
+**One goal.** A cream page, 8 rounded. Its band is the golden-hour sky colour: the title (editable) and ⋯ on the top row, the progress and the start month under it, and for a path of steps the trail (14 stops, a 24 × 28 flag). The items scroll under the band; each row is a drag handle, a round 22 checkbox in a 44 target, the text, and a × (44). The "Add an item" or "Add a step" box is pinned to the bottom of the page with an olive + button (44).

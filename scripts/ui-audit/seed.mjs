@@ -76,14 +76,12 @@ export function buildSeed() {
   days.find((d) => d.day === '2026-11-12').strokes = handwriting(rand, 2, 0);
 
   // Period keys as built by src/pages/planner/periods.ts for the pinned date.
-  // 'l-#0' is swapped for the first long-term topic's id when the seed is written.
   const notes = [
     { key: 'week', horizon: 'week', period_key: 'w-2026-11-09' },
     { key: 'lastweek', horizon: 'week', period_key: 'w-2026-11-02' },
     { key: 'month', horizon: 'month', period_key: 'm-2026-11' },
     { key: 'quarter', horizon: 'quarter', period_key: 'q-2026-4' },
     { key: 'year', horizon: 'year', period_key: 'y-2026' },
-    { key: 'long', horizon: 'long', period_key: 'l-#0' },
   ];
   const lists = {
     week: [
@@ -120,17 +118,29 @@ export function buildSeed() {
       ['Move to the new flat', true],
       ['Start the daily journal', true],
     ],
-    long: [
-      ['Set up the coffee corner', false],
-      ['Find a second-hand standing desk', false],
-      ['Paint the hallway', false],
-    ],
   };
+
+  // Long term goals: each goal is a goal_topics row whose items are the note 'l-<goal id>'.
+  // Done items carry done_at, in the order they were ticked.
+  const goalList = [
+    { title: 'Run a half marathon', kind: 'steps', started: '2026-09-02', items: [['Run 5 km without stopping', 1], ['Buy proper running shoes', 2], ['Run 10 km in under an hour', 3], ['Sign up for the KL half marathon'], ['Follow a 12-week training plan'], ['Run 18 km once before race day'], ['Finish the race']] },
+    { title: '2026 house upgrade', kind: 'list', started: '2026-01-04', items: [['Home deco'], ['Lamp'], ['Coffee cups'], ['Portafilter'], ['Coffee machine and grinder', 1], ['Wallet', 2], ['Work bench (Knoxhult), RM 695', 3], ['Portable fan', 4], ['Full-body mirror', 5], ['Microwave', 6]] },
+    { title: 'Hold a simple conversation in Japanese', kind: 'steps', started: '2026-08-10', items: [['Learn hiragana', 1], ['Learn katakana', 2], ['Practise 15 minutes a day for a month'], ['Book a lesson with a tutor'], ['Order food in Japanese in Tokyo']] },
+    { title: 'Set up a coffee corner by the window', kind: 'list', started: '2026-10-03', items: [['Buy a proper espresso grinder'], ['Find a narrow shelf'], ['Move the monstera to the other side'], ['Get a pour-over kettle', 1]] },
+    { title: 'Learn to swim properly', kind: 'list', started: '2026-11-14', items: [] },
+  ];
+  const goals = goalList.map((g, i) => ({ id: 'seed-goal-' + i, title: g.title, short_label: g.title.split(' ')[0], sort: i, kind: g.kind, created_at: g.started + 'T09:00:00Z' }));
+  goalList.forEach((g, i) => {
+    if (!g.items.length) return;
+    const key = 'goal' + i;
+    notes.push({ key, horizon: 'long', period_key: 'l-seed-goal-' + i });
+    lists[key] = g.items.map(([text, n]) => [text, !!n, n ? new Date(Date.UTC(2026, 9, n)).toISOString() : null]);
+  });
   const items = [];
   for (const [key, list] of Object.entries(lists)) {
-    list.forEach(([text, done], i) => items.push({ id: `seed-item-${key}-${i}`, noteKey: key, text, done, sort: i + 1 }));
+    list.forEach(([text, done, doneAt], i) => items.push({ id: `seed-item-${key}-${i}`, noteKey: key, text, done, done_at: doneAt ?? null, sort: i + 1 }));
   }
-  return { days, notes, items, stamp: FIXED_TIME.toISOString() };
+  return { days, notes, items, goals, stamp: FIXED_TIME.toISOString() };
 }
 
 /** Write the seed into the open app's IndexedDB. The app must have booted once, so its stores and defaults exist. */
@@ -148,8 +158,8 @@ export async function writeSeed(page, seed) {
         req.onerror = () => reject(req.error);
       });
     const habits = (await all('habits')).sort((a, b) => a.sort - b.sort);
-    const topics = (await all('goal_topics')).sort((a, b) => a.sort - b.sort);
-    const tx = db.transaction(['journal_days', 'notes', 'note_items'], 'readwrite');
+    const tx = db.transaction(['journal_days', 'notes', 'note_items', 'goal_topics'], 'readwrite');
+    for (const g of seed.goals) tx.objectStore('goal_topics').put(g);
     for (const d of seed.days) {
       tx.objectStore('journal_days').put({
         day: d.day,
@@ -163,14 +173,14 @@ export async function writeSeed(page, seed) {
       tx.objectStore('notes').put({
         id: 'seed-note-' + n.key,
         horizon: n.horizon,
-        period_key: n.period_key === 'l-#0' ? 'l-' + topics[0].id : n.period_key,
+        period_key: n.period_key,
         title: null,
         completed_expanded: true,
         updated_at: seed.stamp,
       });
     }
     for (const it of seed.items) {
-      tx.objectStore('note_items').put({ id: it.id, note_id: 'seed-note-' + it.noteKey, text: it.text, done: it.done, sort: it.sort, updated_at: seed.stamp });
+      tx.objectStore('note_items').put({ id: it.id, note_id: 'seed-note-' + it.noteKey, text: it.text, done: it.done, done_at: it.done_at, sort: it.sort, updated_at: seed.stamp });
     }
     await new Promise((resolve, reject) => {
       tx.oncomplete = () => resolve();
