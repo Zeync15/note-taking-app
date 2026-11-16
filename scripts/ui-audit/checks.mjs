@@ -136,11 +136,13 @@ export function collectCandidates() {
     add('cut-off', el, c.hidden ? `Fully hidden by ${c.where}.` : `${c.lost}px of ${px(r.width)}×${px(r.height)} hidden by ${c.where}.`);
   }
 
-  // 3. text clipped inside its own box (an ellipsis is deliberate and is not reported)
+  // 3. text clipped inside its own box (an ellipsis is deliberate and is not reported, and neither is
+  //    text hidden on purpose for screen readers: a 1 × 1 box, like the .sr-only screen titles)
   for (const el of document.querySelectorAll('body *')) {
     const field = el.matches('input:not([type="checkbox"]):not([type="radio"]), textarea');
     const hasText = field ? !!el.value : [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!hasText || !shown(el)) continue;
+    if (el.offsetWidth <= 1 && el.offsetHeight <= 1) continue;
     const cs = getComputedStyle(el);
     if (cs.textOverflow === 'ellipsis') continue;
     const overX = el.scrollWidth - el.clientWidth;

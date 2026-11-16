@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { usePhone, usePortrait } from '@/lib/viewport';
+import { useScrollIndicator } from '@/lib/scroll';
 import type { GoalTopic, NoteItem } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
 import { Check, ChevronDown, Dots, ListCheck, More, Plus, Route, Trash } from '@/components/Icons';
@@ -68,6 +69,7 @@ export default function Goals() {
   const goals = planner.topics;
   const selected = goals.find((g) => g.id === id) ?? (both ? goals[0] : undefined);
   const [draft, setDraft] = useState('');
+  const cardsRef = useScrollIndicator<HTMLDivElement>('desk');
 
   useEffect(() => () => flushAll(), []);
 
@@ -87,7 +89,7 @@ export default function Goals() {
       <main className="goals-main">
         {(both || !selected) && (
           <section className="goal-list" aria-label="Your goals">
-            <div className="goal-cards">
+            <div className="goal-cards" ref={cardsRef}>
               {goals.map((g) => {
                 const items = planner.goalItems(g.id);
                 const left = items.filter((i) => !i.done).map((i) => i.text.trim()).filter(Boolean);
@@ -130,6 +132,7 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
   const doneOpen = note?.completed_expanded ?? true;
   const [draft, setDraft] = useState('');
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
+  const bodyRef = useScrollIndicator<HTMLDivElement>('paper');
 
   const open = items.filter((i) => !i.done);
   const ticked = (i: NoteItem) => (i.done_at ? Date.parse(i.done_at) : -Infinity);
@@ -266,7 +269,7 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
         {steps && <Trail items={items} big />}
       </div>
 
-      <div className="goal-body">
+      <div className="goal-body" ref={bodyRef}>
         {!items.length &&
           (steps ? (
             <p className="goal-empty">Break it into steps. What's the first one?</p>

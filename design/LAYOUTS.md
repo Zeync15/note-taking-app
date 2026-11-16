@@ -98,7 +98,7 @@ On the iPhone the Mood page's seven day columns also sit with no gap, for the sa
 
 ## To Do
 
-Path `/todo/week`, `month`, `quarter`, `year` or `long`. There is no top bar: no title, no back button and no "Saved" notice. One sticky note fills the screen from just under the status bar, and a bar of the five horizons sits at the bottom of the screen.
+Path `/todo/week`, `month`, `quarter` or `year` (Long term goals are their own notebook). There is no top bar: no title, no back button and no "Saved" notice. One sticky note fills the screen from just under the status bar, and a bar of the four horizons sits at the bottom of the screen.
 
 The note, top to bottom: a coloured strip; the head (title with ▾, ‹ and ›, then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
 
