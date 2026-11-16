@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { useSaveStatus } from '@/lib/save';
-import { Check, ChevronLeft } from './Icons';
+import { ChevronLeft } from './Icons';
 
 export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -21,17 +20,5 @@ export function TopBar({ back, title, subtitle, actions, center }: { back: React
       </div>
       <div className="bar-actions">{actions}</div>
     </header>
-  );
-}
-
-/** "Saved ✓" that appears briefly after a save, or a quiet warning if one failed. */
-export function SavedIndicator() {
-  const status = useSaveStatus();
-  const text = status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : status === 'error' ? 'Offline, will retry' : '';
-  return (
-    <span className={'saved' + (status === 'idle' ? ' hide' : '') + (status === 'error' ? ' err' : '')} role="status" aria-live="polite">
-      {status === 'saved' && <Check size={16} />}
-      {text}
-    </span>
   );
 }

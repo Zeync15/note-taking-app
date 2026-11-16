@@ -22,7 +22,7 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 | Weekly To Do: Week, Month, Quarter, Year, Long term notes | Tap the sticky-note pad | To do: week / month / quarter / year / long term |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
 
-Every screen except the Library has a "‹ Notebooks" back control at the top left (the overviews say "‹ Daily journal" instead and return to the book). Only one screen shows at a time, full screen.
+No screen has a back control (decided 16 November 2026): the system's own back, an edge swipe on the iPad and iPhone or the browser's back on a desktop, returns to where a screen was opened from. Going back from the journal therefore no longer plays the closing animation. Only one screen shows at a time, full screen.
 
 ## 3. Design tokens
 
@@ -91,7 +91,7 @@ Draw on a canvas laid over the writing area. Only `pointerType === 'pen'` draws;
 
 On the canvas, a `touchstart` whose touches include `touchType === 'stylus'` must call `stopPropagation()` and `preventDefault()` so the page-flip library never sees the Pencil and Safari never shows the magnifier. Fingers are not stopped and fall through to the page flip.
 
-Toolbar, in the band's top row just after the back arrow, black on the band's colour: pen, highlighter, eraser, lasso select, then three ink colours (navy `#1E2B4A`, orange `#C2410C`, green `#2F6B4F`), then undo and redo. Pen and navy are the defaults.
+Toolbar, at the start of the band's top row, black on the band's colour: pen, highlighter, eraser, lasso select, then three ink colours (navy `#1E2B4A`, orange `#C2410C`, green `#2F6B4F`), then undo and redo. Pen and navy are the defaults.
 
 ### 5.4 Page turning
 
@@ -99,7 +99,7 @@ Use `page-flip` in HTML mode with these settings, which were tuned in the protot
 
 ### 5.5 Journal controls
 
-There is no top bar and no "Saved" indicator. The controls are drawn in black in the top row of the page's band, so they turn with the page. Sideways, the left page holds a "‹" back arrow to the Notebooks and the Pencil toolbar, and the right page holds a honey pill with a bar-chart icon labelled with the current page's month (for example "October") that opens that month's overview; a calendar icon to jump to any date; a ⋯ menu (paper style and future settings). Upright, where one page shows at a time, every page holds both groups. If the repeated "October" reads badly in practice, label the pill "Overview" instead.
+There is no top bar and no "Saved" indicator. The controls are drawn in black in the top row of the page's band, so they turn with the page. Sideways, the left page holds the Pencil toolbar, and the right page holds a honey pill with a bar-chart icon labelled with the current page's month (for example "October") that opens that month's overview; a calendar icon to jump to any date; a ⋯ menu (paper style and future settings). Upright, where one page shows at a time, every page holds both groups. If the repeated "October" reads badly in practice, label the pill "Overview" instead.
 
 ### 5.6 Opening animation (closed book to today)
 
