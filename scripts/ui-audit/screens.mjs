@@ -77,7 +77,7 @@ const scrolled = (selector) => async (page) => {
   return moved ? {} : { skip: 'Nothing scrolls at this size' };
 };
 
-const overview = (range, title, query = '') => ({ id: 'overview-' + range + (query ? '-empty' : ''), group: 'Overview', title, path: `/journal/overview/${range}${query}`, ready: '.ov-spread' });
+const overview = (range, title, query = '') => ({ id: 'overview-' + range + (query ? '-empty' : ''), group: 'Overview', title, path: `/overview/${range}${query}`, ready: '.ov-spread' });
 const todo = (h, title) => ({ id: 'todo-' + h, group: 'To Do', title, path: '/todo/' + h, ready: '.sticky.current' });
 
 export const SCREENS = [
@@ -107,8 +107,8 @@ export const SCREENS = [
   overview('quarter', 'Quarter'),
   overview('year', 'Year'),
   overview('week', 'Week with no entries', '?d=' + EMPTY_WEEK_DAY),
-  { id: 'overview-week-end', group: 'Overview', title: 'Week, scrolled to the end', path: '/journal/overview/week', ready: '.ov-spread', after: scrolled('.ov-stage, .ov-body') },
-  { id: 'overview-month-end', group: 'Overview', title: 'Month, scrolled to the end', path: '/journal/overview/month', ready: '.ov-spread', after: scrolled('.ov-stage, .ov-body') },
+  { id: 'overview-week-end', group: 'Overview', title: 'Week, scrolled to the end', path: '/overview/week', ready: '.ov-spread', after: scrolled('.ov-stage, .ov-body') },
+  { id: 'overview-month-end', group: 'Overview', title: 'Month, scrolled to the end', path: '/overview/month', ready: '.ov-spread', after: scrolled('.ov-stage, .ov-body') },
 
   todo('week', 'Week'),
   { id: 'todo-week-end', group: 'To Do', title: 'Week, list scrolled to the end', path: '/todo/week', ready: '.sticky.current', after: scrolled('.sticky.current .sticky-body') },

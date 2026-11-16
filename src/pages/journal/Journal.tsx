@@ -444,7 +444,7 @@ export default function Journal() {
     ),
     right: (
       <>
-        <button className="pill honey" type="button" onClick={() => navigate(`/journal/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
+        <button className="pill honey" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
           <BarChart size={18} />
           {MONTHS[curDay.getMonth()]}
         </button>

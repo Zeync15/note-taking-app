@@ -15,7 +15,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
 <div style="width: {{W}}px; height: {{H}}px; box-sizing: border-box; padding-top: {{safeTop}}px; padding-bottom: {{safeBot}}px; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column">
-  <header style="padding: 28px 32px 0 44px; display: flex; align-items: center; justify-content: space-between">
+  <header style="padding: 28px 32px 0 {{headLeft}}px; display: flex; align-items: center; justify-content: space-between">
     <h1 style="margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em">Notebooks</h1>
     <div style="position: relative">
       <button type="button" aria-label="Settings" aria-expanded="{{menuOpenStr}}" onClick="{{toggleMenu}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
@@ -32,44 +32,90 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
     </div>
   </header>
 
-  <div style="flex: 1; display: flex; align-items: {{shelfAlign}}; justify-content: center; flex-wrap: {{shelfWrap}}; gap: {{gap}}px; padding: 0 20px {{shelfBottom}}px">
-    <a href="{{journalHref}}" aria-label="Open Daily journal" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
-      <span style="display: block; position: relative; width: {{cw}}px; aspect-ratio: 3 / 4">
-        <span aria-hidden="true" style="position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1B1C22"></span>
-        <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
-        <span style="position: absolute; inset: 0; display: block; border-radius: 14px; background: #2A2C49; overflow: hidden">
-          <span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
-          <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
-            <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
-          </sc-for>
-          <span style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></span>
-        </span>
-        <span aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.1), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.3)"></span>
-      </span>
-      <span style="display: flex; flex-direction: column; gap: 2px; padding-left: 4px">
-        <strong style="font-size: 17px">Daily journal</strong>
-        <span style="font-size: 15px; color: {{t.muted}}">Opens to today</span>
-      </span>
-    </a>
+  <div style="flex: 1; display: flex; align-items: {{shelfAlign}}; justify-content: center; padding: 0 16px {{shelfBottom}}px">
+    <div style="display: grid; grid-template-columns: repeat({{cols}}, {{cw}}px); column-gap: {{colGap}}px; row-gap: {{rowGap}}px; align-items: start">
 
-    <a href="{{todoHref}}" aria-label="Open Weekly To Do" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
-      <span style="display: block; position: relative; width: {{cw}}px; aspect-ratio: 3 / 4">
-        <span style="position: absolute; left: 1.5%; right: 1.5%; bottom: 1.5%; aspect-ratio: 1 / 1">
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #E6DDF8; transform: translate(4%, -3.4%) rotate(4.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #D6E8FB; transform: translate(-3.4%, -2%) rotate(-3.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #D4F0DA; transform: translate(2.4%, -1%) rotate(2deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #FFDDC2; transform: translate(-1.4%, -0.3%) rotate(-1.4deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
-          <span aria-hidden="true" style="position: absolute; right: 5%; bottom: 2%; width: 46%; height: 6%; transform: rotate(3deg); box-shadow: 0 14px 12px rgba(40,30,10,0.26)"></span>
-          <span style="position: absolute; inset: 0; border-radius: 3px; overflow: hidden; transform: rotate(-0.6deg); box-shadow: 0 1px 2px rgba(60,50,20,0.12), 0 10px 22px rgba(60,50,20,0.18)">
-            <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover">
+      <a href="{{journalHref}}" aria-label="Open Daily journal" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
+          <span aria-hidden="true" style="position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1B1C22"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
+          <span style="position: absolute; inset: 0; display: block; border-radius: 14px; background: #2A2C49; overflow: hidden">
+            <span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
+            <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
+              <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
+            </sc-for>
+            <span style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="Ze Yen" style="width: 47%; height: auto"></span>
+          </span>
+          <span aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829; box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.1), inset -1.5px 0 0 rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.3)"></span>
+        </span>
+        <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <strong style="font-size: 17px; text-transform: lowercase">Daily journal</strong>        </span>
+      </a>
+
+      <a href="{{todoHref}}" aria-label="Open Weekly To Do" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
+          <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1">
+            <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #E6DDF8; transform: translate(4%, -3.4%) rotate(4.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+            <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #D6E8FB; transform: translate(-3.4%, -2%) rotate(-3.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+            <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #D4F0DA; transform: translate(2.4%, -1%) rotate(2deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+            <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #FFDDC2; transform: translate(-1.4%, -0.3%) rotate(-1.4deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
+            <span aria-hidden="true" style="position: absolute; right: 5%; bottom: 2%; width: 46%; height: 6%; transform: rotate(3deg); box-shadow: 0 14px 12px rgba(40,30,10,0.26)"></span>
+            <span style="position: absolute; inset: 0; border-radius: 3px; overflow: hidden; transform: rotate(-0.6deg); box-shadow: 0 1px 2px rgba(60,50,20,0.12), 0 10px 22px rgba(60,50,20,0.18)">
+              <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover">
+            </span>
           </span>
         </span>
-      </span>
-      <span style="display: flex; flex-direction: column; gap: 2px; padding-left: 4px">
-        <strong style="font-size: 17px">Weekly To Do</strong>
-        <span style="font-size: 15px; color: {{t.muted}}">Opens to this week</span>
-      </span>
-    </a>
+        <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <strong style="font-size: 17px; text-transform: lowercase">Weekly To Do</strong>        </span>
+      </a>
+
+      <a href="{{overviewHref}}" aria-label="Open Overview" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
+          <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: {{t.coverShadow}}">
+            <svg aria-hidden="true" viewBox="0 0 200 200" style="display: block; width: 100%; height: 100%">
+              <g stroke="#F7F3EA" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M100 100 L100 2 A98 98 0 0 1 157.60 20.72 Z" fill="#E8453C"></path>
+                <path d="M100 100 L157.60 20.72 A98 98 0 0 1 193.21 69.72 Z" fill="#F58A1F"></path>
+                <path d="M100 100 L193.21 69.72 A98 98 0 0 1 193.21 130.28 Z" fill="#FFC914"></path>
+                <path d="M100 100 L193.21 130.28 A98 98 0 0 1 157.60 179.28 Z" fill="#8DC63F"></path>
+                <path d="M100 100 L157.60 179.28 A98 98 0 0 1 100 198 Z" fill="#1FAE5B"></path>
+                <path d="M100 100 L100 198 A98 98 0 0 1 42.40 179.28 Z" fill="#14B8B0"></path>
+                <path d="M100 100 L42.40 179.28 A98 98 0 0 1 6.79 130.28 Z" fill="#2F86E8"></path>
+                <path d="M100 100 L6.79 130.28 A98 98 0 0 1 6.79 69.72 Z" fill="#5A4FE0"></path>
+                <path d="M100 100 L6.79 69.72 A98 98 0 0 1 42.40 20.72 Z" fill="#A846DB"></path>
+                <path d="M100 100 L42.40 20.72 A98 98 0 0 1 100 2 Z" fill="#EE4592"></path>
+              </g>
+            </svg>
+          </span>
+        </span>
+        <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <strong style="font-size: 17px; text-transform: lowercase">Overview</strong>
+        </span>
+      </a>
+
+      <!-- Long term goals. Cover: a trail winding up a snow-capped peak at golden hour, edge to edge, no spine. -->
+      <a href="{{goalsHref}}" aria-label="Open Long term goals" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
+          <span style="position: absolute; inset: 0; display: block; border-radius: 14px; overflow: hidden; background: #F6D7AE">
+            <svg aria-hidden="true" viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
+              <circle cx="84" cy="80" r="21" fill="#F4A64A"></circle>
+              <path d="M0 147V96L60 40L110 98V147Z" fill="#8A6F69"></path>
+              <path d="M60 40L48 54L56 51L60 56L65 50L72 54Z" fill="#FBF1E4"></path>
+              <path d="M0 147V108L34 96L52 108L74 92L110 112V147Z" fill="#8C8E4F"></path>
+              <path d="M0 147V126L40 118L66 130L92 120L110 128V147Z" fill="#5F6B38"></path>
+              <path d="M36 140C70 132 30 118 64 108S40 90 62 80S52 62 60 52" fill="none" stroke="#F3DDB2" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"></path>
+              <line x1="60" y1="40" x2="60" y2="22" stroke="#3B2E22" stroke-width="1.6"></line>
+              <path d="M60 22L72 26L60 30Z" fill="#C8392F"></path>
+            </svg>
+          </span>
+        </span>
+        <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <strong style="font-size: 17px; text-transform: lowercase">Long term goals</strong>
+        </span>
+      </a>
+
+    </div>
   </div>
 </div>
 </x-dc>
@@ -80,29 +126,27 @@ class Component extends DCLogic {
     this.state = { menu: false };
   }
   renderVals() {
+    // The shelf is a grid made for four notebooks: one row of four sideways, two by two upright.
     const S = {
-      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
-      ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
-      ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, journal: 'Journal.dc.html', todo: 'Todo.dc.html', signIn: 'SignIn.dc.html' }
+      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, cols: 2, cw: 160, colGap: 28, rowGap: 32, headLeft: 44, plate: 11, journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', overview: 'Overview-week-phone.dc.html', goals: 'Goals-list-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
+      ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, cols: 2, cw: 260, colGap: 80, rowGap: 56, headLeft: 44, plate: 15, journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', overview: 'Overview-week-ipadV.dc.html', goals: 'Goals-list-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
+      ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, cols: 4, cw: 236, colGap: 52, rowGap: 40, headLeft: 44, plate: 14, journal: 'Journal.dc.html', todo: 'Todo.dc.html', overview: 'Overview.dc.html', goals: 'Goals.dc.html', signIn: 'SignIn.dc.html' }
     };
     const s = S[this.props.size] || S.ipadH;
     // the app's theme tokens (src/index.css): the desk, the heading, the captions and the settings menu flip; the covers keep their colours
     const T = {
-      light: { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', popShadow: '0 10px 34px rgba(30,25,15,0.22)', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' },
-      dark: { desk: '#1E1C19', ink: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', popShadow: '0 14px 40px rgba(0,0,0,0.4)', coverShadow: '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)' }
+      light: { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', slot: '#B9B3A8', popShadow: '0 10px 34px rgba(30,25,15,0.22)', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' },
+      dark: { desk: '#1E1C19', ink: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', slot: '#5A554D', popShadow: '0 14px 40px rgba(0,0,0,0.4)', coverShadow: '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)' }
     };
     const t = T[this.props.theme ?? 'dark'] || T.dark;
     const portrait = s.W < s.H;
-    // .book .holder: min(260px, 38vw) at 3:4; .shelf gap: clamp(28px, 7vw, 80px)
-    const cw = Math.round(Math.min(260, 0.38 * s.W) * 100) / 100;
-    const gap = Math.round(Math.min(80, Math.max(28, 0.07 * s.W)) * 100) / 100;
     return {
-      t, W: s.W, H: s.H, safeTop: s.safeTop, safeBot: s.safeBot, cw, gap,
-      // sideways the covers sit on the bottom with 56 below; upright they are centred, with 80 kept below
+      t, W: s.W, H: s.H, safeTop: s.safeTop, safeBot: s.safeBot,
+      cols: s.cols, cw: s.cw, colGap: s.colGap, rowGap: s.rowGap, headLeft: s.headLeft, plateSize: s.plate,
+      // sideways the row sits on the bottom with 56 below; upright the 2 x 2 grid is centred, with 80 kept below
       shelfAlign: portrait ? 'center' : 'flex-end',
-      shelfWrap: portrait ? 'nowrap' : 'wrap',
       shelfBottom: portrait ? 80 : 56,
-      journalHref: s.journal, todoHref: s.todo, signInHref: s.signIn,
+      journalHref: s.journal, todoHref: s.todo, overviewHref: s.overview, goalsHref: s.goals, signInHref: s.signIn,
       speckles: this.speckles(),
       menuOpen: this.state.menu, menuOpenStr: this.state.menu ? 'true' : 'false',
       toggleMenu: () => this.setState({ menu: !this.state.menu })
