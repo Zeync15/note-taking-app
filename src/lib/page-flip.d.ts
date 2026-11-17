@@ -47,6 +47,7 @@ declare module 'page-flip/dist/js/page-flip.module.js' {
     flipPrev(): void;
     getCurrentPageIndex(): number;
     getPageCount(): number;
+    getPage(pageIndex: number): unknown;
     getOrientation(): 'portrait' | 'landscape';
     getBoundsRect(): PageRect;
     getSettings(): FlipSetting;

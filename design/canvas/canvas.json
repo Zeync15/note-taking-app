@@ -952,6 +952,66 @@
       "is_interactive": false,
       "title": "iPad sideways: Closing the To Do, 2 · pad shrinking to the shelf",
       "page": "design"
+    },
+    "Turn-next-phone.dc.html": {
+      "x": 0,
+      "y": 27100,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": true,
+      "title": "iPhone: Turning to the next day",
+      "page": "design"
+    },
+    "Turn-prev-phone.dc.html": {
+      "x": 482,
+      "y": 27100,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "is_interactive": true,
+      "title": "iPhone: Turning to the previous day",
+      "page": "design"
+    },
+    "Turn-next-ipadV.dc.html": {
+      "x": 0,
+      "y": 28094,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": true,
+      "title": "iPad upright: Turning to the next day",
+      "page": "design"
+    },
+    "Turn-prev-ipadV.dc.html": {
+      "x": 900,
+      "y": 28094,
+      "w": 820,
+      "h": 1180,
+      "radius": 18,
+      "is_interactive": true,
+      "title": "iPad upright: Turning to the previous day",
+      "page": "design"
+    },
+    "Turn.dc.html": {
+      "x": 0,
+      "y": 29394,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": true,
+      "title": "iPad sideways: Turning to the next day",
+      "page": "design"
+    },
+    "Turn-prev-ipadH.dc.html": {
+      "x": 1260,
+      "y": 29394,
+      "w": 1180,
+      "h": 820,
+      "radius": 18,
+      "is_interactive": true,
+      "title": "iPad sideways: Turning to the previous day",
+      "page": "design"
     }
   },
   "createdOnFiles": {
@@ -1233,6 +1293,24 @@
       "y": 19470,
       "page": "design",
       "text": "Closing the To Do, at every size: the X at the top right of the note (there are no ‹ › arrows: a swipe changes the period) plays the opening backwards, 520 ms in all. 0–300 ms the signpost cover flies back in from the top left and sticks onto the note. 120–370 ms the Week / Month / Quarter / Year bar fades out. 70–520 ms the pad shrinks back to its spot on the Library shelf, trimming to a square in the last 220 ms. At 520 ms the Library shows, at once, just as tapping the pad swaps to the To Do at once. Easings are the opening’s, mirrored. With Reduce Motion on it is a short fade."
+    },
+    "secTurning": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Turning the page",
+      "w": 240,
+      "x": 0,
+      "y": 26800,
+      "page": "design"
+    },
+    "turningNote": {
+      "fill": "teal",
+      "size": 24,
+      "w": 560,
+      "x": 2600,
+      "y": 27100,
+      "page": "design",
+      "text": "Turning the page (17 November 2026, design only, not built). Next day: today’s page curls up from its bottom-right corner, follows the finger to the left and turns away, opening onto the next day. Previous day: the same curl, mirrored: today’s page curls up from its bottom-left corner, follows the finger to the right and turns away, opening onto the day before. The curled-up back of the page is plain paper in both directions, never the page’s band, date or buttons again. Let go past the middle and the page turns; before it, it springs back. Each board opens frozen part way through its turn (its frame tweak). In Play, drag from the right half for the next day or from the left half for the day before, or tap a half to play the whole turn."
     }
   },
   "order": [
@@ -1331,7 +1409,13 @@
     "Goals-new-ipadH.dc.html",
     "Goals-checklist-phone.dc.html",
     "Goals-checklist-ipadV.dc.html",
-    "Goals-checklist-ipadH.dc.html"
+    "Goals-checklist-ipadH.dc.html",
+    "Turn-next-phone.dc.html",
+    "Turn-prev-phone.dc.html",
+    "Turn-next-ipadV.dc.html",
+    "Turn-prev-ipadV.dc.html",
+    "Turn.dc.html",
+    "Turn-prev-ipadH.dc.html"
   ],
   "pages": [
     {

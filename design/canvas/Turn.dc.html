@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: Turning to the next day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; box-sizing: border-box; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; color: {{t.ink}}">
+  <!-- Turning the page (17 November 2026). Next day: today's page curls up from its bottom-right corner and turns away to the
+       left, opening onto the next day underneath. Previous day: the same curl, mirrored: today's page curls up from its
+       bottom-left corner and turns away to the right, opening onto the day before. The curled-up back of the page is plain
+       paper in both directions: never the page's band, date or buttons again. -->
+  <div style="position: absolute; left: {{pageLeft}}px; top: {{pageTop}}px; width: {{pw}}px; height: {{ph}}px">
+    <!-- navy cover boards, 10 beyond the page on all four sides -->
+    <div aria-hidden="true" style="position: absolute; top: -10px; right: -10px; bottom: -10px; left: -10px; border-radius: 14px; background: #2A2C49; box-shadow: {{t.boardShadow}}"></div>
+
+    <!-- two pages: the day being opened onto (underneath, shown where the page has lifted away) and the day being turned -->
+    <sc-for list="{{pages}}" as="pg" hint-placeholder-count="2">
+      <section aria-label="{{pg.s.label}}" style="position: absolute; inset: 0; background: #FFF6C7; color: #1E2B4A; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; clip-path: {{pg.clip}}">
+        <div style="flex-shrink: 0; background: #FBE591; border-radius: 4px 4px 0 0; padding: 12px 14px 10px 14px; display: flex; flex-direction: column; gap: 4px">
+          <div style="height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #111111">
+            <div style="display: flex; align-items: center; gap: 2px; padding: 4px 6px">
+              <sc-if value="{{pencil}}" hint-placeholder-val="{{ true }}">
+                <span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(107,74,31,0.16); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16.5 4.1a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L8.6 18.8 4 20z"></path><path d="M14.5 6l3.5 3.5"></path></svg></span>
+                <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l-3 3v2h5l2-2"></path><path d="M9 15l7.5-11.2a1.8 1.8 0 0 1 2.6-.4l1.5 1.1a1.8 1.8 0 0 1 .3 2.6L13 15.5z"></path><path d="M9 15l4 .5"></path></svg></span>
+                <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 20H20"></path><path d="M5.2 15.8l9.9-9.9a2 2 0 0 1 2.8 0l2 2a2 2 0 0 1 0 2.8L12 18.6a2 2 0 0 1-1.4.6H8.4a2 2 0 0 1-1.4-.6l-1.8-1.8a2 2 0 0 1 0-1z"></path><path d="M9.5 11.5l5 5"></path></svg></span>
+                <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"><ellipse cx="12" cy="10" rx="8" ry="6"></ellipse><path d="M8 15.5c-1 2 0 4.5 2.5 4.5" stroke-dasharray="none"></path></svg></span>
+                <span style="width: 1px; height: 24px; background: #D9B94A; margin: 0 4px"></span>
+                <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; opacity: 0.3"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></span>
+                <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; opacity: 0.3"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></span>
+              </sc-if>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; margin-left: auto">
+              <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"></path></svg></span>
+              <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span>
+              <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg></span>
+              <span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="{{xIcon}}" height="{{xIcon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 4px; padding-left: 26px">
+            <div style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+              <span style="font-size: 21px; font-weight: 700; color: #3A2E0A; white-space: nowrap">{{pg.s.date}}</span>
+              <sc-if value="{{pg.s.today}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 12px; font-weight: 600; color: #FFF6C7; background: #6B4A1F; border-radius: 10px; padding: 3px 9px; white-space: nowrap">Today</span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; flex-basis: {{tr.basis}}; margin: {{tr.margin}}">
+              <div style="display: flex; flex-basis: {{tr.group}}">
+                <sc-for list="{{pg.s.moods}}" as="m" hint-placeholder-count="5">
+                  <span style="width: {{tr.btn}}px; height: {{tr.btn}}px; display: flex; align-items: center; justify-content: center"><img src="{{m.src}}" alt="" style="width: {{tr.img}}px; height: {{tr.img}}px; opacity: {{m.op}}; filter: {{m.filter}}"></span>
+                </sc-for>
+              </div>
+              <span style="display: {{tr.divider}}; width: 1px; height: 24px; background: #D9B94A; margin: 0 6px"></span>
+              <div style="display: flex; flex-basis: {{tr.group}}">
+                <sc-for list="{{pg.s.habits}}" as="hb" hint-placeholder-count="5">
+                  <span style="width: {{tr.btn}}px; height: {{tr.btn}}px; display: flex; align-items: center; justify-content: center"><span style="width: {{tr.disc}}px; height: {{tr.disc}}px; border-radius: 50%; background: {{hb.bg}}; display: flex; align-items: center; justify-content: center"><img src="{{hb.src}}" alt="" style="width: {{tr.dimg}}px; height: {{tr.dimg}}px; opacity: {{hb.op}}; filter: {{hb.filter}}"></span></span>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="flex: 1; min-height: 0; overflow: hidden; background-image: linear-gradient(to bottom, transparent {{pitchLine}}px, #EAD98E 0); background-size: 100% {{pitch}}px; box-sizing: border-box; padding: {{inkTop}}px 0 0 {{inkLeft}}px; font-family: 'Caveat', cursive; font-size: {{fs}}px; line-height: {{pitch}}px; font-weight: 500; color: #111111">
+          <sc-for list="{{pg.s.lines}}" as="ln" hint-placeholder-count="2">
+            <div style="white-space: nowrap">{{ln.t}}</div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+
+    <!-- the curl: a soft shadow on the page underneath along the fold, then the lifted-up part of the page, whose back is
+         plain paper with the fold's shading -->
+    <svg aria-hidden="true" width="{{pw}}" height="{{ph}}" viewBox="0 0 {{pw}} {{ph}}" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none">
+      <defs>
+        <linearGradient id="turn-under" gradientUnits="userSpaceOnUse" x1="{{g.ux1}}" y1="{{g.uy1}}" x2="{{g.ux2}}" y2="{{g.uy2}}">
+          <stop offset="0" stop-color="#000000" stop-opacity="0.28"></stop>
+          <stop offset="1" stop-color="#000000" stop-opacity="0"></stop>
+        </linearGradient>
+        <linearGradient id="turn-back" gradientUnits="userSpaceOnUse" x1="{{g.bx1}}" y1="{{g.by1}}" x2="{{g.bx2}}" y2="{{g.by2}}">
+          <stop offset="0" stop-color="#5A4A22" stop-opacity="0.38"></stop>
+          <stop offset="0.07" stop-color="#FFFBEA" stop-opacity="0.75"></stop>
+          <stop offset="0.2" stop-color="#5A4A22" stop-opacity="0.16"></stop>
+          <stop offset="0.6" stop-color="#5A4A22" stop-opacity="0.06"></stop>
+          <stop offset="1" stop-color="#5A4A22" stop-opacity="0.02"></stop>
+        </linearGradient>
+      </defs>
+      <polygon points="{{g.under}}" fill="url(#turn-under)"></polygon>
+      <polygon points="{{g.flap}}" fill="#FFF6C7"></polygon>
+      <polygon points="{{g.flap}}" fill="url(#turn-back)"></polygon>
+    </svg>
+
+    <!-- in Play: drag from the bottom-right corner to the left for the next day, from the bottom-left corner to the right for
+         the day before; let go past the middle and it turns, before it and it springs back. A tap on either half plays it. -->
+    <button type="button" aria-label="Turn the page: drag from the right edge for the next day, from the left edge for the day before" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; left: 0; top: {{dragTop}}px; width: {{pw}}px; height: {{dragH}}px; padding: 0; border: none; background: transparent; cursor: grab; touch-action: none"></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"dir":{"editor":"enum","options":["next","prev"],"default":"next"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.38},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // the board opens frozen part way through a turn (its frame prop); in Play a drag or a tap takes over
+    this.state = { day: '2026-11-15', dir: null, t: null, live: false };
+    this._raf = null;
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this._raf);
+  }
+
+  // What has been written, and the mood and habits ticked, on a few days (as on the Daily journal board).
+  static entries() {
+    return {
+      '2026-11-16': { lines: ['Rain all morning. Walked to the bakery anyway and got the', 'last two croissants. Planned the week over tea.', 'Early night with a film, in bed before eleven.'], mood: 0, habits: [1] },
+      '2026-11-15': { lines: ['Slow Sunday. Cleaned the flat and called Mum, who says', 'the figs are ripe. Chores done, finally.'], mood: 1, habits: [3] },
+      '2026-11-14': { lines: ['Market with Wei, then a long lunch. Lazy afternoon.'], mood: 0, habits: [] },
+      '2026-11-13': { lines: ['Long Friday. Gym after work, legs like jelly.', 'Asleep by ten.'], mood: 0, habits: [0, 1] }
+    };
+  }
+
+  static shift(id, n) {
+    const d = new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, +id.slice(8, 10) + n);
+    const pad = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  // Plays the rest of a turn from where it is: on to the other day, or back onto this one.
+  settle(dir, from, turn) {
+    cancelAnimationFrame(this._raf);
+    const to = turn ? 1 : 0;
+    const ms = 650 * Math.abs(to - from) + 1;
+    const t0 = performance.now();
+    const ease = (p) => 1 - Math.pow(1 - p, 3);
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / ms);
+      const t = from + (to - from) * ease(p);
+      if (p < 1) {
+        this.setState({ dir, t, live: true });
+        this._raf = requestAnimationFrame(step);
+      } else {
+        this.setState({ day: turn ? Component.shift(this.state.day, dir === 'next' ? 1 : -1) : this.state.day, dir: null, t: 0, live: true });
+      }
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+
+  renderVals() {
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const pad = (n) => String(n).padStart(2, '0');
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const S = {
+      phone: { W: 402, H: 874, top: 62, bottom: 34, mx: 16, my: 16 },
+      ipadV: { W: 820, H: 1180, top: 24, bottom: 20, mx: 16, my: 16 },
+      ipadH: { W: 1180, H: 820, top: 24, bottom: 20, mx: 56, my: 24 }
+    };
+    const size = S[this.props.size] ? this.props.size : 'ipadH';
+    const s = S[size];
+    const phone = size === 'phone';
+    const pw = s.W - 2 * s.mx, ph = s.H - s.top - s.bottom - 2 * s.my;
+    const THEMES = {
+      light: { desk: '#ECE9E3', ink: '#1E2B4A', boardShadow: '0 18px 40px rgba(40,35,25,0.28)' },
+      dark: { desk: '#1E1C19', ink: '#EFE9DC', boardShadow: '0 24px 56px rgba(0,0,0,0.22)' }
+    };
+    const t = THEMES[(this.props.theme ?? 'dark') === 'light' ? 'light' : 'dark'];
+
+    // which turn, and how far: frozen at the frame prop until Play takes over
+    const st = this.state;
+    const dir = st.live ? st.dir : (this.props.dir === 'prev' ? 'prev' : 'next');
+    const prog = st.live ? st.t || 0 : Math.max(0, Math.min(1, this.props.frame ?? 0.38));
+    const today = st.day;
+    const under = dir ? Component.shift(today, dir === 'next' ? 1 : -1) : today;
+
+    // A page as it stands: its band, marks and writing.
+    const M = ['16f4d5285a24c726a1a4a4e1647dc07b', '8b5a95b938dec1d0abf676f80653cd41', 'e305723a6c92d9113d795c7c0032c6e2', 'd215835ce83d032c0ccf055f616ebd01', '3270f2b962389b682b2f3ad3478062be'];
+    const HB = ['f4588e02aa150201b05efab290858ebe', '98488d6c06bf56bad1baa2fb032e0c0f', 'bf3e5ee8f6f1c5b7eff9eede0736977f', '4589ce4f98cd283877a3858db5488cf8', 'f517774f8504c0eff7bfaa5d8e95d877'];
+    const sheet = (id) => {
+      const d = new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, +id.slice(8, 10));
+      const e = Component.entries()[id] || { lines: [], mood: null, habits: [] };
+      return {
+        label: WD[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()],
+        date: WD[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(),
+        today: id === '2026-11-16',
+        lines: e.lines.map((x) => ({ t: x })),
+        moods: M.map((m, i) => { const f = e.mood !== null && e.mood !== i; return { src: '/_blob/' + m, op: f ? '0.3' : '1', filter: f ? 'grayscale(1)' : 'none' }; }),
+        habits: HB.map((h, i) => { const on = e.habits.includes(i); return { src: '/_blob/' + h, bg: on ? '#FFF6C7' : 'transparent', op: on ? '1' : '0.3', filter: on ? 'none' : 'grayscale(1)' }; })
+      };
+    };
+
+    // The fold. Worked out for the next-day turn (the corner at the bottom right), then mirrored left to right for the
+    // day before. The fold line starts across the corner at 45 degrees and stands up towards upright as the page turns
+    // over; the part beyond it lifts away, and its back is drawn reflected across the fold.
+    const a = (45 - 27 * prog) * Math.PI / 180;
+    const nx = Math.cos(a), ny = Math.sin(a);
+    const kMax = nx * pw + ny * ph;
+    const k = kMax * (1 - prog) - 0.03 * kMax * prog;
+    const rect = [[0, 0], [pw, 0], [pw, ph], [0, ph]];
+    const clip = (poly, ax, ay, kk, below) => {
+      const out = [];
+      const side = (p) => ax * p[0] + ay * p[1] - kk;
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        const sp = side(p), sq = side(q);
+        const inP = below ? sp <= 0 : sp >= 0, inQ = below ? sq <= 0 : sq >= 0;
+        if (inP) out.push(p);
+        if (inP !== inQ) { const u = sp / (sp - sq); out.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]); }
+      }
+      return out;
+    };
+    const kept = clip(rect, nx, ny, k, true); // the page still lying flat
+    const lifted = clip(rect, nx, ny, k, false); // where it has lifted away: the day underneath shows here
+    let flap = lifted.map((p) => { const dd = nx * p[0] + ny * p[1] - k; return [p[0] - 2 * dd * nx, p[1] - 2 * dd * ny]; });
+    flap = clip(clip(clip(clip(flap, 1, 0, 0, false), 1, 0, pw, true), 0, 1, 0, false), 0, 1, ph, true);
+    const shadow = clip(lifted, nx, ny, k + Math.min(60, pw * 0.08), true);
+    const mx = dir === 'prev' ? (p) => [pw - p[0], p[1]] : (p) => p;
+    const pts = (poly) => (poly.length ? poly.map((p) => { const q = mx(p); return r2(q[0]) + ',' + r2(q[1]); }).join(' ') : '0,0 0,0 0,0');
+    const cp = (poly) => (poly.length ? 'polygon(' + poly.map((p) => { const q = mx(p); return r2(q[0]) + 'px ' + r2(q[1]) + 'px'; }).join(', ') + ')' : 'polygon(0 0, 0 0, 0 0)');
+    const onLine = mx([nx * k, ny * k]);
+    const into = (dist) => mx([nx * (k - dist), ny * (k - dist)]);
+    const out_ = (dist) => mx([nx * (k + dist), ny * (k + dist)]);
+    const g = {
+      under: pts(shadow), flap: pts(flap),
+      ux1: r2(onLine[0]), uy1: r2(onLine[1]), ux2: r2(out_(Math.min(60, pw * 0.08))[0]), uy2: r2(out_(Math.min(60, pw * 0.08))[1]),
+      bx1: r2(onLine[0]), by1: r2(onLine[1]), bx2: r2(into(pw * 0.6)[0]), by2: r2(into(pw * 0.6)[1])
+    };
+    const turning = dir && prog > 0;
+    const pages = [
+      { s: sheet(under), clip: turning ? cp(lifted) : 'polygon(0 0, 0 0, 0 0)' },
+      { s: sheet(today), clip: turning ? cp(kept) : 'none' }
+    ];
+
+    // Ink and lines scale with the page width, as on the Daily journal board.
+    const kk = pw / 1060;
+    const pitch = r2(80 * kk);
+    const big = size !== 'ipadH';
+    const btn = big ? 52 : 44, img = big ? 30 : 26, inset = (btn - img) / 2;
+    const tr = {
+      btn, img, disc: big ? 42 : 36, dimg: big ? 28 : 24,
+      basis: big ? '100%' : 'auto',
+      margin: big ? '0 0 0 -' + inset + 'px' : '0 -' + inset + 'px 0 auto',
+      group: phone ? '100%' : 'auto',
+      divider: phone ? 'none' : 'block'
+    };
+
+    // the drag surface leaves the band's buttons alone: it covers the writing area
+    const bandH = phone ? 230 : big ? 190 : 140;
+    const pageX = (e) => { const r = e.currentTarget.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * pw; };
+    return {
+      W: s.W, H: s.H, pw, ph, pageLeft: s.mx, pageTop: s.top + s.my, t, pages, g, tr,
+      pencil: !phone, xIcon: phone ? 20 : 22,
+      pitch, pitchLine: r2(pitch - 1), fs: r2(38.5 * kk), inkTop: r2(0.28 * pitch), inkLeft: r2(40 * kk),
+      dragTop: bandH, dragH: ph - bandH,
+      down: (e) => {
+        cancelAnimationFrame(this._raf);
+        const x = pageX(e);
+        const d = x > pw / 2 ? 'next' : 'prev';
+        this._drag = { dir: d, x0: x, moved: false };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+        this.setState({ dir: d, t: 0, live: true });
+      },
+      move: (e) => {
+        const dg = this._drag;
+        if (!dg) return;
+        const x = pageX(e);
+        if (Math.abs(x - dg.x0) > 6) dg.moved = true;
+        // the corner follows the finger: across the page is a whole turn
+        const tt = dg.dir === 'next' ? (pw - x) / pw : x / pw;
+        this.setState({ dir: dg.dir, t: Math.max(0, Math.min(1, tt)), live: true });
+      },
+      up: () => {
+        const dg = this._drag;
+        if (!dg) return;
+        this._drag = null;
+        const from = this.state.t || 0;
+        // a tap plays the whole turn; a drag turns once past the middle, else springs back
+        if (!dg.moved) this.settle(dg.dir, 0, true);
+        else this.settle(dg.dir, from, from > 0.5);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
