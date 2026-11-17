@@ -31,41 +31,110 @@ function bookLayout(w: number, h: number): Layout {
 
 type Point = { x: number; y: number };
 interface FlipController {
-  calc: { getPosition(): Point; getCorner(): 'top' | 'bottom'; getDirection(): 0 | 1 } | null; // 0 forward, 1 back
+  calc: { getPosition(): Point; getCorner(): 'top' | 'bottom'; getDirection(): 0 | 1; calc(p: Point): boolean } | null; // 0 forward, 1 back
+  render: { finishAnimation(): void; convertToBook(p: Point): Point; getRect(): { left: number; height: number; pageWidth: number } };
+  bottomPage: unknown;
   getBoundsRect(): { height: number; pageWidth: number };
+  getDirectionByPoint(p: Point): 0 | 1;
+  checkDirection(direction: 0 | 1): boolean;
+  start(globalPos: Point): boolean;
+  fold(globalPos: Point): void;
+  setState(state: 'flipping'): void;
   animateFlippingTo(start: Point, dest: Point, isTurned: boolean, needReset?: boolean): void;
   stopMove(): void;
   flipPrev(corner: 'top' | 'bottom'): void;
 }
 
 /**
- * A backward turn in code (flipPrev, and flip(page) going back) aims at the
- * single page's left edge, which page-flip's tap-a-corner check rejects while
- * taps are off, so it did nothing. Let those turns past the check.
+ * Going back is the next-day curl, mirrored (17 November 2026): it starts as a fold at the page's bottom-left corner,
+ * follows the finger to the right and opens onto the day before, exactly as going forward starts at the bottom-right
+ * corner and opens onto the next day. page-flip's own backward turn instead slides a flat sheet in from the left.
  *
- * page-flip also draws a backward turn as if a left-hand page sat beside this
- * one: the day before starts a whole page width off to the left, so half the
- * turn played off screen and a swipe back looked like a jump. With one page
- * showing, start it at the page's left edge, so all of it is seen coming over.
+ * While a backward turn runs, the book is flipped left to right (the `mirror` class; each page's contents are flipped
+ * back in index.css, so nothing reads backwards), finger positions are mirrored to match, and page-flip plays its
+ * ordinary forward curl with the day before as the page underneath. When it lands, the day before becomes the page;
+ * let go before the middle and it springs back onto the day you were on. Either way the mirror comes off once the
+ * book is still.
  */
-function allowTurnBack(pf: PageFlip) {
+function mirrorTurnBack(pf: PageFlip, book: HTMLElement) {
   const flip = (pf as unknown as { flipController: FlipController }).flipController;
-  const flipPrev = flip.flipPrev.bind(flip);
-  flip.flipPrev = (corner) => {
-    const settings = pf.getSettings();
-    settings.disableFlipByClick = false;
-    try {
-      flipPrev(corner);
-    } finally {
-      settings.disableFlipByClick = true;
+  const app = pf as unknown as { turnToNextPage(): void };
+  let target: number | null = null; // the day before, while a backward turn runs
+  const mirror = (p: Point): Point => {
+    const r = book.getBoundingClientRect();
+    return { x: r.left + r.right - p.x, y: p.y };
+  };
+  const enter = (cur: number) => {
+    target = cur - 1;
+    book.classList.add('mirror');
+    // a finished turn lands on the day before, not the next day
+    app.turnToNextPage = () => pf.turnToPage(cur - 1);
+  };
+  const leave = () => {
+    if (target === null) return;
+    target = null;
+    book.classList.remove('mirror');
+    delete (app as Partial<typeof app>).turnToNextPage;
+  };
+  pf.on('changeState', (e) => {
+    if (e.data === 'read') leave();
+  });
+
+  // page-flip's forward start, with the day before as the page underneath (and allowed on the last day)
+  const start = flip.start.bind(flip);
+  const check = flip.checkDirection.bind(flip);
+  flip.checkDirection = (direction) => (target !== null ? true : check(direction));
+  flip.start = (globalPos) => {
+    const ok = start(globalPos);
+    if (ok && target !== null) flip.bottomPage = pf.getPage(target);
+    return ok;
+  };
+
+  // a drag: a backward one becomes a mirrored forward one, its corner on the finger
+  const fold = flip.fold.bind(flip);
+  flip.fold = (globalPos) => {
+    if (target === null && !flip.calc && flip.getDirectionByPoint(flip.render.convertToBook(globalPos)) === 1) {
+      const cur = pf.getCurrentPageIndex();
+      if (cur < 1) return;
+      enter(cur);
     }
+    fold(target !== null ? mirror(globalPos) : globalPos);
   };
-  const animate = flip.animateFlippingTo.bind(flip);
-  flip.animateFlippingTo = (start, dest, isTurned, needReset) => {
-    // x is mirrored going back: above 0 is off the page to its left
-    const back = pf.getOrientation() === 'portrait' && isTurned && flip.calc?.getDirection() === 1;
-    animate(back && start.x > 0 && dest.x < 0 ? { x: 0, y: start.y } : start, dest, isTurned, needReset);
+
+  // a quick swipe back, or a turn back in code (flip(page) going back): the forward turn, mirrored
+  flip.flipPrev = (corner) => {
+    if (flip.calc) flip.render.finishAnimation();
+    const cur = pf.getCurrentPageIndex();
+    if (cur < 1) return;
+    enter(cur);
+    const rect = flip.render.getRect();
+    // where page-flip's own flipNext starts: the right-hand corner (the left one, once mirrored)
+    if (!flip.start({ x: rect.left + rect.pageWidth * 2 - 10, y: corner === 'top' ? 1 : rect.height - 2 }) || !flip.calc) return leave();
+    flip.setState('flipping');
+    const lift = rect.height / 10;
+    const bottom = flip.calc.getCorner() === 'bottom';
+    const begun = { x: rect.pageWidth - lift, y: bottom ? rect.height - lift : lift };
+    flip.calc.calc(begun);
+    flip.animateFlippingTo(begun, { x: -rect.pageWidth, y: bottom ? rect.height : 0 }, true);
   };
+}
+
+/**
+ * With one page showing, page-flip draws the curled-up part of a turning page with a copy of that whole page, so its
+ * band (date, moods, buttons) showed under the curl like another page. A sheet's back is plain paper: the copy is
+ * marked as the back, and index.css draws it as paper only, in both directions (going back is the same curl, mirrored).
+ */
+function plainBackOfTurningPage(pf: PageFlip) {
+  type CopyMaker = { newTemporaryCopy(): { getElement(): HTMLElement }; plainBack?: true };
+  const proto = Object.getPrototypeOf(pf.getPage(0)) as CopyMaker;
+  if (proto.plainBack) return; // shared by every book; wrap it once
+  const copy = proto.newTemporaryCopy;
+  proto.newTemporaryCopy = function (this: CopyMaker) {
+    const page = copy.call(this);
+    page.getElement().classList.add('page-back');
+    return page;
+  };
+  proto.plainBack = true;
 }
 
 /**
@@ -399,8 +468,9 @@ export default function Journal() {
       showPageCorners: false,
     });
     pf.loadFromHTML(els);
+    plainBackOfTurningPage(pf);
     finishPastMiddle(pf);
-    allowTurnBack(pf);
+    mirrorTurnBack(pf, book);
     const stopIgnoring = ignoreFingersWhileWriting(pf, host);
     const stopDragging = dragTheWriting(pf, book, {
       enabled: () => isPhone(),

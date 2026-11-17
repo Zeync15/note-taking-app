@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 17 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794848779-7b06). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 17 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794890227-6ccf). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -19,6 +19,7 @@ Each area is one component board that draws every state at every size, chosen by
 | Sign in | `SignIn.dc.html` | `size` | iPad sideways |
 | Library | `Main.dc.html` | `size` | iPad sideways (four notebooks) |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
+| Turning the page | `Turn.dc.html` | `size`, `dir` (next, prev), `frame` (0 to 1, how far through the turn) | iPad sideways, to the next day, part way |
 | Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year) | iPad sideways, week |
 | To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year), `picker` (none, jump), `closing` (none, cover, shrink) | iPad sideways, week |
 | Long term goals | `Goals.dc.html` | `size`, `view` (list, goal, checklist, new) | iPad sideways, the list and the first goal |
@@ -39,6 +40,8 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | Opening the journal, 2 · strap off | `Journal-open-strap-phone` | `Journal-open-strap-ipadV` | `Journal-open-strap-ipadH` |
 | Opening the journal, 3 · cover turning | `Journal-open-cover-phone` | `Journal-open-cover-ipadV` | `Journal-open-cover-ipadH` |
 | Opening the journal, 4 · pages riffling | `Journal-open-riffle-phone` | `Journal-open-riffle-ipadV` | `Journal-open-riffle-ipadH` |
+| Turning the page, to the next day | `Turn-next-phone` | `Turn-next-ipadV` | `Turn` |
+| Turning the page, to the previous day (mirrored) | `Turn-prev-phone` | `Turn-prev-ipadV` | `Turn-prev-ipadH` |
 | Overview, week | `Overview-week-phone` | `Overview-week-ipadV` | `Overview` |
 | Overview, month, quarter, year | `Overview-<range>-phone` | `Overview-<range>-ipadV` | `Overview-<range>-ipadH` |
 | To Do, week | `Todo-week-phone` | `Todo-week-ipadV` | `Todo` |

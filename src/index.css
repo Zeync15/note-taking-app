@@ -218,6 +218,13 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .boards { position: absolute; inset: -10px; border-radius: 14px; background: #2a2c49; box-shadow: var(--board-shadow); }
 .page { position: relative; background: var(--paper); color: var(--ink); overflow: hidden; border-radius: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .page.inside-cover { background: #f4ebc4; }
+/* the curled-up back of a turning page (page-flip's copy of it, marked in Journal.tsx) is plain paper, never the page again */
+.page.page-back { background: var(--paper); }
+.page.page-back > * { visibility: hidden; }
+/* going back: the next-day curl, mirrored (Journal.tsx). While it turns the book is flipped left to right and each page's
+   contents flipped back, so the curl starts at the bottom-left corner and nothing reads backwards */
+.book-el.mirror .stf__block { transform: scaleX(-1); }
+.book-el.mirror .stf__item > * { transform: scaleX(-1); }
 /* page-flip sets display: block on its pages, so the layout lives in an absolute inner box */
 .page-inner { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .page-inner.center { align-items: center; justify-content: center; }
