@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: Opening and closing the overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<!-- Opening the overview (designed 24 November 2026). The pie on the shelf opens into the overview: the overview shows
+     through a circle that starts as the pie and grows until it fills the screen, its pages coming up from 90% to full size,
+     while the pie itself swells and dissolves and the Library sinks back and darkens. 500 ms. Closing is exactly the
+     opening played backwards: the overview shrinks into a circle that lands on the shelf as the pie.
+     From the journal the circle grows out of (and closes back into) the journal's overview button instead.
+     Click the board to play it; the `frame` tweak sets the moment shown. -->
+<div ref="{{rootRef}}" style="position: relative; overflow: hidden; background: {{desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; {{rootSize}}">
+  <!-- where it was opened from: the Library (the pie has left its spot) or a day in the journal -->
+  <div style="position: absolute; inset: 0; {{backStyle}}">
+    <sc-if value="{{fromLibrary}}" hint-placeholder-val="{{true}}">
+      <dc-import name="Main" theme="{{theme}}" size="{{size}}" hide="{{hideKey}}" hint-size="100%,100%"></dc-import>
+    </sc-if>
+    <sc-if value="{{fromJournal}}" hint-placeholder-val="{{false}}">
+      <dc-import name="Journal" theme="{{theme}}" size="{{size}}" view="day" hint-size="100%,100%"></dc-import>
+    </sc-if>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: #000000; {{dimStyle}}"></div>
+
+  <!-- the overview, seen through the growing circle -->
+  <sc-if value="{{showOv}}" hint-placeholder-val="{{true}}">
+    <div style="position: absolute; inset: 0; {{clipStyle}}">
+      <div style="position: absolute; inset: 0; {{ovStyle}}">
+        <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" hint-size="100%,100%"></dc-import>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- the pie, lifted off the shelf: it swells a little and dissolves into the overview -->
+  <sc-if value="{{showPie}}" hint-placeholder-val="{{true}}">
+    <div aria-hidden="true" style="position: absolute; border-radius: 50%; box-shadow: {{pieShadow}}; {{pieStyle}}">
+      <svg viewBox="0 0 200 200" style="display: block; width: 100%; height: 100%">
+        <g stroke="#F7F3EA" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M100 100 L100 2 A98 98 0 0 1 157.60 20.72 Z" fill="#E8453C"></path>
+          <path d="M100 100 L157.60 20.72 A98 98 0 0 1 193.21 69.72 Z" fill="#F58A1F"></path>
+          <path d="M100 100 L193.21 69.72 A98 98 0 0 1 193.21 130.28 Z" fill="#FFC914"></path>
+          <path d="M100 100 L193.21 130.28 A98 98 0 0 1 157.60 179.28 Z" fill="#8DC63F"></path>
+          <path d="M100 100 L157.60 179.28 A98 98 0 0 1 100 198 Z" fill="#1FAE5B"></path>
+          <path d="M100 100 L100 198 A98 98 0 0 1 42.40 179.28 Z" fill="#14B8B0"></path>
+          <path d="M100 100 L42.40 179.28 A98 98 0 0 1 6.79 130.28 Z" fill="#2F86E8"></path>
+          <path d="M100 100 L6.79 130.28 A98 98 0 0 1 6.79 69.72 Z" fill="#5A4FE0"></path>
+          <path d="M100 100 L6.79 69.72 A98 98 0 0 1 42.40 20.72 Z" fill="#A846DB"></path>
+          <path d="M100 100 L42.40 20.72 A98 98 0 0 1 100 2 Z" fill="#EE4592"></path>
+        </g>
+      </svg>
+    </div>
+  </sc-if>
+
+  <!-- in Play the whole board plays the opening, then (clicked again) the closing -->
+  <button type="button" aria-label="{{playLabel}}" onClick="{{play}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: pointer"></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"from":{"editor":"enum","options":["library","journal"],"default":"library"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.35},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // t: how far through the opening (0 the Library, 1 the overview), null = the frame tweak; at: where the pie (or the button) is
+    this.state = { t: null, at: null };
+    this._el = null;
+    this.rootRef = (el) => { this._el = el; };
+  }
+  componentDidMount() { this._m = setTimeout(() => this.measure(0), 120); }
+  componentDidUpdate(prev) {
+    if (prev.size !== this.props.size || prev.from !== this.props.from) { clearTimeout(this._m); this._m = setTimeout(() => this.measure(0), 120); }
+  }
+  componentWillUnmount() { clearTimeout(this._m); cancelAnimationFrame(this._raf); }
+  // Finds the pie on the shelf (or the journal's overview button) on the board itself, so the circle starts exactly on it.
+  measure(tries) {
+    const el = this._el;
+    const sel = this.props.from === 'journal' ? 'a[aria-label$=" overview"]' : '[aria-label="Open Overview"] svg';
+    const hit = el && el.querySelector(sel);
+    if (!hit) { if (tries < 20) this._m = setTimeout(() => this.measure(tries + 1), 150); return; }
+    const r = el.getBoundingClientRect(), h = hit.getBoundingClientRect();
+    const k = this.dims().W / (r.width || 1);
+    this.setState({ at: { x: (h.left - r.left + h.width / 2) * k, y: (h.top - r.top + h.height / 2) * k, r: (h.width / 2) * k } });
+  }
+  dims() {
+    const size = ['phone', 'ipadV', 'ipadH'].indexOf(this.props.size) >= 0 ? this.props.size : 'ipadH';
+    return { size, W: { phone: 402, ipadV: 820, ipadH: 1180 }[size], H: { phone: 874, ipadV: 1180, ipadH: 820 }[size] };
+  }
+  // cubic-bezier easing, as CSS draws it
+  bez(x1, y1, x2, y2, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const cx = (u) => 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u;
+    const cy = (u) => 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u;
+    let lo = 0, hi = 1, u = x;
+    for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; if (cx(u) < x) lo = u; else hi = u; }
+    return cy(u);
+  }
+  renderVals() {
+    const { size, W, H } = this.dims();
+    const theme = this.props.theme === 'light' ? 'light' : 'dark';
+    const journal = this.props.from === 'journal';
+    // until the board has measured itself: where the pie sits on each shelf (or the journal's overview button)
+    const GUESS = journal
+      ? { phone: { x: 222, y: 92, r: 22 }, ipadV: { x: 640, y: 52, r: 22 }, ipadH: { x: 1000, y: 52, r: 22 } }
+      : { phone: { x: 297, y: 274, r: 78 }, ipadV: { x: 575, y: 377, r: 126 }, ipadH: { x: 734, y: 392, r: 114 } };
+    const at = this.state.at || GUESS[size];
+    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.35)));
+    // one curve for all of it, the app's MOVE_EASE (the pad and the journal fly from the shelf on it)
+    const e = this.bez(0.2, 0.8, 0.2, 1, t);
+    // the circle: from the pie to the farthest corner of the screen
+    const far = Math.max(Math.hypot(at.x, at.y), Math.hypot(W - at.x, at.y), Math.hypot(at.x, H - at.y), Math.hypot(W - at.x, H - at.y));
+    const r = at.r + (far - at.r) * e;
+    // the pie dissolves in the first 40% (200 ms), swelling to 130%
+    const pf = Math.min(1, t / 0.4);
+    const pieOp = journal ? 0 : 1 - this.bez(0.4, 0, 0.6, 1, pf);
+    const pieS = 1 + 0.3 * this.bez(0.2, 0.8, 0.2, 1, pf);
+    const origin = 'transform-origin: ' + at.x.toFixed(1) + 'px ' + at.y.toFixed(1) + 'px;';
+
+    const play = () => {
+      if (this._raf) return;
+      const from = this.state.t !== null ? this.state.t : t;
+      const to = from >= 0.5 ? 0 : 1;
+      const start = performance.now(), ms = 500 * Math.abs(to - from) || 500;
+      const tick = (now) => {
+        const k = Math.min(1, (now - start) / ms);
+        this.setState({ t: from + (to - from) * k });
+        this._raf = k < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      this._raf = requestAnimationFrame(tick);
+    };
+
+    return {
+      theme, size, rootRef: this.rootRef, play,
+      range: journal ? 'month' : 'week',
+      fromLibrary: !journal, fromJournal: journal,
+      hideKey: t > 0 ? 'overview' : '',
+      desk: theme === 'light' ? '#ECE9E3' : '#1E1C19',
+      rootSize: 'width: ' + W + 'px; height: ' + H + 'px;',
+      backStyle: origin + ' transform: scale(' + (1 - 0.04 * e).toFixed(4) + ');',
+      dimStyle: 'opacity: ' + (0.35 * e).toFixed(3) + ';',
+      showOv: t > 0,
+      clipStyle: 'clip-path: circle(' + r.toFixed(1) + 'px at ' + at.x.toFixed(1) + 'px ' + at.y.toFixed(1) + 'px);',
+      ovStyle: origin + ' transform: scale(' + (0.9 + 0.1 * e).toFixed(4) + ');',
+      showPie: !journal && t > 0 && pieOp > 0.001,
+      pieShadow: theme === 'light' ? '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' : '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)',
+      pieStyle: 'left: ' + (at.x - at.r).toFixed(1) + 'px; top: ' + (at.y - at.r).toFixed(1) + 'px; width: ' + (2 * at.r).toFixed(1) + 'px; height: ' + (2 * at.r).toFixed(1) + 'px; opacity: ' + pieOp.toFixed(3) + '; transform: scale(' + pieS.toFixed(4) + ');',
+      playLabel: t >= 0.5 ? 'Play closing the overview' : 'Play opening the overview'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 
       <a href="{{overviewHref}}" aria-label="Open Overview" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
         <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
-          <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: {{t.coverShadow}}">
+          <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: {{t.coverShadow}}; {{hideOv}}">
             <svg aria-hidden="true" viewBox="0 0 200 200" style="display: block; width: 100%; height: 100%">
               <g stroke="#F7F3EA" stroke-width="1.5" stroke-linejoin="round">
                 <path d="M100 100 L100 2 A98 98 0 0 1 157.60 20.72 Z" fill="#E8453C"></path>
@@ -96,7 +96,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 
       <!-- Long term goals. Cover: a trail winding up a snow-capped peak at golden hour, edge to edge, no spine. -->
       <a href="{{goalsHref}}" aria-label="Open Long term goals" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
-        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
+        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; {{hideGoals}}">
           <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
           <span style="position: absolute; inset: 0; display: block; border-radius: 14px; overflow: hidden; background: #F6D7AE">
             <svg aria-hidden="true" viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
@@ -120,7 +120,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"hide":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -150,6 +150,9 @@ class Component extends DCLogic {
       shelfBottom: 80,
       journalHref: s.journal, todoHref: s.todo, overviewHref: s.overview, goalsHref: s.goals, signInHref: s.signIn,
       speckles: this.speckles(),
+      // set by the opening boards (OverviewOpen, GoalsOpen): that notebook has left the shelf, so its spot is empty
+      hideOv: this.props.hide === 'overview' ? 'visibility: hidden;' : '',
+      hideGoals: this.props.hide === 'goals' ? 'visibility: hidden;' : '',
       menuOpen: this.state.menu, menuOpenStr: this.state.menu ? 'true' : 'false',
       toggleMenu: () => this.setState({ menu: !this.state.menu })
     };

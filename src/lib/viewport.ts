@@ -33,7 +33,7 @@ export function usePhone() {
 }
 
 /** Library rects of the notebook a screen was opened from, for the shared-element move. */
-export const shelfRects: { journal?: DOMRect; pad?: DOMRect } = {};
+export const shelfRects: { journal?: DOMRect; pad?: DOMRect; overview?: DOMRect; goals?: DOMRect } = {};
 
 /** Transform that draws an element whose box is `to` in the box `from` (origin at the centre of `to`). */
 export function flipTransform(from: DOMRect, to: DOMRect) {

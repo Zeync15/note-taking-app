@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useGo } from '@/lib/nav';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { usePhone, usePortrait } from '@/lib/viewport';
 import { useScrollIndicator } from '@/lib/scroll';
+import { useCoverMove } from '@/lib/shelfMove';
 import type { GoalTopic, NoteItem } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
 import { Check, ChevronDown, Close, Dots, More, Plus, Route } from '@/components/Icons';
@@ -72,6 +73,10 @@ export default function Goals() {
   const selected = goals.find((g) => g.id === id) ?? (both ? goals[0] : undefined);
   const [draft, setDraft] = useState('');
   const cardsRef = useScrollIndicator<HTMLDivElement>('desk');
+  // Opened from the Library, the cover grows and swings open onto this screen; the X plays it backwards.
+  const screenRef = useRef<HTMLDivElement>(null);
+  const cover = useCoverMove(screenRef, !!(useLocation().state as { animate?: boolean } | null)?.animate);
+  const leave = () => cover.close((moved) => navigate('/', moved ? undefined : { back: 'goals' }));
 
   useEffect(() => () => flushAll(), []);
 
@@ -86,7 +91,9 @@ export default function Goals() {
   };
 
   return (
-    <div className={'app goals' + (both ? ' both' : '') + (portrait && !phone ? ' tall' : '')}>
+    <>
+    {cover.layer}
+    <div ref={screenRef} className={'app goals' + (both ? ' both' : '') + (portrait && !phone ? ' tall' : '') + (cover.moving ? ' moving-screen' : '')}>
       <h1 className="sr-only">Long term goals</h1>
       <main className="goals-main">
         {(both || !selected) && (
@@ -94,7 +101,7 @@ export default function Goals() {
             {/* The X closes the notebook. Sideways it sits on the goal beside the list instead, unless there is no goal yet. */}
             {(!both || !selected) && (
               <div className="goal-list-top">
-                <button className="icon-btn" type="button" aria-label="Close long term goals" onClick={() => navigate('/')}>
+                <button className="icon-btn" type="button" aria-label="Close long term goals" onClick={leave}>
                   <Close size={22} strokeWidth={2.2} />
                 </button>
               </div>
@@ -133,12 +140,13 @@ export default function Goals() {
             key={selected.id}
             g={selected}
             onDeleted={() => navigate('/goals')}
-            onClose={() => navigate(both ? '/' : '/goals')}
+            onClose={() => (both ? leave() : navigate('/goals'))}
             closeLabel={both ? 'Close long term goals' : 'Back to your goals'}
           />
         )}
       </main>
     </div>
+    </>
   );
 }
 

@@ -7,11 +7,11 @@ import { shelfRects } from '@/lib/viewport';
 
 export default function Library() {
   const go = useGo();
-  const back = (useLocation().state as { back?: 'journal' | 'pad' } | null)?.back;
+  const back = (useLocation().state as { back?: 'journal' | 'pad' | 'overview' | 'goals' } | null)?.back;
 
   // Remember where the notebook sits so its screen can grow it from here (and shrink it back).
-  const open = (e: MouseEvent<HTMLButtonElement>, which: 'journal' | 'pad', to: string) => {
-    const el = e.currentTarget.querySelector(which === 'journal' ? '.cover' : '.pn.top');
+  const open = (e: MouseEvent<HTMLButtonElement>, which: 'journal' | 'pad' | 'overview' | 'goals', to: string) => {
+    const el = e.currentTarget.querySelector({ journal: '.cover', pad: '.pn.top', overview: '.pie', goals: '.goals-cover' }[which]);
     shelfRects[which] = el?.getBoundingClientRect();
     go(to, { animate: true });
   };
@@ -33,11 +33,11 @@ export default function Library() {
             <LibraryPad />
             <span className="cap">Weekly To Do</span>
           </button>
-          <button className="book book-overview" type="button" aria-label="Open Overview" onClick={() => go('/overview/week')}>
+          <button className="book book-overview" type="button" aria-label="Open Overview" onClick={(e) => open(e, 'overview', '/overview/week')}>
             <LibraryPie />
             <span className="cap">Overview</span>
           </button>
-          <button className="book book-goals" type="button" aria-label="Open Long term goals" onClick={() => go('/goals')}>
+          <button className="book book-goals" type="button" aria-label="Open Long term goals" onClick={(e) => open(e, 'goals', '/goals')}>
             <LibraryGoals />
             <span className="cap">Long term goals</span>
           </button>
