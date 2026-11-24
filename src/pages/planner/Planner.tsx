@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
+import { useGo } from '@/lib/nav';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { startOfToday } from '@/lib/dates';
@@ -31,7 +32,7 @@ function padSquare(pad: HTMLElement, shelf: DOMRect) {
 }
 
 export default function Planner() {
-  const navigate = useNavigate();
+  const navigate = useGo();
   const params = useParams();
   const h: PlanHorizon = HORIZONS.includes(params.horizon as PlanHorizon) ? (params.horizon as PlanHorizon) : 'week';
   useStore(planner);
@@ -106,7 +107,7 @@ export default function Planner() {
     const pad = padRef.current;
     const shelf = shelfRects.pad;
     // Opened without the Library's move (a reload, or Reduce Motion): a short fade instead.
-    if (!pad || !shelf || reducedMotion()) return navigate('/', { state: { back: 'pad' } });
+    if (!pad || !shelf || reducedMotion()) return navigate('/', { back: 'pad' });
     closing.current = true;
     peeling.current = true;
     flushSync(() => setPhoto(true));
@@ -237,7 +238,7 @@ export default function Planner() {
   const switchHorizon = (k: PlanHorizon) => {
     if (peeling.current || k === h) return;
     setSheet(false);
-    navigate('/todo/' + k, { replace: true });
+    navigate('/todo/' + k);
   };
 
   // The note's own head carries the jump list and, at every size, an X back to the Library (no ‹ ›: a swipe peels).

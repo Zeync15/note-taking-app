@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
+import { useGo } from '@/lib/nav';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { DAY0, MONTHS, dayAt, dayIndex, journalLastDay, journalToday, parseYmd, ymd } from '@/lib/dates';
 import { reducedMotion } from '@/lib/assets';
@@ -371,7 +372,7 @@ function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
 }
 
 export default function Journal() {
-  const navigate = useNavigate();
+  const navigate = useGo();
   const location = useLocation();
   const [params] = useSearchParams();
   const phone = usePhone(); // a phone has no Apple Pencil, so it shows no Pencil tools
@@ -587,7 +588,7 @@ export default function Journal() {
     left: <>{!phone && <InkToolbar fallbackDay={ymd(curDay)} />}</>,
     right: (
       <>
-        <button className="icon-btn" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`)} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
+        <button className="icon-btn" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`, { from: 'journal', day: ymd(curDay) })} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
           <BarChart />
         </button>
         <Popover trigger={<Calendar />} label="Go to date">
@@ -657,7 +658,7 @@ export default function Journal() {
               }}
               onLift={() => setHostHidden(true)}
               onOpened={() => setScene(null)}
-              onClosed={(flown) => navigate('/', flown ? undefined : { state: { back: 'journal' } })}
+              onClosed={(flown) => navigate('/', flown ? undefined : { back: 'journal' })}
             />
           </div>
         )}

@@ -22,7 +22,7 @@ Two switches in `src/lib/viewport.ts` choose the layout, both from the available
 
 Every tap target is at least 44 × 44 at every size.
 
-**No back buttons.** No screen has one (decided 16 November 2026): the system's own back, an edge swipe on the iPad and iPhone or the browser's back on a desktop, returns to where a screen was opened from. The app always opens on the Library, so there is always somewhere to go back to.
+**No back buttons, and no system back** (decided 24 November 2026; the canvas note "No back swipe"). The app never stacks screens: every move replaces the screen on show (`useGo` in `src/lib/nav.ts`), so the history never grows past one entry and the left-edge back swipe on the iPad and iPhone does nothing, like Instagram once you reach its camera. That also stops the blur iOS leaves at the top after a back swipe that is started and cancelled. Every screen has its own way out instead, a plain X at the top right (44, no background): the journal and the To Do close to the Library; the overview closes to where it was opened from (the Library, or that day in the journal); the goals list closes to the Library; one goal on the iPhone and iPad upright goes back to the list; on the iPad sideways the X on the goal closes to the Library. On a desktop the browser's back leaves the app. Signing in with Google leaves the app and comes back, which can leave one page behind until the app is next opened.
 
 **No desktop scrollbars.** A scroll area shows a thin iOS-style indicator instead: 3 wide and rounded, 3 in from its right edge, as long as the visible share of the content (at least 36), shown while scrolling and fading 0.9 s after (`src/lib/scroll.ts`). It is dark on paper and notes, and follows the light or dark chrome on the desk and in sheets.
 
@@ -79,15 +79,17 @@ Both open as a popover hanging below their button, right-aligned to it, and neve
 
 ## Overview
 
-Path `/overview/week`, `month`, `quarter` or `year`. Overview is its own notebook on the Library, and the journal's overview button (top row) opens it too. There is no title bar and no back button (the system's back returns to where it was opened from): the top of the screen is the controls row, 60 tall: ‹ period › and the Week / Month / Quarter / Year switch. Then two pages, Mood and Habits, each with its own yellow band.
+Path `/overview/week`, `month`, `quarter` or `year`. Overview is its own notebook on the Library, and the journal's overview button (top row) opens it too. There is no title bar and no back button: the top of the screen is the controls row, 60 tall: ‹ period ›, the Week / Month / Quarter / Year switch and a plain X at the top right, which goes back to where Overview was opened from (the Library, or that day in the journal). Then two pages, Mood and Habits, each with its own yellow band.
 
 | Size | Controls row | Pages |
 |---|---|---|
-| iPhone upright | Period centred on its own row; the switch on the row below, full width, its four buttons sharing the width equally. | Stacked, full width. The whole screen scrolls. |
-| iPad upright | Period left, switch right. | Stacked, full width. |
-| iPad sideways | Period centred, switch right. | Side by side, up to 1160 wide in total. Each page scrolls if it needs to. |
+| iPhone upright | Period centred on its own row, the X at that row's right end; the switch on the row below, full width, its four buttons sharing the width equally. The column right of the period is never narrower than the X, so a long week title ("28 Sep – 4 Oct 2026") sits a little left of centre rather than run into it. | Stacked, full width. The whole screen scrolls. |
+| iPad upright | Period left; the switch right, then the X, 12 apart. | Stacked, full width. |
+| iPad sideways | Period centred; the switch right, then the X, 12 apart. | Side by side, up to 1160 wide in total. Each page scrolls if it needs to. |
 
 The switch is a segmented control: four buttons 44 tall in a rounded, tinted track, with the current period on a raised pill (white in light mode, a lighter brown in dark mode). On the iPhone upright it cannot sit beside the period, which is why it takes its own row.
+
+**Swiping between periods** (decided 24 November 2026; canvas boards "Overview, swiping to another month"). At every size and on every range, a finger swiped sideways across the pages moves one period, the same as ‹ ›: right for the one before, left for the one after. The pages follow the finger and the neighbouring period's pages slide in beside them, one screen width away, so the two sit 32 apart; the controls row stays put and its title changes once the swipe lands. Let go past a quarter of the width, or flick, and it slides the rest of the way (300 ms); otherwise it springs back. Before the first period (the one holding 1 October 2026) and after the current one there is nothing beside the pages: they stretch a third as far and spring back. Only a mostly sideways swipe counts, so up and down still scrolls; the Apple Pencil never swipes; a swipe never opens a day, a tap still does. ‹ › play the same slide. With Reduce Motion on, the pages do not follow the finger and letting go fades to the next period.
 
 The Week view's Habits page is a grid of day dots, one row per habit, and every dot is a button 44 tall that opens its day:
 
@@ -100,7 +102,7 @@ On the iPhone the Mood page's seven day columns also sit with no gap, for the sa
 
 ## To Do
 
-Path `/todo/week`, `month`, `quarter` or `year` (Long term goals are their own notebook). There is no top bar: no title and no "Saved" notice. A plain X on the note goes back to the Library at every size, playing the opening backwards (the canvas boards "Closing the To Do" show it); the system's back does too. One sticky note fills the screen from just under the status bar, and a bar of the four horizons sits at the bottom of the screen.
+Path `/todo/week`, `month`, `quarter` or `year` (Long term goals are their own notebook). There is no top bar: no title and no "Saved" notice. A plain X on the note goes back to the Library at every size, playing the opening backwards (the canvas boards "Closing the To Do" show it). One sticky note fills the screen from just under the status bar, and a bar of the four horizons sits at the bottom of the screen.
 
 The note, top to bottom: a coloured strip; the head (title with ▾, then the X at the top right (no ‹ › at any size: a swipe peels to the next or previous period), then a row with the dates, the "This week" tag and "3 of 9 done"); the list, which scrolls; and the add box, pinned to the bottom of the note.
 
@@ -119,7 +121,7 @@ On the iPhone the note's title opens a sheet that slides up from the bottom: ful
 
 ## Long term goals
 
-Path `/goals` for the list, `/goals/<goal id>` for one goal. There is no title bar and no back button: the system's back returns from a goal to the list, and from the list to the Library.
+Path `/goals` for the list, `/goals/<goal id>` for one goal. There is no title bar and no back button. On the iPhone and iPad upright the list has a plain X at its top right, above the cards, closing to the Library, and one goal has an X after the ⋯ on its band, going back to the list. On the iPad sideways, where both show, the X on the goal closes to the Library (with no goal yet, the list shows the X instead).
 
 | Size | Layout |
 |---|---|

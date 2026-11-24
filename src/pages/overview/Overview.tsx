@@ -1,9 +1,10 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
+import { useLocation, useParams, useSearchParams } from 'react-router';
+import { useGo } from '@/lib/nav';
 import { journal, useStore } from '@/lib/stores';
 import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
-import { MOODS, NOT_LOGGED_COLOR, iconSrc } from '@/lib/assets';
-import { Check, ChevronLeft, ChevronRight } from '@/components/Icons';
+import { MOODS, NOT_LOGGED_COLOR, iconSrc, reducedMotion } from '@/lib/assets';
+import { Check, ChevronLeft, ChevronRight, Close } from '@/components/Icons';
 import { usePortrait } from '@/lib/viewport';
 import { useScrollIndicator } from '@/lib/scroll';
 import { daysIn, habitStats, habitsFor, moodMix, rangeBounds, shiftAnchor, topMood, type DayInfo, type Range } from './stats';
@@ -13,10 +14,21 @@ const RANGE_LABEL: Record<Range, string> = { week: 'Week', month: 'Month', quart
 const MIX_LABELS = [...MOODS.map((m) => m.label), 'Not logged'];
 const MIX_COLORS = [...MOODS.map((m) => m.color), NOT_LOGGED_COLOR];
 const pct = (n: number) => Math.round(n * 100) + '%';
+/** Swiping between periods (design canvas, "Overview, swiping to another month"). */
+const SLIDE_MS = 300;
+const SLIDE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+/**
+ * The pages mid-swipe: `x` px the current period has moved, `dir` the period beside it
+ * (-1 the one before, on the left; +1 the one after, on the right), `w` the stage's width.
+ */
+type Slide = { x: number; dir: -1 | 1; w: number; anim: boolean };
 
 export default function Overview() {
   useStore(journal);
-  const navigate = useNavigate();
+  const navigate = useGo();
+  // Where Overview was opened from, kept as the period changes: the journal (and its day) or the Library.
+  const origin = useLocation().state as { from?: 'journal'; day?: string } | null;
   const params = useParams();
   const [search] = useSearchParams();
   const range: Range = RANGES.includes(params.range as Range) ? (params.range as Range) : 'month';
@@ -30,9 +42,141 @@ export default function Overview() {
   const portrait = usePortrait();
   // upright, the whole stage scrolls over the desk; sideways each page body scrolls on its paper
   const stageRef = useScrollIndicator<HTMLDivElement>('desk');
-  const days = daysIn(from, to, today);
-  const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, { replace: true });
+  const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, origin);
   const openDay = (d: DayInfo) => d.state === 'past' && navigate(`/journal?day=${d.key}`);
+  // The X: back to that day in the journal, or to the Library
+  const close = () => (origin?.from === 'journal' && origin.day ? navigate(`/journal?day=${origin.day}`) : navigate('/'));
+  const canGo = (dir: -1 | 1) => (dir < 0 ? !atStart : !atEnd);
+
+  // ─── swiping between periods ───
+  const [slide, setSlide] = useState<Slide | null>(null);
+  // bumped to replay the short fade that stands in for the slide under Reduce Motion
+  const [fade, setFade] = useState(0);
+  const busy = useRef(false); // a slide is playing
+  const tracking = useRef(false); // a finger is down on the stage
+  const dragged = useRef(false); // the last press became a swipe, so it is not a tap on a day
+  const timer = useRef(0);
+  const frame = useRef(0);
+  // leaving the overview mid-slide cancels the slide, so it never lands on a period after the screen has gone
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
+  const stageW = () => stageRef.current?.clientWidth || window.innerWidth;
+
+  /** Land on the period before (-1) or after (+1), with no movement. */
+  const land = (dir: -1 | 1) => go(range, shiftAnchor(range, anchor, dir));
+
+  /** Let go: slide the rest of the way and land on the neighbour, or spring back. */
+  const settle = (dir: -1 | 1, ok: boolean, w: number) => {
+    busy.current = true;
+    setSlide({ x: ok ? -dir * w : 0, dir, w, anim: true });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      if (ok) land(dir);
+      setSlide(null);
+      busy.current = false;
+    }, SLIDE_MS);
+  };
+
+  /** ‹ › play the same slide as a swipe. */
+  const step = (n: -1 | 1) => {
+    if (busy.current || tracking.current || !canGo(n)) return;
+    if (reducedMotion()) {
+      land(n);
+      setFade((f) => f + 1);
+      return;
+    }
+    const w = stageW();
+    busy.current = true;
+    // put the neighbour just off the edge, let it paint there, then slide
+    setSlide({ x: -n, dir: n, w, anim: false });
+    frame.current = requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => settle(n, true, w));
+    });
+  };
+
+  // A finger (or a mouse) swiped sideways moves one period; the Apple Pencil never does. Up and down stays a scroll.
+  function onPointerDown(e: RPointerEvent<HTMLDivElement>) {
+    if (busy.current || tracking.current || e.pointerType === 'pen' || e.button > 0) return;
+    const el = e.currentTarget;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const pid = e.pointerId;
+    const w = stageW();
+    const reduce = reducedMotion();
+    let dx = 0;
+    let active = false;
+    let lastX = sx;
+    let lastT = performance.now();
+    let v = 0;
+    tracking.current = true;
+    dragged.current = false;
+    const stop = () => {
+      tracking.current = false;
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+    };
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return;
+      dx = ev.clientX - sx;
+      const dy = ev.clientY - sy;
+      if (!active) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        // mostly up or down: a scroll, left to the browser
+        if (Math.abs(dx) <= Math.abs(dy) * 1.2) return stop();
+        active = true;
+        dragged.current = true;
+        try {
+          el.setPointerCapture(pid);
+        } catch {
+          /* best effort */
+        }
+      }
+      ev.preventDefault();
+      const now = performance.now();
+      v = (ev.clientX - lastX) / Math.max(1, now - lastT);
+      lastX = ev.clientX;
+      lastT = now;
+      if (reduce) return; // with Reduce Motion the pages do not follow the finger
+      const dir = dx > 0 ? -1 : 1;
+      // past the first or the current period there is nothing beside the pages: they stretch a third as far
+      setSlide({ x: canGo(dir) ? dx : dx / 3, dir, w, anim: false });
+    };
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return;
+      stop();
+      if (!active) return;
+      const dir = dx > 0 ? -1 : 1;
+      // past a quarter of the width, or a quick flick the same way, it goes on; otherwise it springs back
+      const flick = Math.abs(v) > 0.5 && Math.sign(v) === Math.sign(dx);
+      const ok = ev.type === 'pointerup' && canGo(dir) && (Math.abs(dx) > w / 4 || flick);
+      if (reduce) {
+        if (ok) {
+          land(dir);
+          setFade((f) => f + 1);
+        }
+        return;
+      }
+      settle(dir, ok, w);
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+  // a swipe never counts as a tap on a day
+  const onClickCapture = (e: RMouseEvent) => {
+    if (!dragged.current) return;
+    dragged.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const moveStyle = (x: number): CSSProperties => ({ transform: `translateX(${x}px)`, transition: slide?.anim ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}` : 'none' });
+  const showNb = !!slide && canGo(slide.dir);
 
   const title =
     range === 'week'
@@ -45,15 +189,10 @@ export default function Overview() {
           ? `Q${Math.floor(from.getMonth() / 3) + 1} ${from.getFullYear()}`
           : String(from.getFullYear());
 
-  const step = (n: number) => {
-    if (n < 0 ? atStart : atEnd) return;
-    go(range, shiftAnchor(range, anchor, n));
-  };
-
-  const props = { days, today, openDay, from };
   return (
     <div className={'app overview' + (portrait ? ' portrait' : '')}>
-      {/* One top row: ‹ period › and the switch. No back button: the system's back returns to the Library or the journal. */}
+      {/* One top row: ‹ period ›, the switch and a plain X at the top right (on the iPhone the switch takes the row below).
+          There is no system back (the app never stacks screens), so the X is the way out. */}
       <h1 className="sr-only">Overview</h1>
       <div className="ov-controls">
         <div className="ov-period">
@@ -74,20 +213,38 @@ export default function Overview() {
             ))}
           </div>
         </nav>
+        <button className="icon-btn ov-close" type="button" aria-label="Close the overview" onClick={close}>
+          <Close size={22} strokeWidth={2.2} />
+        </button>
       </div>
-      <div className="ov-stage" ref={stageRef}>
-        <div className="ov-spread">
-          <Page title="Mood">
-            {range === 'week' && <WeekMood {...props} />}
-            {range === 'month' && <MonthMood {...props} />}
-            {range === 'quarter' && <QuarterMood {...props} />}
-            {range === 'year' && <YearMood {...props} />}
-          </Page>
-          <Page title="Habits">
-            <HabitsPage range={range} {...props} />
-          </Page>
-        </div>
+      {/* The pages follow a sideways swipe and the neighbouring period slides in beside them; the top row stays put. */}
+      <div className="ov-stage" ref={stageRef} onPointerDown={onPointerDown} onClickCapture={onClickCapture}>
+        <Spread key={fade} className={fade ? ' ov-fade' : ''} style={slide ? moveStyle(slide.x) : undefined} range={range} anchor={anchor} today={today} openDay={openDay} />
+        {showNb && slide && (
+          <div className="ov-nb" aria-hidden="true" inert style={moveStyle(slide.dir < 0 ? slide.x - slide.w : slide.x + slide.w)}>
+            <Spread range={range} anchor={shiftAnchor(range, anchor, slide.dir)} today={today} openDay={openDay} />
+          </div>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** One period's pages: Mood and Habits, side by side sideways and stacked upright. */
+function Spread({ range, anchor, today, openDay, className = '', style }: { range: Range; anchor: Date; today: Date; openDay: (d: DayInfo) => void; className?: string; style?: CSSProperties }) {
+  const [from, to] = rangeBounds(range, anchor);
+  const props = { days: daysIn(from, to, today), today, openDay, from };
+  return (
+    <div className={'ov-spread' + className} style={style}>
+      <Page title="Mood">
+        {range === 'week' && <WeekMood {...props} />}
+        {range === 'month' && <MonthMood {...props} />}
+        {range === 'quarter' && <QuarterMood {...props} />}
+        {range === 'year' && <YearMood {...props} />}
+      </Page>
+      <Page title="Habits">
+        <HabitsPage range={range} {...props} />
+      </Page>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 17 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1794890227-6ccf). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 24 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1795499237-9688). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -20,7 +20,8 @@ Each area is one component board that draws every state at every size, chosen by
 | Library | `Main.dc.html` | `size` | iPad sideways (four notebooks) |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
 | Turning the page | `Turn.dc.html` | `size`, `dir` (next, prev), `frame` (0 to 1, how far through the turn) | iPad sideways, to the next day, part way |
-| Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year) | iPad sideways, week |
+| Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year); `offset`, `slide`, `bare`, `onPrev`, `onNext` (set by `OverviewSwipe`) | iPad sideways, week |
+| Swiping between periods | `OverviewSwipe.dc.html` (mounts `Overview` twice: the current period and the one sliding in) | `size`, `range`, `drag` (-1 to 1, how far the finger has moved; positive is to the right, towards the period before) | iPad sideways, month, part way to October |
 | To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year), `picker` (none, jump), `closing` (none, cover, shrink) | iPad sideways, week |
 | Long term goals | `Goals.dc.html` | `size`, `view` (list, goal, checklist, new) | iPad sideways, the list and the first goal |
 
@@ -44,6 +45,7 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | Turning the page, to the previous day (mirrored) | `Turn-prev-phone` | `Turn-prev-ipadV` | `Turn-prev-ipadH` |
 | Overview, week | `Overview-week-phone` | `Overview-week-ipadV` | `Overview` |
 | Overview, month, quarter, year | `Overview-<range>-phone` | `Overview-<range>-ipadV` | `Overview-<range>-ipadH` |
+| Overview, swiping to another month | `Overview-swipe-phone` | `Overview-swipe-ipadV` | `OverviewSwipe` |
 | To Do, week | `Todo-week-phone` | `Todo-week-ipadV` | `Todo` |
 | To Do, month, quarter, year | `Todo-<horizon>-phone` | `Todo-<horizon>-ipadV` | `Todo-<horizon>-ipadH` |
 | To Do, jump to a week | `Todo-jump-week-phone` | `Todo-jump-week-ipadV` | `Todo-jump-week-ipadH` |

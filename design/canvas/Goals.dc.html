@@ -16,7 +16,9 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
 <div style="position: relative; overflow: hidden; width: {{z.W}}px; height: {{z.H}}px; box-sizing: border-box; padding-top: {{z.top}}px; padding-bottom: {{z.bot}}px; background: {{T.desk}}; color: {{T.ink}}; font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column">
-  <!-- no top bar and no back button: the system's own back (edge swipe, or the browser's back) returns to the Library, or from a goal to the list -->
+  <!-- no top bar and no system back (24 November 2026: the app never stacks screens, so the left-edge swipe does nothing).
+       A plain X at the top right instead: on the list it closes to the Library; on one goal (iPhone, iPad upright) it goes back to the list;
+       on the iPad sideways, where the list and the goal show together, the X on the goal closes to the Library. -->
   <h1 style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Long term goals</h1>
 
   <main style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; gap: 24px; padding: {{z.pad}}">
@@ -24,6 +26,14 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
     <!-- ═══ the goals: one card per goal, as many as you like; the box below starts a new one ═══ -->
     <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
       <section aria-label="Your goals" style="position: relative; flex: {{listFlex}}; width: {{listW}}; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px">
+        <!-- iPhone and iPad upright: the X closes the notebook to the Library (sideways it sits on the goal instead) -->
+        <sc-if value="{{listX}}" hint-placeholder-val="{{ true }}">
+          <div style="flex-shrink: 0; display: flex; justify-content: flex-end; margin: -6px -8px -8px 0">
+            <a href="{{libraryHref}}" aria-label="Close long term goals" style="width: 44px; height: 44px; color: {{T.ink}}; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </a>
+          </div>
+        </sc-if>
         <div aria-hidden="true" style="position: absolute; z-index: 5; right: {{sc.list.right}}px; top: {{sc.list.top}}px; width: 3px; height: {{sc.list.h}}px; border-radius: 2px; background: {{sc.list.c}}; opacity: {{sc.list.op}}; transition: opacity 0.35s ease; pointer-events: none"></div>
         <div class="ios-scroll" onScroll="{{sc.list.on}}" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{cardCols}}; gap: 14px; align-content: start; padding: 4px">
           <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
@@ -82,6 +92,17 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
                 </div>
               </sc-if>
             </div>
+            <!-- the X: back to the list on the iPhone and iPad upright; on the iPad sideways it closes the notebook to the Library -->
+            <sc-if value="{{goalBack}}" hint-placeholder-val="{{ true }}">
+              <button type="button" aria-label="Back to your goals" onClick="{{backToList}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: #3B2E22; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+            </sc-if>
+            <sc-if value="{{goalClose}}" hint-placeholder-val="{{ false }}">
+              <a href="{{libraryHref}}" aria-label="Close long term goals" style="flex-shrink: 0; width: 44px; height: 44px; color: #3B2E22; display: flex; align-items: center; justify-content: center; text-decoration: none">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </a>
+            </sc-if>
           </div>
           <span style="font-size: {{z.subSize}}px; color: #6B5A4E">{{g.sub}}</span>
           <!-- steps only: the trail, larger; the flag turns red when the last step is done -->
@@ -352,6 +373,9 @@ class Component extends DCLogic {
 
     return {
       z, T, showList, showGoal, cards, g,
+      listX: !both, goalBack: !both, goalClose: both,
+      libraryHref: both ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
+      backToList: () => this.setState({ open: false, menu: false, draftStep: '' }),
       listFlex: both ? '0 0 auto' : '1',
       listW: both ? '360px' : 'auto',
       cardCols: size === 'ipadV' ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',

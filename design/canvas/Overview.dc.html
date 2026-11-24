@@ -15,12 +15,12 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 .ios-scroll{scrollbar-width:none}.ios-scroll::-webkit-scrollbar{display:none}
 </style>
 </helmet>
-<div style="position: relative; box-sizing: border-box; overflow: hidden; background: {{th.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; line-height: 1.5; color: {{th.ink}}; display: flex; flex-direction: column; {{rootSize}}">
+<div style="position: relative; box-sizing: border-box; overflow: hidden; background: {{deskBg}}; font-family: 'Instrument Sans', system-ui, sans-serif; line-height: 1.5; color: {{th.ink}}; display: flex; flex-direction: column; {{rootSize}} {{bareStyle}}">
 
-  <!-- one top bar: ‹ period › and the Week / Month / Quarter / Year switch; on the iPhone the switch takes the row below.
-       No back button: the system's own back (edge swipe on the iPad and iPhone, the browser's back on a desktop)
-       returns to wherever Overview was opened from. -->
-  <header style="flex-shrink: 0; min-height: 60px; box-sizing: border-box; padding: 4px 16px 0; display: grid; grid-template-columns: {{ctrlCols}}; align-items: center; column-gap: 12px; row-gap: 6px">
+  <!-- one top bar: ‹ period ›, the Week / Month / Quarter / Year switch and a plain X at the top right; on the iPhone the switch takes the row below.
+       There is no system back (24 November 2026: the app never stacks screens, so the left-edge swipe does nothing):
+       the X goes back to wherever Overview was opened from, the Library or that day in the journal. -->
+  <header style="flex-shrink: 0; min-height: 60px; box-sizing: border-box; padding: 4px 16px 0; display: grid; grid-template-columns: {{ctrlCols}}; align-items: center; column-gap: 12px; row-gap: 6px; {{headStyle}}">
     <h1 style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Overview</h1>
     <div style="grid-column: {{periodCol}}; grid-row: 1; display: flex; align-items: center; justify-content: center; gap: 4px">
       <button type="button" aria-label="{{prevLabel}}" aria-disabled="{{prevDisabled}}" onClick="{{prev}}" style="width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: {{th.ink}}; padding: 0; display: inline-flex; align-items: center; justify-content: center; {{prevStyle}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button>
@@ -35,12 +35,15 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
         <a href="{{hrefYear}}" role="tab" aria-selected="{{selYear}}" style="{{tabYear}}">Year</a>
       </div>
     </nav>
+    <a href="{{closeHref}}" aria-label="Close the overview" style="grid-column: {{xCol}}; grid-row: 1; justify-self: end; width: 44px; height: 44px; border-radius: 22px; color: {{th.ink}}; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </a>
   </header>
 
   <!-- the pages: side by side sideways, stacked upright (the stage scrolls) -->
   <!-- iOS-style scroll indicators (no desktop scrollbars): thin, rounded, shown while scrolling, fading out after -->
   <div aria-hidden="true" style="position: absolute; z-index: 5; right: {{sc.stage.right}}px; top: {{sc.stage.top}}px; width: 3px; height: {{sc.stage.h}}px; border-radius: 2px; background: {{sc.stage.c}}; opacity: {{sc.stage.op}}; transition: opacity 0.35s ease; pointer-events: none"></div>
-  <main class="ios-scroll" onScroll="{{sc.stage.on}}" style="flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; {{stageStyle}}">
+  <main class="ios-scroll" onScroll="{{sc.stage.on}}" style="flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; {{stageStyle}} {{slideStyle}}">
     <div style="width: 100%; max-width: 1160px; display: grid; border-radius: 4px; {{spreadStyle}}">
 
       <!-- ═══ Mood page ═══ -->
@@ -354,7 +357,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"offset":{"editor":null},"slide":{"editor":null},"ease":{"editor":null},"bare":{"editor":null},"onPrev":{"editor":null},"onNext":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -469,9 +472,16 @@ class Component extends DCLogic {
     };
     const mixAriaOf = (mix) => mix.map((n, i) => (i < 5 ? M[i].name : 'Not logged') + ' ' + n).join(', ');
 
+    // Set by the swiping board (OverviewSwipe): `offset` periods from the default one, `slide` px the pages are moved
+    // sideways (the top row stays put), `bare` for the neighbour period's copy (no top row, no desk), and
+    // onPrev / onNext so ‹ › play the same slide as a swipe.
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const shift = Math.round(Number(this.props.offset) || 0);
+    const onPrev = typeof this.props.onPrev === 'function' ? this.props.onPrev : null;
+    const onNext = typeof this.props.onNext === 'function' ? this.props.onNext : null;
     let from, to, periodTitle, atStart, atEnd, prev, next;
     if (range === 'week') {
-      const wk = this.state.wk;
+      const wk = clamp(this.state.wk + shift, -6, 1);
       from = new Date(2026, 10, 9 + 7 * wk); to = new Date(2026, 10, 15 + 7 * wk);
       periodTitle = from.getMonth() === to.getMonth()
         ? from.getDate() + ' – ' + to.getDate() + ' ' + MON[to.getMonth()] + ' ' + to.getFullYear()
@@ -479,7 +489,7 @@ class Component extends DCLogic {
       prev = () => { if (this.state.wk > -6) this.setState({ wk: this.state.wk - 1 }); };
       next = () => { if (this.state.wk < 1) this.setState({ wk: this.state.wk + 1 }); };
     } else if (range === 'month') {
-      const m = 10 + this.state.mo;
+      const m = 10 + clamp(this.state.mo + shift, -1, 0);
       from = new Date(2026, m, 1); to = new Date(2026, m + 1, 0);
       periodTitle = MONTHS[m] + ' 2026';
       prev = () => { if (this.state.mo > -1) this.setState({ mo: -1 }); };
@@ -493,6 +503,8 @@ class Component extends DCLogic {
       periodTitle = '2026';
       prev = () => {}; next = () => {};
     }
+    if (onPrev) prev = onPrev;
+    if (onNext) next = onNext;
     atStart = from <= START; atEnd = to >= TODAY;
     const all = daysIn(from, to);
     const past = all.filter((d) => d.state === 'past');
@@ -632,15 +644,24 @@ class Component extends DCLogic {
     const onDesk = (this.props.theme ?? 'dark') === 'light' ? 'rgba(0,0,0,0.38)' : 'rgba(255,255,255,0.45)';
     return {
       th: T,
+      deskBg: this.props.bare ? 'transparent' : T.desk,
+      bareStyle: this.props.bare ? 'pointer-events: none;' : '',
+      headStyle: this.props.bare ? 'visibility: hidden;' : '',
+      slideStyle: 'transform: translateX(' + (Number(this.props.slide) || 0) + 'px); transition: ' + (this.props.ease || 'none') + ';',
       sc: { stage: this.ind('stage', onDesk), mood: this.ind('mood', onPaper), habits: this.ind('habits', onPaper) },
       rootSize: 'width: ' + SZ[0] + 'px; height: ' + SZ[1] + 'px; padding-top: ' + SZ[2] + 'px; padding-bottom: ' + SZ[3] + 'px;',
       journalHref: size === 'ipadH' ? 'Journal.dc.html' : 'Journal-day-' + size + '.dc.html',
       // the top bar's columns. Sideways the period is centred on the screen and the switch sits right;
       // on the iPad upright the period sits left (centred, it would run into the switch); on the iPhone it is centred and the switch drops below.
-      ctrlCols: size === 'ipadV' ? 'auto 1fr' : '1fr auto 1fr',
+      // The X sits at the right end of the first row at every size: after the switch on the iPad (which moves in by the X's
+      // 44 and a 12 gap), and on the iPhone at the right of the period row, whose right column never gets narrower than the X
+      // (a long week title such as "28 Sep – 4 Oct 2026" nudges the period a little left of centre rather than run into it).
+      ctrlCols: size === 'ipadV' ? 'auto 1fr' : phone ? 'minmax(0, 1fr) auto minmax(44px, 1fr)' : '1fr auto 1fr',
       periodCol: size === 'ipadV' ? 1 : 2,
+      xCol: size === 'ipadV' ? 2 : 3,
+      closeHref: size === 'ipadH' ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
       titleStyle: size === 'ipadH' ? 'min-width: 180px;' : 'min-width: 0; padding: 0 4px;',
-      navStyle: phone ? 'grid-column: 1 / -1; grid-row: 2;' : 'grid-column: ' + (size === 'ipadV' ? 2 : 3) + '; grid-row: 1; justify-self: end;',
+      navStyle: phone ? 'grid-column: 1 / -1; grid-row: 2;' : 'grid-column: ' + (size === 'ipadV' ? 2 : 3) + '; grid-row: 1; justify-self: end; margin-right: 56px;',
       trackStyle: phone ? 'flex: 1;' : '',
       hrefWeek: ovHref('week'), hrefMonth: ovHref('month'), hrefQuarter: ovHref('quarter'), hrefYear: ovHref('year'),
       selWeek: String(range === 'week'), selMonth: String(range === 'month'), selQuarter: String(range === 'quarter'), selYear: String(range === 'year'),

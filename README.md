@@ -48,6 +48,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | `src/lib/api.ts` | The data layer. Pages never call supabase-js; every read and write goes through here, to Supabase or to IndexedDB (`src/lib/idb.ts`) in local mode. |
 | `src/lib/stores.ts` | In-memory journal and planner stores the screens read. Changes apply at once and are saved through `src/lib/save.ts`, which debounces per day, note or item (about 1.2 s), saves anything waiting when a screen closes, and retries failed writes when the device comes back online. |
 | `src/lib/scroll.ts` | The iOS-style scroll indicator every scroll area uses in place of the browser's scrollbar. |
+| `src/lib/nav.ts` | `useGo`, the only way screens move to another screen. It always replaces the current one, never stacking it. |
 | `src/pages/journal/` | The book. `Journal.tsx` drives `page-flip` (StPageFlip 2.0.7, vanilla) and renders each page into it with React portals; `BookScene.tsx` is the closed book (the same size as the open page) and the opening and closing sequences; `InkCanvas.tsx` and `ink.ts` are Pencil ink with `perfect-freehand`. |
 | `src/pages/planner/` | The sticky-note planner: periods, the Keep-style checklist, peel gesture, index tabs and pickers. |
 | `src/pages/goals/` | Long term goals (`/goals`, `/goals/<id>`): the list of goals and one goal, as a checklist or a path of steps. Goals are `goal_topics` rows; their items live on the `l-<goal id>` note. |
@@ -63,6 +64,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 - **Ink format.** `journal_days.strokes` is an array of `{ tool: 'pen' | 'hl', color, points: [[x, y, pressure], ...] }`, with x running 0 to 2 across the page's full width and y in the same units (half the page width), so pages redraw at any size and ink never re-wraps. Bare `[[x, y, p], ...]` arrays from the spec are read as navy pen strokes.
 - **Ordering.** Checklist items use a fractional `sort`, so a reorder updates one row.
 - **Reduced motion.** With `prefers-reduced-motion`, the book opens and closes with a short fade and the peel becomes a fade.
+- **No system back.** Screens never stack (`useGo`), so the history stays one entry long and the iOS left-edge back swipe does nothing, which also avoids the blur iOS leaves at the top after a cancelled back swipe. Every screen leaves through its own X at the top right. Don't use `useNavigate` directly.
 
 ## UI audit
 
