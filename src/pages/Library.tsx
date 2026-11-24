@@ -1,18 +1,19 @@
 import type { MouseEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
 import { LibraryGoals, LibraryJournal, LibraryPad, LibraryPie } from '@/components/Covers';
 import { SettingsMenu } from '@/components/SettingsMenu';
+import { useGo } from '@/lib/nav';
 import { shelfRects } from '@/lib/viewport';
 
 export default function Library() {
-  const navigate = useNavigate();
+  const go = useGo();
   const back = (useLocation().state as { back?: 'journal' | 'pad' } | null)?.back;
 
   // Remember where the notebook sits so its screen can grow it from here (and shrink it back).
   const open = (e: MouseEvent<HTMLButtonElement>, which: 'journal' | 'pad', to: string) => {
     const el = e.currentTarget.querySelector(which === 'journal' ? '.cover' : '.pn.top');
     shelfRects[which] = el?.getBoundingClientRect();
-    navigate(to, { state: { animate: true } });
+    go(to, { animate: true });
   };
 
   // A grid made for four notebooks: one row of four sideways, two by two upright.
@@ -32,11 +33,11 @@ export default function Library() {
             <LibraryPad />
             <span className="cap">Weekly To Do</span>
           </button>
-          <button className="book book-overview" type="button" aria-label="Open Overview" onClick={() => navigate('/overview/week')}>
+          <button className="book book-overview" type="button" aria-label="Open Overview" onClick={() => go('/overview/week')}>
             <LibraryPie />
             <span className="cap">Overview</span>
           </button>
-          <button className="book book-goals" type="button" aria-label="Open Long term goals" onClick={() => navigate('/goals')}>
+          <button className="book book-goals" type="button" aria-label="Open Long term goals" onClick={() => go('/goals')}>
             <LibraryGoals />
             <span className="cap">Long term goals</span>
           </button>

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
+import { useGo } from '@/lib/nav';
 import { planner, useStore } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { usePhone, usePortrait } from '@/lib/viewport';
 import { useScrollIndicator } from '@/lib/scroll';
 import type { GoalTopic, NoteItem } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
-import { Check, ChevronDown, Dots, More, Plus, Route } from '@/components/Icons';
+import { Check, ChevronDown, Close, Dots, More, Plus, Route } from '@/components/Icons';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const goalKey = (g: GoalTopic) => 'l-' + g.id;
@@ -57,11 +58,12 @@ function fit(t: HTMLTextAreaElement | null) {
  * Long term goals: as many goals as you like, each a title and its items. A goal is a checklist
  * (order does not matter; done items fold under "N done") or a path of steps (in order, with the trail).
  * The iPhone and the iPad upright show the list or one goal; sideways (and a desktop window) shows both.
- * No back button: the system's back returns from a goal to the list, and from the list to the Library.
+ * No back button and no system back (the app never stacks screens): the X on the list closes to the Library,
+ * the X on a goal goes back to the list (sideways, where both show, it closes to the Library).
  */
 export default function Goals() {
   useStore(planner);
-  const navigate = useNavigate();
+  const navigate = useGo();
   const { id } = useParams();
   const portrait = usePortrait();
   const phone = usePhone();
@@ -73,8 +75,8 @@ export default function Goals() {
 
   useEffect(() => () => flushAll(), []);
 
-  // Sideways, picking a goal swaps the right page in place, so back still leaves for the Library.
-  const open = (g: GoalTopic) => navigate('/goals/' + g.id, { replace: both || !!id });
+  // Every move replaces the screen (see useGo): the X, not the system back, leaves a goal or the notebook.
+  const open = (g: GoalTopic) => navigate('/goals/' + g.id);
 
   const addGoal = () => {
     const t = draft.trim();
@@ -89,6 +91,14 @@ export default function Goals() {
       <main className="goals-main">
         {(both || !selected) && (
           <section className="goal-list" aria-label="Your goals">
+            {/* The X closes the notebook. Sideways it sits on the goal beside the list instead, unless there is no goal yet. */}
+            {(!both || !selected) && (
+              <div className="goal-list-top">
+                <button className="icon-btn" type="button" aria-label="Close long term goals" onClick={() => navigate('/')}>
+                  <Close size={22} strokeWidth={2.2} />
+                </button>
+              </div>
+            )}
             <div className="goal-cards" ref={cardsRef}>
               {goals.map((g) => {
                 const items = planner.goalItems(g.id);
@@ -118,13 +128,22 @@ export default function Goals() {
             </div>
           </section>
         )}
-        {selected && <GoalPage key={selected.id} g={selected} onDeleted={() => navigate('/goals', { replace: true })} />}
+        {selected && (
+          <GoalPage
+            key={selected.id}
+            g={selected}
+            onDeleted={() => navigate('/goals')}
+            onClose={() => navigate(both ? '/' : '/goals')}
+            closeLabel={both ? 'Close long term goals' : 'Back to your goals'}
+          />
+        )}
       </main>
     </div>
   );
 }
 
-function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
+/** One goal. Its X (after the ⋯) goes back to the list, or closes the notebook where the list shows beside it. */
+function GoalPage({ g, onDeleted, onClose, closeLabel }: { g: GoalTopic; onDeleted: () => void; onClose: () => void; closeLabel: string }) {
   const key = goalKey(g);
   const items = planner.goalItems(g.id);
   const steps = g.kind === 'steps';
@@ -260,6 +279,9 @@ function GoalPage({ g, onDeleted }: { g: GoalTopic; onDeleted: () => void }) {
               </div>
             )}
           </Popover>
+          <button className="icon-btn" type="button" aria-label={closeLabel} onClick={onClose}>
+            <Close size={22} strokeWidth={2.2} />
+          </button>
         </div>
         <span className="goal-sub">
           {progress(g, items)}
