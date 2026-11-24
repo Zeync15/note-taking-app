@@ -1027,6 +1027,66 @@
       "w": 1180,
       "x": 5040,
       "y": 2491
+    },
+    "Overview-open-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Opening and closing the overview",
+      "w": 402,
+      "x": 3050,
+      "y": 15636
+    },
+    "Overview-open-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Opening and closing the overview",
+      "w": 820,
+      "x": 4500,
+      "y": 16630
+    },
+    "OverviewOpen.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Opening and closing the overview",
+      "w": 1180,
+      "x": 6300,
+      "y": 17930
+    },
+    "Goals-open-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Opening and closing long term goals",
+      "w": 402,
+      "x": 1928,
+      "y": 23304
+    },
+    "Goals-open-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Opening and closing long term goals",
+      "w": 820,
+      "x": 3600,
+      "y": 24298
+    },
+    "GoalsOpen.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Opening and closing long term goals",
+      "w": 1180,
+      "x": 3780,
+      "y": 25598
     }
   },
   "createdOnFiles": {
@@ -1069,7 +1129,9 @@
     "secTurning",
     "turningNote",
     "swipeNote",
-    "image-ninnnb"
+    "image-ninnnb",
+    "overviewOpening",
+    "goalsOpening"
   ],
   "notes": {
     "daily": {
@@ -1286,12 +1348,20 @@
       "x": 3780,
       "y": 940
     },
-    "noBackSwipe": {"fill":"orange","size":24,"w":800,"x":640,"y":-680,"page":"design","text":"No back swipe (24 November 2026, design only, not built). The app never stacks screens: every move replaces the screen you are on, so iOS has nothing to go back to and the left-edge swipe does nothing, like Instagram once you reach its camera. That also stops the blur iOS leaves at the top after a back swipe you start and cancel. Every screen has its own way out instead, a plain X at the top right: the journal and the To Do close to the Library, as before; the overview closes to where it was opened from (the Library, or that day in the journal); the goals list closes to the Library; one goal on the iPhone and iPad upright goes back to the list; on the iPad sideways, where the list and the goal show together, the X on the goal closes to the Library. The app's own sideways swipes (turning a page, peeling a note, changing an overview period) work as before. On a desktop the browser's back leaves the app."},
+    "noBackSwipe": {
+      "fill": "orange",
+      "size": 24,
+      "w": 800,
+      "x": 640,
+      "y": -680,
+      "page": "design",
+      "text": "No back swipe (24 November 2026, design only, not built). The app never stacks screens: every move replaces the screen you are on, so iOS has nothing to go back to and the left-edge swipe does nothing, like Instagram once you reach its camera. That also stops the blur iOS leaves at the top after a back swipe you start and cancel. Every screen has its own way out instead, a plain X at the top right: the journal and the To Do close to the Library, as before; the overview closes to where it was opened from (the Library, or that day in the journal); the goals list closes to the Library; one goal on the iPhone and iPad upright goes back to the list; on the iPad sideways, where the list and the goal show together, the X on the goal closes to the Library. The app's own sideways swipes (turning a page, peeling a note, changing an overview period) work as before. On a desktop the browser's back leaves the app."
+    },
     "swipeNote": {
       "fill": "teal",
       "page": "design",
       "size": 24,
-      "text": "Swiping between periods (24 November 2026, design only, not built). On every overview, at every size and on Week, Month, Quarter and Year, a finger swiped sideways moves one period, the same as ‹ ›: swipe right for the one before, left for the one after. The pages follow the finger and the next period slides in beside them; the top row stays put and its title changes once the swipe lands. Let go past a quarter of the width, or flick, and it slides the rest of the way (300 ms); otherwise it springs back. Past the first period (the one holding 1 October 2026) or the current one there is nothing beside the pages: they stretch a third as far and spring back. Only a mostly sideways swipe counts, so up and down still scrolls; the Apple Pencil never swipes; a drag never opens a day, a tap still does. ‹ › play the same slide. With Reduce Motion on the pages do not follow the finger: letting go fades to the next period. In Play, drag a board sideways; its drag tweak sets the frame shown.",
+      "text": "Swiping between periods (redesigned 24 November 2026 to be smoother; design only, not built). On every overview, at every size and on Week, Month, Quarter and Year, a finger swiped sideways moves one period, the same as ‹ ›: right for the one before, left for the one after. The pages follow the finger exactly and the next period slides in beside them. Nothing changes in one jump: the period leaving sinks a little as it goes (down to 94%, darkening into shadow; the paper stays solid) while the one coming in rises to full size, and the title in the top row cross-fades with the finger, drifting with it. Let go past a fifth of the width, or with a light flick, and it glides the rest of the way; otherwise it eases back. The glide takes as long as the way left to go (220 to 420 ms) on one soft ease-out, cubic-bezier(0.22, 1, 0.36, 1), so a flick lands fast and a slow drag settles gently. Past the first period (the one holding 1 October 2026) or the current one the pages give a little, harder the further you pull, and ease back. The pages move at the iPad’s full frame rate, with nothing redrawn while the finger moves. Only a mostly sideways swipe counts, so up and down still scrolls; the Apple Pencil never swipes; a drag never opens a day. ‹ › play the same glide (420 ms). With Reduce Motion on, letting go fades to the next period. In Play, drag a board sideways; its drag tweak sets the frame shown.",
       "w": 560,
       "x": 2410,
       "y": 15636
@@ -1349,6 +1419,24 @@
       "w": 380,
       "x": 1260,
       "y": 3431
+    },
+    "overviewOpening": {
+      "fill": "teal",
+      "page": "design",
+      "size": 24,
+      "w": 520,
+      "x": 3532,
+      "y": 15636,
+      "text": "Opening and closing the overview (24 November 2026, design only, not built), 500 ms. Tap the pie on the Library and it opens into the overview: the overview shows through a circle that starts as the pie and grows until it fills the screen, its pages rising from 90% to full size, while the pie swells and dissolves (first 200 ms) and the Library sinks back and darkens. One curve throughout, the app’s MOVE_EASE, cubic-bezier(0.2, 0.8, 0.2, 1), the one the journal and the pad fly from the shelf on. The X plays it exactly backwards: the overview shrinks into a circle that lands on the shelf as the pie. Opened from the journal, the circle grows out of the journal’s overview button and closes back into it (the from tweak). With Reduce Motion on it is a short fade. In Play, click a board to play the opening, and again for the closing; its frame tweak sets the moment shown."
+    },
+    "goalsOpening": {
+      "fill": "teal",
+      "page": "design",
+      "size": 24,
+      "w": 520,
+      "x": 2410,
+      "y": 23304,
+      "text": "Opening and closing long term goals (24 November 2026, redesigned the same day so the page never runs ahead of the cover; design only, not built), 960 ms. 0–420 ms the cover lifts off the shelf and grows, keeping its shape, to the biggest it can be with 32 clear all round, while the Library sinks back and darkens. 360–800 ms the cover swings open on its left edge like a book’s (its plain inside shows once it passes upright). The goals screen lies under the cover at the cover’s size, and you only see the part the cover’s edge has already swept past. 700–960 ms, with the cover past upright and fading, the page grows from the cover’s size to fill the screen. The X on the list (and on the iPad sideways) plays it exactly backwards: the screen shrinks to the cover’s size, the cover swings shut over it, and the closed cover shrinks back onto the shelf. With Reduce Motion on it is a short fade. In Play, click a board to play the opening, and again for the closing; its frame tweak sets the moment shown."
     }
   },
   "order": [
@@ -1456,7 +1544,13 @@
     "Turn-prev-ipadH.dc.html",
     "Overview-swipe-phone.dc.html",
     "Overview-swipe-ipadV.dc.html",
-    "OverviewSwipe.dc.html"
+    "OverviewSwipe.dc.html",
+    "Overview-open-phone.dc.html",
+    "Overview-open-ipadV.dc.html",
+    "OverviewOpen.dc.html",
+    "Goals-open-phone.dc.html",
+    "Goals-open-ipadV.dc.html",
+    "GoalsOpen.dc.html"
   ],
   "pages": [
     {

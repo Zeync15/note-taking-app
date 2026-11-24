@@ -13,6 +13,7 @@ import { BarChart, Calendar, Close } from '@/components/Icons';
 import { BarContext, JournalPage, ZOOM, dayOfPage, firstPageOf, pageClass, pageCount } from './JournalPage';
 import { InkToolbar } from './InkToolbar';
 import { BookScene, type BookGeom } from './BookScene';
+import { snapJournal } from '@/lib/shelfMove';
 import { inkTools } from './ink';
 
 type Phase = 'closed' | 'open' | 'closing';
@@ -588,7 +589,17 @@ export default function Journal() {
     left: <>{!phone && <InkToolbar fallbackDay={ymd(curDay)} />}</>,
     right: (
       <>
-        <button className="icon-btn" type="button" onClick={() => navigate(`/overview/month?d=${ymd(curDay)}`, { from: 'journal', day: ymd(curDay) })} aria-label={`${MONTHS[curDay.getMonth()]} overview`}>
+        <button
+          className="icon-btn"
+          type="button"
+          onClick={(e) => {
+            // a still copy of this screen stays behind the overview while it opens out of this button, and closes back into it
+            const root = e.currentTarget.closest('.app');
+            if (root) snapJournal(root, e.currentTarget);
+            navigate(`/overview/month?d=${ymd(curDay)}`, { from: 'journal', day: ymd(curDay), animate: true });
+          }}
+          aria-label={`${MONTHS[curDay.getMonth()]} overview`}
+        >
           <BarChart />
         </button>
         <Popover trigger={<Calendar />} label="Go to date">

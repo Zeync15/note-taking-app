@@ -49,10 +49,11 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | `src/lib/stores.ts` | In-memory journal and planner stores the screens read. Changes apply at once and are saved through `src/lib/save.ts`, which debounces per day, note or item (about 1.2 s), saves anything waiting when a screen closes, and retries failed writes when the device comes back online. |
 | `src/lib/scroll.ts` | The iOS-style scroll indicator every scroll area uses in place of the browser's scrollbar. |
 | `src/lib/nav.ts` | `useGo`, the only way screens move to another screen. It always replaces the current one, never stacking it. |
+| `src/lib/shelfMove.tsx` | Opening and closing the Overview (a circle growing out of the pie, or out of the journal's overview button) and Long term goals (the cover swinging open). While one plays, the Library (or a still copy of the journal's screen) is drawn behind it. Closing plays the opening's timeline backwards. |
 | `src/pages/journal/` | The book. `Journal.tsx` drives `page-flip` (StPageFlip 2.0.7, vanilla) and renders each page into it with React portals; `BookScene.tsx` is the closed book (the same size as the open page) and the opening and closing sequences; `InkCanvas.tsx` and `ink.ts` are Pencil ink with `perfect-freehand`. |
 | `src/pages/planner/` | The sticky-note planner: periods, the Keep-style checklist, peel gesture, index tabs and pickers. |
 | `src/pages/goals/` | Long term goals (`/goals`, `/goals/<id>`): the list of goals and one goal, as a checklist or a path of steps. Goals are `goal_topics` rows; their items live on the `l-<goal id>` note. |
-| `src/pages/overview/` | Overview (`/overview/<range>`): week, month, quarter and year, computed on the client from the daily entries. Its own notebook on the Library, also opened from the journal's month pill. |
+| `src/pages/overview/` | Overview (`/overview/<range>`): week, month, quarter and year, computed on the client from the daily entries. Its own notebook on the Library, also opened from the journal's overview button. A sideways swipe moves between periods; the pages are moved directly while the finger is down, with no re-render. |
 | `supabase/migrations/` | Schema and RLS. |
 | `scripts/gen-icons.mjs` | Regenerates the app icons from the cover art (`pnpm gen:icons`). |
 | `scripts/ui-audit/` | The UI audit (`pnpm ui-audit`), described below. Its record is `ui-audit/findings.json`. |

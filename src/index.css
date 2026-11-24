@@ -681,3 +681,25 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
   .sheet { animation: fade-in 0.15s ease both; }
   .hz-tab .sw { transition: none; }
 }
+
+/* ─── Overview and Long term goals opening from the shelf, and closing back (src/lib/shelfMove.tsx) ─── */
+/* what it was opened from, behind it: the Library, or a still copy of the journal */
+.shelf-back { position: fixed; inset: 0; z-index: 0; }
+.shelf-back .still { height: 100%; }
+.shelf-back.hide-overview .book-overview .pie, .shelf-back.hide-goals .book-goals .holder { visibility: hidden; }
+.shelf-dim { position: fixed; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; }
+.moving-screen { position: relative; z-index: 2; background: var(--desk); }
+.fly-pie { position: fixed; z-index: 3; pointer-events: none; }
+.fly-pie .holder { position: absolute; inset: 0; display: block; }
+.fly-pie .pie { left: 0; right: 0; top: 0; transform: none; }
+.fly-book { position: fixed; z-index: 3; pointer-events: none; transform-origin: 0 0; }
+.fly-fade { position: absolute; inset: 0; }
+.fly-swing { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+.fly-front, .fly-back { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fly-front .holder { position: absolute; inset: 0; display: block; }
+/* the inside of the cover: plain card, a shade darker towards the hinge */
+.fly-back { background: linear-gradient(90deg, #eadfc9, #dccdb1); transform: rotateY(180deg); box-shadow: var(--cover-shadow); }
+.library.from-overview, .library.from-goals { animation: fade-in 0.2s ease both; }
+/* the period's title and, mid-swipe, the neighbour's, in the same spot */
+.ov-title { display: grid; justify-items: center; }
+.ov-title > strong { grid-area: 1 / 1; }

@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 24 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1795499237-9688). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 24 November 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1795518275-a98d). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -17,11 +17,13 @@ Each area is one component board that draws every state at every size, chosen by
 | Area | Component | Its own props | Shows by default |
 |---|---|---|---|
 | Sign in | `SignIn.dc.html` | `size` | iPad sideways |
-| Library | `Main.dc.html` | `size` | iPad sideways (four notebooks) |
+| Library | `Main.dc.html` | `size`; `hide` (overview, goals: that notebook's spot is empty, set by the opening boards) | iPad sideways (four notebooks) |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
 | Turning the page | `Turn.dc.html` | `size`, `dir` (next, prev), `frame` (0 to 1, how far through the turn) | iPad sideways, to the next day, part way |
-| Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year); `offset`, `slide`, `bare`, `onPrev`, `onNext` (set by `OverviewSwipe`) | iPad sideways, week |
+| Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year); `offset`, `slide`, `depth`, `titleFx`, `titleOnly`, `ease`, `bare`, `onPrev`, `onNext` (set by `OverviewSwipe`) | iPad sideways, week |
 | Swiping between periods | `OverviewSwipe.dc.html` (mounts `Overview` twice: the current period and the one sliding in) | `size`, `range`, `drag` (-1 to 1, how far the finger has moved; positive is to the right, towards the period before) | iPad sideways, month, part way to October |
+| Opening and closing the overview | `OverviewOpen.dc.html` (mounts `Main` or `Journal` behind, and `Overview` in the growing circle) | `size`, `from` (library, journal), `frame` (0 to 1, how far through the opening; closing is the same played backwards). Click the board to play it | iPad sideways, from the Library, part way |
+| Opening and closing long term goals | `GoalsOpen.dc.html` (mounts `Main` behind and `Goals` under the cover) | `size`, `frame` (0 to 1, as above). Click the board to play it | iPad sideways, the cover part way open |
 | To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year), `picker` (none, jump), `closing` (none, cover, shrink) | iPad sideways, week |
 | Long term goals | `Goals.dc.html` | `size`, `view` (list, goal, checklist, new) | iPad sideways, the list and the first goal |
 
@@ -46,6 +48,7 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | Overview, week | `Overview-week-phone` | `Overview-week-ipadV` | `Overview` |
 | Overview, month, quarter, year | `Overview-<range>-phone` | `Overview-<range>-ipadV` | `Overview-<range>-ipadH` |
 | Overview, swiping to another month | `Overview-swipe-phone` | `Overview-swipe-ipadV` | `OverviewSwipe` |
+| Opening and closing the overview | `Overview-open-phone` | `Overview-open-ipadV` | `OverviewOpen` |
 | To Do, week | `Todo-week-phone` | `Todo-week-ipadV` | `Todo` |
 | To Do, month, quarter, year | `Todo-<horizon>-phone` | `Todo-<horizon>-ipadV` | `Todo-<horizon>-ipadH` |
 | To Do, jump to a week | `Todo-jump-week-phone` | `Todo-jump-week-ipadV` | `Todo-jump-week-ipadH` |
@@ -56,10 +59,11 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | Long term goals, a goal shown as steps | `Goals-goal-phone` | `Goals-goal-ipadV` | `Goals` |
 | Long term goals, a checklist goal | `Goals-checklist-phone` | `Goals-checklist-ipadV` | `Goals-checklist-ipadH` |
 | Long term goals, a new, empty goal | `Goals-new-phone` | `Goals-new-ipadV` | `Goals-new-ipadH` |
+| Opening and closing long term goals | `Goals-open-phone` | `Goals-open-ipadV` | `GoalsOpen` |
 
 The sample data is one consistent story: "today" is Monday 16 November 2026, the journal starts on 1 October 2026, and the habits are the app's five defaults.
 
-The sections run top to bottom: Sign in, Library, Opening the journal, Daily journal, Overview, Weekly To Do, Long term goals. No screen has a back button; the system's back (edge swipe, or the browser's back) does that job.
+The sections run top to bottom: Sign in, Library, Opening the journal, Daily journal, Overview, Weekly To Do, Long term goals. No screen has a back button, and the app has no system back: every screen leaves through its own X at the top right (the canvas note "No back swipe").
 
 ## Old designs page
 
@@ -67,4 +71,4 @@ The October boards, drawn before the fix lists and audit rounds changed the desi
 
 ## What the canvas does not cover
 
-- **No motion.** The page turn, the book opening and closing, and the sticky-note peel are described in `../SPEC.md` and timed in `../prototype/notebook-prototype.html`.
+- **Little motion.** The page turn, the book opening and closing, and the sticky-note peel are described in `../SPEC.md` and timed in `../prototype/notebook-prototype.html`. The exceptions are the overview swipe and the Overview and Long term goals opening boards, which play in Play mode, with their timings in their notes and in `../LAYOUTS.md`.

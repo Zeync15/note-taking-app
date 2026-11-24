@@ -357,7 +357,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"offset":{"editor":null},"slide":{"editor":null},"ease":{"editor":null},"bare":{"editor":null},"onPrev":{"editor":null},"onNext":{"editor":null},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"offset":{"editor":null},"slide":{"editor":null},"ease":{"editor":null},"bare":{"editor":null},"depth":{"editor":null},"titleFx":{"editor":null},"titleOnly":{"editor":null},"onPrev":{"editor":null},"onNext":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -647,7 +647,9 @@ class Component extends DCLogic {
       deskBg: this.props.bare ? 'transparent' : T.desk,
       bareStyle: this.props.bare ? 'pointer-events: none;' : '',
       headStyle: this.props.bare ? 'visibility: hidden;' : '',
-      slideStyle: 'transform: translateX(' + (Number(this.props.slide) || 0) + 'px); transition: ' + (this.props.ease || 'none') + ';',
+      // the pages mid-swipe: moved sideways, and a period on its way out (or not yet in) sits a little lower on the desk, 6% smaller and into shadow (80% brightness, the paper stays solid)
+      slideStyle: 'transform: translateX(' + (Number(this.props.slide) || 0) + 'px) scale(' + (1 - 0.06 * clamp(Number(this.props.depth) || 0, 0, 1)).toFixed(4) + ');'
+        + ' filter: brightness(' + (1 - 0.2 * clamp(Number(this.props.depth) || 0, 0, 1)).toFixed(3) + '); transform-origin: 50% 40%; transition: ' + (this.props.ease || 'none') + ';',
       sc: { stage: this.ind('stage', onDesk), mood: this.ind('mood', onPaper), habits: this.ind('habits', onPaper) },
       rootSize: 'width: ' + SZ[0] + 'px; height: ' + SZ[1] + 'px; padding-top: ' + SZ[2] + 'px; padding-bottom: ' + SZ[3] + 'px;',
       journalHref: size === 'ipadH' ? 'Journal.dc.html' : 'Journal-day-' + size + '.dc.html',
@@ -660,7 +662,9 @@ class Component extends DCLogic {
       periodCol: size === 'ipadV' ? 1 : 2,
       xCol: size === 'ipadV' ? 2 : 3,
       closeHref: size === 'ipadH' ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
-      titleStyle: size === 'ipadH' ? 'min-width: 180px;' : 'min-width: 0; padding: 0 4px;',
+      // the swiping board cross-fades the period's title with the finger: titleFx moves and fades it, and the neighbour's
+      // bare copy shows its title alone (titleOnly) in the same spot
+      titleStyle: (size === 'ipadH' ? 'min-width: 180px;' : 'min-width: 0; padding: 0 4px;') + (this.props.titleOnly ? ' visibility: visible;' : '') + ' ' + (this.props.titleFx || ''),
       navStyle: phone ? 'grid-column: 1 / -1; grid-row: 2;' : 'grid-column: ' + (size === 'ipadV' ? 2 : 3) + '; grid-row: 1; justify-self: end; margin-right: 56px;',
       trackStyle: phone ? 'flex: 1;' : '',
       hrefWeek: ovHref('week'), hrefMonth: ovHref('month'), hrefQuarter: ovHref('quarter'), hrefYear: ovHref('year'),
