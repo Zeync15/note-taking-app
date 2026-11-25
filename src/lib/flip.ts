@@ -106,7 +106,8 @@ export function plainBackOfTurningPage(pf: PageFlip) {
   const copy = proto.newTemporaryCopy;
   proto.newTemporaryCopy = function (this: CopyMaker) {
     const page = copy.call(this);
-    page.getElement().classList.add('page-back');
+    // a hard page turns itself rather than a copy: only a copy is ever marked, never the page
+    if ((page as unknown) !== this) page.getElement().classList.add('page-back');
     return page;
   };
   proto.plainBack = true;
