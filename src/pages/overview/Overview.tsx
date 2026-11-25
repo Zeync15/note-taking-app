@@ -1,14 +1,16 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent, type ReactNode, type Ref } from 'react';
-import { flushSync } from 'react-dom';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useParams, useSearchParams } from 'react-router';
+import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { useGo } from '@/lib/nav';
 import { journal, useStore } from '@/lib/stores';
 import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
-import { MOODS, NOT_LOGGED_COLOR, iconSrc, reducedMotion } from '@/lib/assets';
+import { MOODS, NOT_LOGGED_COLOR, iconSrc } from '@/lib/assets';
 import { Check, ChevronLeft, ChevronRight, Close } from '@/components/Icons';
 import { usePortrait } from '@/lib/viewport';
 import { usePieMove } from '@/lib/shelfMove';
 import { useScrollIndicator } from '@/lib/scroll';
+import { finishPastMiddle, mirrorTurnBack, plainBackOfTurningPage } from '@/lib/flip';
 import { daysIn, habitStats, habitsFor, moodMix, rangeBounds, shiftAnchor, topMood, type DayInfo, type Range } from './stats';
 
 const RANGES: Range[] = ['week', 'month', 'quarter', 'year'];
@@ -16,16 +18,6 @@ const RANGE_LABEL: Record<Range, string> = { week: 'Week', month: 'Month', quart
 const MIX_LABELS = [...MOODS.map((m) => m.label), 'Not logged'];
 const MIX_COLORS = [...MOODS.map((m) => m.color), NOT_LOGGED_COLOR];
 const pct = (n: number) => Math.round(n * 100) + '%';
-/** Swiping between periods (design canvas, "Overview, swiping to another month"): one soft ease-out for every glide. */
-const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-/** A glide takes as long as the way left to go: 220 to 420 ms, so a flick lands fast and a slow drag settles gently. */
-const glideMs = (left: number, w: number) => Math.round(Math.max(220, Math.min(420, 140 + 280 * (left / w))));
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-/** Past the first or the current period the pages give a little, harder the further you pull: never more than an eighth of the width. */
-const give = (dx: number, w: number) => Math.sign(dx) * w * 0.125 * (1 - Math.exp(-Math.abs(dx) / (w * 0.35)));
-
-/** Which period, the same for any day in it: each period's pages keep this as their key on the page. */
-const periodKey = (range: Range, anchor: Date) => range + ':' + ymd(rangeBounds(range, anchor)[0]);
 
 /** "9 – 15 Nov 2026", "November 2026", "Q4 2026" or "2026". */
 function periodTitle(range: Range, anchor: Date) {
@@ -41,6 +33,97 @@ function periodTitle(range: Range, anchor: Date) {
         : String(from.getFullYear());
 }
 
+/** The first day of every period, from the one holding 1 October 2026 up to the one holding today. */
+function periodsOf(range: Range, today: Date) {
+  const out = [rangeBounds(range, DAY0)[0]];
+  while (rangeBounds(range, out[out.length - 1])[1] < today) out.push(rangeBounds(range, shiftAnchor(range, out[out.length - 1], 1))[0]);
+  return out;
+}
+
+/**
+ * The book's size from the stage's (12 clear above it, 16 at the sides and below). Sideways it is a spread, Mood on the
+ * left page and Habits on the right, together no wider than 1160; upright it is one page a period, Mood above Habits.
+ */
+type Layout = { two: boolean; pw: number; ph: number };
+function bookLayout(w: number, h: number, upright: boolean): Layout {
+  const aw = Math.max(200, w - 32);
+  const ph = Math.floor(Math.max(300, h - 28));
+  return upright ? { two: false, pw: Math.floor(aw), ph } : { two: true, pw: Math.floor(Math.min(aw, 1160) / 2), ph };
+}
+
+/** page-flip turns a page at a tap or a click on a corner; here only a swipe, a drag or ‹ › turns one, so a day can be tapped anywhere. */
+function noTapTurns(pf: PageFlip) {
+  const app = pf as unknown as { userStop(p: unknown, swiped?: boolean): void; isUserMove: boolean };
+  const stop = app.userStop.bind(pf);
+  app.userStop = (p, swiped = false) => stop(p, swiped || !app.isUserMove);
+}
+
+/**
+ * Fingers turn the pages; the Apple Pencil never does (its touches never reach page-flip, nor the mouse events iOS
+ * makes from a Pencil tap). A finger that moves up or down before it moves sideways scrolls the page under it and is
+ * taken from page-flip, so it never curls the page. Capture listeners run before page-flip's own.
+ */
+function fingersTurnPages(pf: PageFlip, host: HTMLElement) {
+  const app = pf as unknown as { ui: { touchPoint: unknown }; isUserTouch: boolean; isUserMove: boolean };
+  const LOCK = 8; // px a finger moves before it counts as a scroll or a turn
+  const isStylus = (t: Touch) => (t as Touch & { touchType?: string }).touchType === 'stylus';
+  const pens = new Set<number>();
+  let penAt = 0;
+  let start: { id: number; x: number; y: number } | null = null;
+  const pen = (e: TouchEvent) => {
+    const ts = Array.from(e.changedTouches);
+    if (!ts.length || !ts.every((t) => pens.has(t.identifier) || isStylus(t))) return false;
+    penAt = Date.now();
+    e.stopPropagation();
+    return true;
+  };
+  const down = (e: TouchEvent) => {
+    Array.from(e.changedTouches)
+      .filter(isStylus)
+      .forEach((t) => pens.add(t.identifier));
+    if (pen(e)) return;
+    const t = Array.from(e.changedTouches).find((x) => !isStylus(x));
+    start = t && e.touches.length === 1 ? { id: t.identifier, x: t.clientX, y: t.clientY } : null;
+  };
+  const move = (e: TouchEvent) => {
+    if (pen(e) || !start) return;
+    const s = start;
+    const t = Array.from(e.changedTouches).find((x) => x.identifier === s.id);
+    if (!t) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < LOCK) return;
+    start = null;
+    // up or down first: a scroll, left to the browser
+    if (Math.abs(dy) > Math.abs(dx) && !app.isUserMove) {
+      app.ui.touchPoint = null;
+      app.isUserTouch = false;
+    }
+  };
+  const end = (e: TouchEvent) => {
+    pen(e);
+    Array.from(e.changedTouches).forEach((t) => {
+      pens.delete(t.identifier);
+      if (start?.id === t.identifier) start = null;
+    });
+  };
+  const mouse = (e: MouseEvent) => {
+    if (Date.now() - penAt < 800) e.stopPropagation();
+  };
+  host.addEventListener('touchstart', down, true);
+  host.addEventListener('mousedown', mouse, true);
+  window.addEventListener('touchmove', move, true);
+  window.addEventListener('touchend', end, true);
+  window.addEventListener('touchcancel', end, true);
+  return () => {
+    host.removeEventListener('touchstart', down, true);
+    host.removeEventListener('mousedown', mouse, true);
+    window.removeEventListener('touchmove', move, true);
+    window.removeEventListener('touchend', end, true);
+    window.removeEventListener('touchcancel', end, true);
+  };
+}
+
 export default function Overview() {
   useStore(journal);
   const navigate = useGo();
@@ -50,235 +133,137 @@ export default function Overview() {
   const [search] = useSearchParams();
   const range: Range = RANGES.includes(params.range as Range) ? (params.range as Range) : 'month';
   const today = useMemo(journalToday, []);
-  // Periods run from the one holding 1 October 2026 up to the one holding today.
+  const periods = useMemo(() => periodsOf(range, today), [range, today]);
+  // the period asked for in the address (a day in it), kept between the first and the current
   const asked = parseYmd(search.get('d')) ?? today;
-  const anchor = asked < DAY0 ? DAY0 : asked > today ? today : asked;
-  const [from, to] = rangeBounds(range, anchor);
-  const atStart = from <= DAY0;
-  const atEnd = to >= today;
+  const askedKey = ymd(rangeBounds(range, asked < DAY0 ? DAY0 : asked > today ? today : asked)[0]);
+  const askedAt = Math.max(0, periods.findIndex((p) => ymd(p) === askedKey));
+  // the period a turn has landed on, shown straight away while the address catches up
+  const [turned, setTurned] = useState<{ range: Range; i: number } | null>(null);
+  const cur = turned && turned.range === range ? turned.i : askedAt;
+  const curRef = useRef(cur);
+  curRef.current = cur;
+  const shown = periods[cur];
+  const atStart = cur === 0;
+  const atEnd = cur === periods.length - 1;
   const portrait = usePortrait();
-  // upright, the whole stage scrolls over the desk; sideways each page body scrolls on its paper
-  const stageRef = useScrollIndicator<HTMLDivElement>('desk');
   // Opened from the Library's pie or the journal's overview button, the overview opens out of it and closes back into it.
   const screenRef = useRef<HTMLDivElement>(null);
   const pie = usePieMove(screenRef, origin?.animate ? (origin.from === 'journal' ? 'journal' : 'library') : null);
   const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, origin);
+  const goRef = useRef(go);
+  goRef.current = go;
   const openDayNow = (d: DayInfo) => d.state === 'past' && navigate(`/journal?day=${d.key}`);
   const openDayRef = useRef(openDayNow);
   openDayRef.current = openDayNow;
-  // one function for the life of the screen, so the pages are not redrawn when a swipe starts
+  // one function for the life of the screen, so the pages are not redrawn when a page turns
   const openDay = useCallback((d: DayInfo) => openDayRef.current(d), []);
   // The X: back to that day in the journal, or to the Library (with Reduce Motion it fades in)
   const close = () =>
     pie.close((moved) => (origin?.from === 'journal' && origin.day ? navigate(`/journal?day=${origin.day}`) : navigate('/', moved ? undefined : { back: 'overview' })));
-  const canGo = (dir: -1 | 1) => (dir < 0 ? !atStart : !atEnd);
 
-  // ─── swiping between periods ───
-  // The period beside the pages while a swipe or a glide is on (a day in it), and which side: -1 the one before (on the left), +1 the one after.
-  const [nbAt, setNbAt] = useState<Date | null>(null);
-  const nbNow = useRef<-1 | 1 | null>(null);
-  // bumped to replay the short fade that stands in for the glide under Reduce Motion
-  const [fade, setFade] = useState(0);
-  const busy = useRef(false); // a glide is playing
-  const tracking = useRef(false); // a finger is down on the stage
-  const dragged = useRef(false); // the last press became a swipe, so it is not a tap on a day
-  const timer = useRef(0);
-  const frame = useRef(0);
-  const curEl = useRef<HTMLDivElement>(null);
-  const nbEl = useRef<HTMLDivElement>(null);
-  const curTitle = useRef<HTMLElement>(null);
-  const nbTitle = useRef<HTMLElement>(null);
-  // leaving the overview mid-glide cancels it, so it never lands on a period after the screen has gone
-  useEffect(
-    () => () => {
-      window.clearTimeout(timer.current);
-      cancelAnimationFrame(frame.current);
-    },
-    [],
-  );
-  const stageW = () => stageRef.current?.clientWidth || window.innerWidth;
-  const showNb = (v: -1 | 1 | null) => {
-    if (nbNow.current === v) return;
-    nbNow.current = v;
-    // put on the page at once, so it can be moved in this same frame
-    flushSync(() => setNbAt(v ? shiftAnchor(range, anchor, v) : null));
-  };
+  // ─── turning between periods ───
+  // The periods are the pages of a book, turned with page-flip exactly as the journal's are (design canvas, "Overview,
+  // turning to another month"): a finger swipe or drag curls the page over, ‹ › turn it the same way.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const pfRef = useRef<PageFlip | null>(null);
+  const [layout, setLayout] = useState<Layout | null>(null);
+  // the book's pages, and what they were made for: page-flip owns them, React draws into them through portals
+  const [book, setBook] = useState<{ els: HTMLElement[]; two: boolean; range: Range; periods: Date[] } | null>(null);
+  const turning = useRef(false); // a page moved since the finger went down, so lifting it is not a tap on a day
 
-  /**
-   * Draws the pages mid-swipe straight onto the page, with no re-render: `x` px the current period has moved, `dir`
-   * the side the neighbour is on, `edge` past the first or the current period (nothing beside the pages), and `ms` for
-   * a glide (0 follows the finger). The period leaving sinks to 94% and into shadow while the one coming in rises to
-   * full size, and the title cross-fades, drifting 28 px with the pages.
-   */
-  const paint = (x: number, dir: -1 | 1, w: number, edge: boolean, ms = 0) => {
-    const p = edge ? 0 : clamp01(Math.abs(x) / w);
-    const s = x < 0 ? -1 : 1;
-    const tr = ms ? `transform ${ms}ms ${SLIDE_EASE}, filter ${ms}ms ${SLIDE_EASE}, opacity ${ms}ms ${SLIDE_EASE}` : 'none';
-    // pages shrink about the middle of what is on screen (upright the stage scrolls)
-    const st = stageRef.current;
-    const oy = st ? `${Math.round(st.scrollTop + st.clientHeight * 0.45)}px` : '40%';
-    const put = (el: HTMLElement | null, transform: string, filter: string | null, opacity: number | null) => {
-      if (!el) return;
-      el.style.transition = tr;
-      el.style.transform = transform;
-      if (filter !== null) {
-        el.style.transformOrigin = `50% ${oy}`;
-        el.style.filter = filter;
-      }
-      if (opacity !== null) el.style.opacity = String(opacity);
-    };
-    put(curEl.current, `translateX(${x}px) scale(${1 - 0.06 * p})`, `brightness(${1 - 0.2 * p})`, null);
-    put(nbEl.current, `translateX(${dir < 0 ? x - w : x + w}px) scale(${0.94 + 0.06 * p})`, `brightness(${0.8 + 0.2 * p})`, null);
-    put(curTitle.current, `translateX(${s * p * 28}px)`, null, clamp01(1 - p / 0.55));
-    put(nbTitle.current, `translateX(${-s * (1 - p) * 28}px)`, null, clamp01((p - 0.45) / 0.55));
-  };
-  /** Back at rest: nothing left on the current pages or title. */
-  const clear = () => {
-    for (const el of [curEl.current, curTitle.current]) {
-      if (!el) continue;
-      el.style.transition = '';
-      el.style.transform = '';
-      el.style.transformOrigin = '';
-      el.style.filter = '';
-      el.style.opacity = '';
-    }
-  };
-  // A new period is on (a glide has landed, ‹ › with Reduce Motion, or another range): its pages are at rest before they
-  // are drawn, and the neighbour has become them, so there is none beside them any more.
+  // Size the book from the stage, and again whenever it rotates.
   useLayoutEffect(() => {
-    clear();
-    nbNow.current = null;
-    busy.current = false;
-    setNbAt(null);
-  }, [range, anchor.getTime()]);
+    const stage = stageRef.current!;
+    const update = () => {
+      const next = bookLayout(stage.clientWidth, stage.clientHeight, window.innerWidth < window.innerHeight);
+      setLayout((l) => (l && l.two === next.two && l.pw === next.pw && l.ph === next.ph ? l : next));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
 
-  /** Land on the period before (-1) or after (+1), with no movement. */
-  const land = (dir: -1 | 1) => go(range, shiftAnchor(range, anchor, dir));
-
-  /** Let go: glide the rest of the way and land on the neighbour, or ease back. */
-  const settle = (dir: -1 | 1, ok: boolean, w: number, from: number) => {
-    busy.current = true;
-    const ms = glideMs(ok ? w - Math.abs(from) : Math.abs(from), w);
-    paint(ok ? -dir * w : 0, dir, w, !canGo(dir), ms);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      // Landing leaves the neighbour's pages where they are, already drawn: they become the current period's pages in
-      // the same frame the period changes (the layout effect above), so there is never a frame with nothing on screen.
-      if (ok) return land(dir);
-      clear();
-      nbNow.current = null;
-      setNbAt(null);
-      busy.current = false;
-    }, ms);
-  };
-
-  /** ‹ › play the same glide as a swipe, all the way (420 ms). */
-  const step = (n: -1 | 1) => {
-    if (busy.current || tracking.current || !canGo(n)) return;
-    if (reducedMotion()) {
-      land(n);
-      setFade((f) => f + 1);
-      return;
-    }
-    const w = stageW();
-    busy.current = true;
-    // the neighbour just off the edge; let that paint, then glide
-    showNb(n);
-    paint(0, n, w, false);
-    frame.current = requestAnimationFrame(() => {
-      frame.current = requestAnimationFrame(() => settle(n, true, w, 0));
+  // page-flip owns (and on destroy removes) its element, so it gets one made here rather than one React renders.
+  // Rotating or another range rebuilds the book, open on the same period.
+  useLayoutEffect(() => {
+    if (!layout) return;
+    const { two, pw, ph } = layout;
+    const host = hostRef.current!;
+    const el = document.createElement('div');
+    el.className = 'book-el';
+    host.appendChild(el);
+    const els = Array.from({ length: periods.length * (two ? 2 : 1) }, (_, i) => {
+      const page = document.createElement('div');
+      page.className = 'page ov-leaf ' + (two ? (i % 2 ? 'right' : 'left') : 'one');
+      el.appendChild(page);
+      return page;
     });
+    const pf = new PageFlip(el, {
+      width: pw,
+      height: ph,
+      size: 'stretch',
+      // The host is two pages wide sideways and one upright; below 2 × minWidth page-flip shows one page at a time.
+      minWidth: Math.round(pw * 0.6),
+      maxWidth: pw,
+      minHeight: Math.round(ph * 0.6),
+      maxHeight: ph,
+      showCover: false,
+      usePortrait: true,
+      // up and down scrolls the page; sideways turns it
+      mobileScrollSupport: true,
+      autoSize: true,
+      // the journal's turn: its shadow, its 400 ms, its flick distance, no corner curl on hover
+      drawShadow: true,
+      maxShadowOpacity: 0.45,
+      flippingTime: 400,
+      startPage: two ? curRef.current * 2 : curRef.current,
+      disableFlipByClick: true,
+      swipeDistance: 100,
+      showPageCorners: false,
+      // the days are buttons: a swipe that starts on one still turns the page
+      clickEventForward: false,
+    });
+    pf.loadFromHTML(els);
+    plainBackOfTurningPage(pf);
+    if (!two) {
+      // one page at a time, as the journal: a turn finishes past the middle, and going back is the forward curl mirrored
+      finishPastMiddle(pf);
+      mirrorTurnBack(pf, el);
+    }
+    noTapTurns(pf);
+    const stopTouches = fingersTurnPages(pf, host);
+    pf.on('changeState', (e) => {
+      if (e.data !== 'read') turning.current = true;
+    });
+    pf.on('flip', (e) => {
+      const i = two ? Math.floor(e.data / 2) : e.data;
+      setTurned({ range, i });
+      goRef.current(range, periods[i]);
+    });
+    pfRef.current = pf;
+    setBook({ els, two, range, periods });
+    return () => {
+      stopTouches();
+      pf.destroy();
+      // The library's requestAnimationFrame loop has no stop; make it a no-op.
+      (pf.getRender() as { render: () => void }).render = () => {};
+      el.remove();
+      pfRef.current = null;
+    };
+  }, [layout, range, periods]);
+
+  /** ‹ › turn the page as a swipe does. */
+  const step = (n: -1 | 1) => {
+    const pf = pfRef.current;
+    if (!pf || (n < 0 ? atStart : atEnd)) return;
+    if (n < 0) pf.flipPrev();
+    else pf.flipNext();
   };
 
-  // A finger (or a mouse) swiped sideways moves one period; the Apple Pencil never does. Up and down stays a scroll.
-  function onPointerDown(e: RPointerEvent<HTMLDivElement>) {
-    if (busy.current || tracking.current || e.pointerType === 'pen' || e.button > 0) return;
-    const el = e.currentTarget;
-    const sx = e.clientX;
-    const sy = e.clientY;
-    const pid = e.pointerId;
-    const w = stageW();
-    const reduce = reducedMotion();
-    let dx = 0;
-    let active = false;
-    let lastX = sx;
-    let lastT = performance.now();
-    let v = 0;
-    tracking.current = true;
-    dragged.current = false;
-    const stop = () => {
-      tracking.current = false;
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-    };
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== pid) return;
-      dx = ev.clientX - sx;
-      const dy = ev.clientY - sy;
-      if (!active) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        // mostly up or down: a scroll, left to the browser
-        if (Math.abs(dx) <= Math.abs(dy) * 1.2) return stop();
-        active = true;
-        dragged.current = true;
-        try {
-          el.setPointerCapture(pid);
-        } catch {
-          /* best effort */
-        }
-      }
-      ev.preventDefault();
-      const now = performance.now();
-      v = (ev.clientX - lastX) / Math.max(1, now - lastT);
-      lastX = ev.clientX;
-      lastT = now;
-      if (reduce) return; // with Reduce Motion the pages do not follow the finger
-      const dir = dx > 0 ? -1 : 1;
-      // past the first or the current period there is nothing beside the pages: they give a little, harder the further you pull
-      const can = canGo(dir);
-      showNb(can ? dir : null);
-      paint(can ? dx : give(dx, w), dir, w, !can);
-    };
-    const up = (ev: PointerEvent) => {
-      if (ev.pointerId !== pid) return;
-      stop();
-      if (!active) return;
-      const dir = dx > 0 ? -1 : 1;
-      // past a fifth of the width, or a light flick the same way, it goes on; otherwise it eases back
-      const flick = Math.abs(v) > 0.3 && Math.sign(v) === Math.sign(dx);
-      const ok = ev.type === 'pointerup' && canGo(dir) && (Math.abs(dx) > w / 5 || flick);
-      if (reduce) {
-        if (ok) {
-          land(dir);
-          setFade((f) => f + 1);
-        }
-        return;
-      }
-      settle(dir, ok, w, canGo(dir) ? dx : give(dx, w));
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-  }
-  // a swipe never counts as a tap on a day
-  const onClickCapture = (e: RMouseEvent) => {
-    if (!dragged.current) return;
-    dragged.current = false;
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const title = periodTitle(range, anchor);
-  // the neighbour, until it has become the current period
-  const nbAnchor = nbAt && periodKey(range, nbAt) !== periodKey(range, anchor) ? nbAt : null;
-  // One period's pages, kept on the page by their period: when a swipe lands, the neighbour's pages (already drawn and
-  // already in place) simply become the current ones, so nothing is drawn again and nothing blinks.
-  const slot = (a: Date, cur: boolean) => (
-    <div key={periodKey(range, a)} className={'ov-slot' + (cur ? '' : ' ov-nb')} ref={cur ? curEl : nbEl} aria-hidden={cur ? undefined : true} inert={!cur}>
-      <SpreadMemo className={cur && fade ? ' ov-fade' : ''} range={range} anchor={a} today={today} openDay={openDay} />
-    </div>
-  );
+  const title = periodTitle(range, shown);
 
   return (
     <>
@@ -292,14 +277,8 @@ export default function Overview() {
             <button className={'icon-btn' + (atStart ? ' off' : '')} type="button" aria-label={'Previous ' + range} aria-disabled={atStart} onClick={() => step(-1)}>
               <ChevronLeft />
             </button>
-            {/* the title cross-fades with a swipe: the neighbour's sits in the same spot while it is beside the pages */}
             <span className="ov-title">
-              <strong ref={curTitle}>{title}</strong>
-              {nbAnchor && (
-                <strong ref={nbTitle} aria-hidden="true">
-                  {periodTitle(range, nbAnchor)}
-                </strong>
-              )}
+              <strong>{title}</strong>
             </span>
             <button className={'icon-btn' + (atEnd ? ' off' : '')} type="button" aria-label={'Next ' + range} aria-disabled={atEnd} onClick={() => step(1)}>
               <ChevronRight />
@@ -308,7 +287,7 @@ export default function Overview() {
           <nav className="ov-switch" aria-label="Overview period">
             <div className="tabs-inner" role="tablist">
               {RANGES.map((r) => (
-                <button key={r} type="button" role="tab" className="tab" aria-selected={r === range} onClick={() => go(r, anchor)}>
+                <button key={r} type="button" role="tab" className="tab" aria-selected={r === range} onClick={() => go(r, shown)}>
                   {RANGE_LABEL[r]}
                 </button>
               ))}
@@ -318,37 +297,85 @@ export default function Overview() {
             <Close size={22} strokeWidth={2.2} />
           </button>
         </div>
-        {/* The pages follow a sideways swipe and the neighbouring period slides in beside them; the top row stays put. */}
-        <div className="ov-stage" ref={stageRef} onPointerDown={onPointerDown} onClickCapture={onClickCapture}>
-          {slot(anchor, true)}
-          {nbAnchor && slot(nbAnchor, false)}
+        {/* The book: the top row stays put while its pages turn. A turn never counts as a tap on a day. */}
+        <div
+          className="ov-stage"
+          ref={stageRef}
+          onPointerDownCapture={() => {
+            turning.current = false;
+          }}
+          onClickCapture={(e) => {
+            if (!turning.current) return;
+            turning.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          <div ref={hostRef} className="ov-book" style={layout ? ({ width: layout.two ? layout.pw * 2 : layout.pw, height: layout.ph } as CSSProperties) : undefined} />
+          {book?.els.map((el, i) => {
+            const p = book.two ? Math.floor(i / 2) : i;
+            // only the pages near the open one are drawn: those a turn can show
+            const near = book.range === range && Math.abs(p - cur) <= 1;
+            return createPortal(
+              <LeafMemo range={book.range} start={near ? book.periods[p] : null} side={book.two ? (i % 2 ? 'right' : 'left') : 'one'} today={today} openDay={openDay} />,
+              el,
+              'l' + i,
+            );
+          })}
         </div>
       </div>
     </>
   );
 }
 
-/** One period's pages: Mood and Habits, side by side sideways and stacked upright. */
-function Spread({ range, anchor, today, openDay, className = '', ref }: { range: Range; anchor: Date; today: Date; openDay: (d: DayInfo) => void; className?: string; ref?: Ref<HTMLDivElement> }) {
-  const [from, to] = rangeBounds(range, anchor);
+type Side = 'left' | 'right' | 'one';
+
+/** One page of the book: sideways Mood (left) or Habits (right); upright one page holding both, Mood above Habits. */
+function Leaf({ range, start, side, today, openDay }: { range: Range; start: Date | null; side: Side; today: Date; openDay: (d: DayInfo) => void }) {
+  if (!start) return null;
+  const [from, to] = rangeBounds(range, start);
   const props = { days: daysIn(from, to, today), today, openDay, from };
+  const mood = (
+    <Page title="Mood">
+      {range === 'week' && <WeekMood {...props} />}
+      {range === 'month' && <MonthMood {...props} />}
+      {range === 'quarter' && <QuarterMood {...props} />}
+      {range === 'year' && <YearMood {...props} />}
+    </Page>
+  );
+  const habits = (
+    <Page title="Habits">
+      <HabitsPage range={range} {...props} />
+    </Page>
+  );
   return (
-    <div className={'ov-spread' + className} ref={ref}>
-      <Page title="Mood">
-        {range === 'week' && <WeekMood {...props} />}
-        {range === 'month' && <MonthMood {...props} />}
-        {range === 'quarter' && <QuarterMood {...props} />}
-        {range === 'year' && <YearMood {...props} />}
-      </Page>
-      <Page title="Habits">
-        <HabitsPage range={range} {...props} />
-      </Page>
+    <div className="page-inner">
+      {side === 'left' ? (
+        mood
+      ) : side === 'right' ? (
+        habits
+      ) : (
+        <Sheet>
+          {mood}
+          {habits}
+        </Sheet>
+      )}
     </div>
   );
 }
 
-/** The pages are drawn again only when their period changes, never while a swipe moves them. */
-const SpreadMemo = memo(Spread, (a, b) => a.range === b.range && a.anchor.getTime() === b.anchor.getTime() && a.today.getTime() === b.today.getTime() && a.className === b.className && a.openDay === b.openDay && a.ref === b.ref);
+/** A page is drawn again only when what it shows changes, never while it turns. */
+const LeafMemo = memo(Leaf, (a, b) => a.range === b.range && a.start?.getTime() === b.start?.getTime() && a.side === b.side && a.today.getTime() === b.today.getTime() && a.openDay === b.openDay);
+
+/** Upright, the one page scrolls as a whole: Mood, then Habits. */
+function Sheet({ children }: { children: ReactNode }) {
+  const ref = useScrollIndicator<HTMLDivElement>('paper');
+  return (
+    <div className="ov-sheet" ref={ref}>
+      {children}
+    </div>
+  );
+}
 
 type P = { days: DayInfo[]; today: Date; openDay: (d: DayInfo) => void; from: Date };
 

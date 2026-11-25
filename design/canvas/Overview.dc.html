@@ -40,11 +40,13 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
     </a>
   </header>
 
-  <!-- the pages: side by side sideways, stacked upright (the stage scrolls) -->
+  <!-- the pages: a spread sideways, Mood on the left page and Habits on the right; upright one page a period, Mood above
+       Habits on the one page, which scrolls as a whole (25 November 2026: the periods are the pages of a book, turned as
+       the journal's are, see "Overview, turning to another month") -->
   <!-- iOS-style scroll indicators (no desktop scrollbars): thin, rounded, shown while scrolling, fading out after -->
   <div aria-hidden="true" style="position: absolute; z-index: 5; right: {{sc.stage.right}}px; top: {{sc.stage.top}}px; width: 3px; height: {{sc.stage.h}}px; border-radius: 2px; background: {{sc.stage.c}}; opacity: {{sc.stage.op}}; transition: opacity 0.35s ease; pointer-events: none"></div>
-  <main class="ios-scroll" onScroll="{{sc.stage.on}}" style="flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; {{stageStyle}} {{slideStyle}}">
-    <div style="width: 100%; max-width: 1160px; display: grid; border-radius: 4px; {{spreadStyle}}">
+  <main style="flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center">
+    <div class="ios-scroll" onScroll="{{sc.stage.on}}" style="width: 100%; max-width: 1160px; display: grid; border-radius: 4px; {{spreadStyle}}">
 
       <!-- ═══ Mood page ═══ -->
       <section aria-label="Mood" style="background: #FFF6C7; color: #1E2B4A; display: flex; flex-direction: column; {{pageStyle}}">
@@ -472,9 +474,8 @@ class Component extends DCLogic {
     };
     const mixAriaOf = (mix) => mix.map((n, i) => (i < 5 ? M[i].name : 'Not logged') + ' ' + n).join(', ');
 
-    // Set by the swiping board (OverviewSwipe): `offset` periods from the default one, `slide` px the pages are moved
-    // sideways (the top row stays put), `bare` for the neighbour period's copy (no top row, no desk), and
-    // onPrev / onNext so ‹ › play the same slide as a swipe.
+    // Set by the turning board (OverviewSwipe): `offset` periods from the default one, `bare` for the copy of the
+    // period being turned to (no top row, no desk), and onPrev / onNext so ‹ › play the same turn as a swipe.
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const shift = Math.round(Number(this.props.offset) || 0);
     const onPrev = typeof this.props.onPrev === 'function' ? this.props.onPrev : null;
@@ -639,18 +640,14 @@ class Component extends DCLogic {
       + (r === range ? 'background: ' + T.segOn + '; font-weight: 600; box-shadow: ' + T.segShadow + ';' : 'background: transparent; font-weight: 500;');
     const off = 'opacity: 0.3; cursor: default;', on = 'cursor: pointer;';
 
-    // dark bar on the paper; on the desk (the iPhone and iPad upright scroll the whole screen) it follows the theme
+    // the scroll indicators: a dark bar on the paper
     const onPaper = 'rgba(0,0,0,0.38)';
-    const onDesk = (this.props.theme ?? 'dark') === 'light' ? 'rgba(0,0,0,0.38)' : 'rgba(255,255,255,0.45)';
     return {
       th: T,
       deskBg: this.props.bare ? 'transparent' : T.desk,
       bareStyle: this.props.bare ? 'pointer-events: none;' : '',
       headStyle: this.props.bare ? 'visibility: hidden;' : '',
-      // the pages mid-swipe: moved sideways, and a period on its way out (or not yet in) sits a little lower on the desk, 6% smaller and into shadow (80% brightness, the paper stays solid)
-      slideStyle: 'transform: translateX(' + (Number(this.props.slide) || 0) + 'px) scale(' + (1 - 0.06 * clamp(Number(this.props.depth) || 0, 0, 1)).toFixed(4) + ');'
-        + ' filter: brightness(' + (1 - 0.2 * clamp(Number(this.props.depth) || 0, 0, 1)).toFixed(3) + '); transform-origin: 50% 40%; transition: ' + (this.props.ease || 'none') + ';',
-      sc: { stage: this.ind('stage', onDesk), mood: this.ind('mood', onPaper), habits: this.ind('habits', onPaper) },
+      sc: { stage: this.ind('stage', onPaper), mood: this.ind('mood', onPaper), habits: this.ind('habits', onPaper) },
       rootSize: 'width: ' + SZ[0] + 'px; height: ' + SZ[1] + 'px; padding-top: ' + SZ[2] + 'px; padding-bottom: ' + SZ[3] + 'px;',
       journalHref: size === 'ipadH' ? 'Journal.dc.html' : 'Journal-day-' + size + '.dc.html',
       // the top bar's columns. Sideways the period is centred on the screen and the switch sits right;
@@ -662,9 +659,7 @@ class Component extends DCLogic {
       periodCol: size === 'ipadV' ? 1 : 2,
       xCol: size === 'ipadV' ? 2 : 3,
       closeHref: size === 'ipadH' ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
-      // the swiping board cross-fades the period's title with the finger: titleFx moves and fades it, and the neighbour's
-      // bare copy shows its title alone (titleOnly) in the same spot
-      titleStyle: (size === 'ipadH' ? 'min-width: 180px;' : 'min-width: 0; padding: 0 4px;') + (this.props.titleOnly ? ' visibility: visible;' : '') + ' ' + (this.props.titleFx || ''),
+      titleStyle: size === 'ipadH' ? 'min-width: 180px;' : 'min-width: 0; padding: 0 4px;',
       navStyle: phone ? 'grid-column: 1 / -1; grid-row: 2;' : 'grid-column: ' + (size === 'ipadV' ? 2 : 3) + '; grid-row: 1; justify-self: end; margin-right: 56px;',
       trackStyle: phone ? 'flex: 1;' : '',
       hrefWeek: ovHref('week'), hrefMonth: ovHref('month'), hrefQuarter: ovHref('quarter'), hrefYear: ovHref('year'),
@@ -674,11 +669,11 @@ class Component extends DCLogic {
       prevLabel: 'Previous ' + range, nextLabel: 'Next ' + range,
       prevDisabled: String(atStart), nextDisabled: String(atEnd),
       prevStyle: atStart ? off : on, nextStyle: atEnd ? off : on,
-      stageStyle: portrait ? 'overflow-y: auto; align-items: flex-start;' : '',
-      spreadStyle: portrait ? 'grid-template-columns: minmax(0, 1fr); gap: 16px;'
+      // upright the one page fills the stage and scrolls as a whole, Mood then Habits
+      spreadStyle: portrait ? 'grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; overflow-x: hidden; background: #FFF6C7; box-shadow: ' + T.pageShadow + ';'
         : 'grid-template-columns: repeat(2, minmax(0, 1fr)); box-shadow: ' + T.spreadShadow + '; overflow: hidden;',
-      pageStyle: portrait ? 'box-shadow: ' + T.pageShadow + '; border-radius: 4px; overflow: hidden;' : 'min-height: 0;',
-      page2Style: portrait ? 'box-shadow: ' + T.pageShadow + '; border-radius: 4px; overflow: hidden;'
+      pageStyle: portrait ? '' : 'min-height: 0;',
+      page2Style: portrait ? ''
         : 'min-height: 0; box-shadow: inset 12px 0 18px -14px rgba(60,50,30,0.35);',
       bodyStyle: portrait ? 'overflow: visible;' : 'flex: 1; min-height: 0; overflow-y: auto;',
       weekColsGap: phone ? 'gap: 0;' : 'gap: 4px;',

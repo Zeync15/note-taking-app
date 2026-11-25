@@ -91,8 +91,15 @@ function fadeIn(el: Element | null) {
   el?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'ease' });
 }
 
-/** Once an opening has played, its held end states are dropped, so no clip stays on the screen (turning the iPad would cut it). */
-const drop = (anims: (Animation | null)[]) => anims.forEach((a) => a?.cancel());
+/**
+ * Once an opening has played, the flying cover and what it flew over are taken away, and only then are the held end
+ * states dropped, so no clip stays on the screen (turning the iPad would cut it). Taken away first and at once: dropped
+ * first, the faded-out cover stood at full strength over the screen until React next drew, a frame on the iPad.
+ */
+function finish(anims: (Animation | null)[], off: () => void) {
+  flushSync(off);
+  anims.forEach((a) => a?.cancel());
+}
 
 /** The journal's still copy, put back as it was (its scroll positions are lost in a clone, so they are set again). */
 function JournalStill() {
@@ -161,8 +168,7 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
     if (!s) return;
     if (reducedMotion()) return fadeIn(screen.current);
     void run(steps(s), 750, false).then((anims) => {
-      setOn(false);
-      drop(anims);
+      finish(anims, () => setOn(false));
       if (screen.current) screen.current.style.transformOrigin = '';
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -265,10 +271,7 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
   useLayoutEffect(() => {
     if (!enabled || !shelfRects.goals) return;
     if (reducedMotion()) return fadeIn(screen.current);
-    void run(steps(shelfRects.goals), length(), false).then((anims) => {
-      setOn(false);
-      drop(anims);
-    });
+    void run(steps(shelfRects.goals), length(), false).then((anims) => finish(anims, () => setOn(false)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

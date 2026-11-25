@@ -495,7 +495,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 18,
-      "title": "iPad upright: Overview, swiping to another month",
+      "title": "iPad upright: Overview, turning to another month",
       "w": 820,
       "x": 3600,
       "y": 16630
@@ -505,7 +505,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 36,
-      "title": "iPhone: Overview, swiping to another month",
+      "title": "iPhone: Overview, turning to another month",
       "w": 402,
       "x": 1928,
       "y": 15636
@@ -593,7 +593,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 18,
-      "title": "iPad sideways: Overview, swiping to another month",
+      "title": "iPad sideways: Overview, turning to another month",
       "w": 1180,
       "x": 5040,
       "y": 17930
@@ -1361,7 +1361,7 @@
       "fill": "teal",
       "page": "design",
       "size": 24,
-      "text": "Swiping between periods (redesigned 24 November 2026 to be smoother, and built). On every overview, at every size and on Week, Month, Quarter and Year, a finger swiped sideways moves one period, the same as ‹ ›: right for the one before, left for the one after. The pages follow the finger exactly and the next period slides in beside them. Nothing changes in one jump: the period leaving sinks a little as it goes (down to 94%, darkening into shadow; the paper stays solid) while the one coming in rises to full size, and the title in the top row cross-fades with the finger, drifting with it. Let go past a fifth of the width, or with a light flick, and it glides the rest of the way; otherwise it eases back. The glide takes as long as the way left to go (220 to 420 ms) on one soft ease-out, cubic-bezier(0.22, 1, 0.36, 1), so a flick lands fast and a slow drag settles gently. Past the first period (the one holding 1 October 2026) or the current one the pages give a little, harder the further you pull, and ease back. The pages move at the iPad’s full frame rate, with nothing redrawn while the finger moves, and when a glide lands the neighbour’s pages, already drawn, become the current ones, so nothing blinks (25 November 2026). Only a mostly sideways swipe counts, so up and down still scrolls; the Apple Pencil never swipes; a drag never opens a day. ‹ › play the same glide (420 ms). With Reduce Motion on, letting go fades to the next period. In Play, drag a board sideways; its drag tweak sets the frame shown.",
+      "text": "Turning between periods (25 November 2026, in place of the slide of 24 November, and built). The periods of every overview are the pages of a book, and they turn exactly as the journal’s pages do: the same curl, the same shadow, the same 400 ms. On the iPad sideways each period is a spread, Mood on the left page and Habits on the right; the next period lifts the right-hand page from its corner and turns it over the spine (its back is the next period’s Mood page, and under it lies the next period’s Habits), and the period before lifts the left-hand page the same way, mirrored. On the iPhone and the iPad upright each period is one page, Mood above Habits, scrolling as a whole; the next period curls it up from its bottom-right corner, the period before is that curl mirrored from the bottom-left, and the back of the turning page is plain paper, as the journal’s. A flick turns the page; a slower drag follows the finger, and let go past the middle it turns, before it it falls back. ‹ › turn it the same way. The book never moves, the pages under the turning one are already drawn, and the top row stays put, its title changing once the page lands. Before the first period (the one holding 1 October 2026) and after the current one there is no page to turn to. Up and down scrolls the page and never curls it; the Apple Pencil never turns a page; a turn never opens a day, and a tap on a day does, anywhere on the page. In Play, drag a board sideways or press ‹ ›; its dir and frame tweaks set the moment shown.",
       "w": 560,
       "x": 2410,
       "y": 15636

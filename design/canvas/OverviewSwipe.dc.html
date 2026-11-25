@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>iPad sideways: Overview, swiping to another month</title>
+<title>iPad sideways: Overview, turning to another month</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,76 +14,174 @@ body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
-<!-- The overview mid-swipe (redesigned 24 November 2026, smoother). The top row stays put; the pages follow the finger
-     and the neighbouring period slides in beside them. The period on its way out sinks a little (6% smaller, into shadow)
-     while the one coming in rises to full size, and the title in the top row cross-fades with the finger.
-     Drag sideways with the mouse to try it (or press ‹ ›); the `drag` tweak sets the frame shown before you touch it. -->
+<!-- Turning to another period (25 November 2026, in place of the slide of 24 November). The periods are the pages of a book
+     and turn exactly as the journal's pages do (the "Turning the page" boards): the same curl, the same 400 ms.
+     iPad sideways, a spread: the next period lifts the right-hand page (Habits) from its corner and turns it over the
+     spine; its back is the next period's Mood page, and under it lies the next period's Habits. The period before lifts
+     the left-hand page (Mood) the same way, mirrored. iPhone and iPad upright, one page: the next period curls the page
+     up from its bottom-right corner, the period before is that curl mirrored from the bottom-left; the back of the
+     turning page is plain paper. The book never moves and the top row stays put; its title changes once the page lands.
+     Drag sideways with the mouse to turn (let go past the middle and it turns, before it and it falls back), or press
+     ‹ ›; the `dir` and `frame` tweaks set the moment shown before you touch it. -->
 <div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onClickCapture="{{click}}" style="position: relative; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; background: {{desk}}; {{rootSize}}">
-  <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" offset="{{base}}" slide="{{curSlide}}" depth="{{curDepth}}" title-fx="{{curTitle}}" ease="{{ease}}" on-prev="{{goPrev}}" on-next="{{goNext}}" hint-size="100%,100%"></dc-import>
-  <sc-if value="{{hasNb}}" hint-placeholder-val="{{true}}">
-    <div style="position: absolute; inset: 0; pointer-events: none">
-      <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" offset="{{nb}}" slide="{{nbSlide}}" depth="{{nbDepth}}" title-fx="{{nbTitle}}" title-only="{{true}}" ease="{{ease}}" bare="{{true}}" hint-size="100%,100%"></dc-import>
+  <!-- the period being turned to, lying under the page: only its pages are drawn -->
+  <div style="position: absolute; inset: 0; pointer-events: none">
+    <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" offset="{{to}}" bare="{{true}}" hint-size="100%,100%"></dc-import>
+  </div>
+  <!-- the period on show, with the part of its page that has lifted away cut out -->
+  <div style="position: absolute; inset: 0; clip-path: {{curClip}}">
+    <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" offset="{{base}}" on-prev="{{goPrev}}" on-next="{{goNext}}" hint-size="100%,100%"></dc-import>
+  </div>
+  <!-- the curl: a soft shadow on the page underneath along the fold, then the lifted-up part of the page -->
+  <svg aria-hidden="true" width="{{W}}" height="{{H}}" viewBox="0 0 {{W}} {{H}}" style="position: absolute; left: 0; top: 0; pointer-events: none">
+    <defs>
+      <linearGradient id="ovturn-under" gradientUnits="userSpaceOnUse" x1="{{g.ux1}}" y1="{{g.uy1}}" x2="{{g.ux2}}" y2="{{g.uy2}}">
+        <stop offset="0" stop-color="#000000" stop-opacity="0.28"></stop>
+        <stop offset="1" stop-color="#000000" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    <polygon points="{{g.under}}" fill="url(#ovturn-under)"></polygon>
+  </svg>
+  <!-- sideways, the back of the turning page is the other period's page on the far side of the spine, carried round by the fold -->
+  <sc-if value="{{backPage}}" hint-placeholder-val="{{true}}">
+    <div style="position: absolute; inset: 0; pointer-events: none; clip-path: {{flapClip}}">
+      <div style="position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: {{flapTf}}; {{rootSize}}">
+        <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" offset="{{to}}" bare="{{true}}" hint-size="100%,100%"></dc-import>
+      </div>
     </div>
   </sc-if>
+  <svg aria-hidden="true" width="{{W}}" height="{{H}}" viewBox="0 0 {{W}} {{H}}" style="position: absolute; left: 0; top: 0; pointer-events: none">
+    <defs>
+      <linearGradient id="ovturn-back" gradientUnits="userSpaceOnUse" x1="{{g.bx1}}" y1="{{g.by1}}" x2="{{g.bx2}}" y2="{{g.by2}}">
+        <stop offset="0" stop-color="#5A4A22" stop-opacity="0.38"></stop>
+        <stop offset="0.07" stop-color="#FFFBEA" stop-opacity="0.75"></stop>
+        <stop offset="0.2" stop-color="#5A4A22" stop-opacity="0.16"></stop>
+        <stop offset="0.6" stop-color="#5A4A22" stop-opacity="0.06"></stop>
+        <stop offset="1" stop-color="#5A4A22" stop-opacity="0.02"></stop>
+      </linearGradient>
+    </defs>
+    <!-- upright the back of the turning page is plain paper, as the journal's -->
+    <polygon points="{{g.flap}}" fill="{{flapPaper}}"></polygon>
+    <polygon points="{{g.flap}}" fill="url(#ovturn-back)"></polygon>
+  </svg>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"month"},"drag":{"editor":"range","min":-1,"max":1,"step":0.01,"default":0.4},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"month"},"dir":{"editor":"enum","options":["prev","next"],"default":"prev"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.38},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    // base: periods from the default one (month: 0 is November 2026, -1 is October); d: px the finger has moved (null = the drag tweak);
-    // dir: -1 when the earlier period is beside the pages (finger moving right), +1 for the later one; ms: how long the glide takes
-    this.state = { base: 0, d: null, dir: -1, anim: false, ms: 0 };
+    // base: periods from the default one (month: 0 is November 2026, -1 is October); dir: -1 the period before, +1 the
+    // next; prog: how far through the turn, 0 to 1 (null = the dir and frame tweaks)
+    this.state = { base: 0, dir: -1, prog: null };
   }
-  componentWillUnmount() { clearTimeout(this._t); }
-  // Let go: glide the rest of the way and land on the neighbour, or ease back. The glide is as long as the way left to go
-  // (220 to 420 ms), on a soft ease-out, so a flick lands quickly and a slow drag finishes gently.
-  settle(go, dir, W, from) {
-    clearTimeout(this._t);
-    const left = go ? W - Math.abs(from) : Math.abs(from);
-    const ms = Math.round(Math.max(220, Math.min(420, 140 + 280 * (left / W))));
-    this.setState({ anim: true, dir, ms, d: go ? -dir * W : 0 });
-    this._t = setTimeout(() => {
-      this._t = null;
-      this.setState(go ? { base: this.state.base + dir, d: 0, anim: false } : { anim: false });
-    }, ms);
+  componentWillUnmount() { cancelAnimationFrame(this._raf); }
+  // Plays the turn from where it is to `end` (1 turned, 0 fallen back), 400 ms for a whole turn, as page-flip's
+  play(dir, from, end) {
+    cancelAnimationFrame(this._raf);
+    const ms = Math.max(120, 400 * Math.abs(end - from));
+    const t0 = performance.now();
+    const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+    const step = (now) => {
+      const u = Math.min(1, (now - t0) / ms);
+      const p = from + (end - from) * ease(u);
+      if (u < 1) { this.setState({ dir, prog: p }); this._raf = requestAnimationFrame(step); return; }
+      this._raf = 0;
+      this.setState(end === 1 ? { base: this.state.base + dir, dir, prog: 0 } : { dir, prog: 0 });
+    };
+    this._raf = requestAnimationFrame(step);
   }
   renderVals() {
     const size = ['phone', 'ipadV', 'ipadH'].indexOf(this.props.size) >= 0 ? this.props.size : 'ipadH';
     const range = ['week', 'month', 'quarter', 'year'].indexOf(this.props.range) >= 0 ? this.props.range : 'month';
     const theme = this.props.theme === 'light' ? 'light' : 'dark';
     const W = { phone: 402, ipadV: 820, ipadH: 1180 }[size], H = { phone: 874, ipadV: 1180, ipadH: 820 }[size];
+    const r2 = (v) => Math.round(v * 100) / 100;
     // the periods there are: from the one holding 1 October 2026 to the one holding today (16 November in the sample)
     const LIM = { week: [-6, 1], month: [-1, 0], quarter: [0, 0], year: [0, 0] }[range];
     const base = this.state.base;
     const canPrev = base > LIM[0], canNext = base < LIM[1];
-    const raw = this.state.d !== null ? this.state.d : Math.max(-1, Math.min(1, Number(this.props.drag ?? 0.4))) * W;
-    const dir = raw > 0 ? -1 : raw < 0 ? 1 : this.state.dir;
+    const tweakDir = this.props.dir === 'next' ? 1 : -1;
+    const dir = this.state.prog === null ? tweakDir : this.state.dir;
     const can = dir < 0 ? canPrev : canNext;
-    // past the first or the last period there is nothing beside the pages: they give a little, harder the further you pull
-    // (never more than an eighth of the width), and ease back
-    const d = can ? raw : Math.sign(raw) * W * 0.125 * (1 - Math.exp(-Math.abs(raw) / (W * 0.35)));
-    const hasNb = can && (raw !== 0 || this.state.anim);
-    // how far through the move: 0 the period on show, 1 the neighbour fully in
-    const p = can ? Math.min(1, Math.abs(d) / W) : 0;
-    const s = d >= 0 ? 1 : -1;
-    const clamp01 = (v) => Math.max(0, Math.min(1, v));
-    const curve = 'cubic-bezier(0.22, 1, 0.36, 1)';
-    const ms = this.state.ms || 300;
-    const tr = this.state.anim ? 'transition: transform ' + ms + 'ms ' + curve + ', opacity ' + ms + 'ms ' + curve + ';' : 'transition: none;';
-    // the title in the top row: the old one drifts 28 px with the pages and fades out by half way; the new one drifts in from the other side
-    const titleFx = (x, o) => 'display: inline-block; transform: translateX(' + x.toFixed(1) + 'px); opacity: ' + o.toFixed(3) + '; ' + tr;
+    const prog = can ? Math.max(0, Math.min(1, this.state.prog === null ? Number(this.props.frame ?? 0.38) : this.state.prog)) : 0;
 
-    const go = (to) => {
-      if (this._t || (to < 0 ? !canPrev : !canNext)) return;
-      // ‹ › play the same glide: put the neighbour just off the edge, then glide all the way (420 ms)
-      this.setState({ d: -to, dir: to, anim: false });
-      this._t = setTimeout(() => { this._t = null; this.settle(true, to, W, 0); }, 30);
+    // Where the book lies (Overview.dc.html: the safe area, the top row, then 12 clear above the book and 16 at the sides
+    // and below). Sideways a spread no wider than 1160, upright one page.
+    const spread = size === 'ipadH';
+    const top = { phone: 62 + 106, ipadV: 24 + 60, ipadH: 24 + 60 }[size] + 12;
+    const bottom = { phone: 34, ipadV: 20, ipadH: 20 }[size] + 16;
+    const bookW = Math.min(W - 32, 1160), left = (W - bookW) / 2;
+    const pw = spread ? bookW / 2 : bookW, ph = H - top - bottom;
+    // The turn is worked out on the turning page in its own frame: x runs from the edge it turns about (the spine
+    // sideways, the page's left edge upright, mirrored going back) out to its free corner, y down from its top.
+    const O = spread ? left + pw : dir > 0 ? left : left + pw;
+    const sx = dir > 0 ? 1 : -1;
+    const toScreen = (p) => [O + sx * p[0], top + p[1]];
+
+    // The fold, as on the "Turning the page" boards: it starts across the bottom corner at 45 degrees and stands up
+    // towards upright as the page turns over; the part beyond it lifts away, its back drawn reflected across the fold.
+    const a = (45 - 27 * prog) * Math.PI / 180;
+    const nx = Math.cos(a), ny = Math.sin(a);
+    const kMax = nx * pw + ny * ph;
+    const k = kMax * (1 - prog) - 0.03 * kMax * prog;
+    const clip = (poly, ax, ay, kk, below) => {
+      const out = [];
+      const side = (p) => ax * p[0] + ay * p[1] - kk;
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        const sp = side(p), sq = side(q);
+        const inP = below ? sp <= 0 : sp >= 0, inQ = below ? sq <= 0 : sq >= 0;
+        if (inP) out.push(p);
+        if (inP !== inQ) { const u = sp / (sp - sq); out.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]); }
+      }
+      return out;
     };
+    const rect = [[0, 0], [pw, 0], [pw, ph], [0, ph]];
+    const lifted = clip(rect, nx, ny, k, false);
+    const reflect = (p) => { const dd = nx * p[0] + ny * p[1] - k; return [p[0] - 2 * dd * nx, p[1] - 2 * dd * ny]; };
+    // the lifted part, laid over: sideways it may cross the spine onto the other page, upright it stays on the page
+    let flap = lifted.map(reflect);
+    flap = clip(clip(clip(clip(flap, 1, 0, spread ? -pw : 0, false), 1, 0, pw, true), 0, 1, 0, false), 0, 1, ph, true);
+    const shadow = clip(lifted, nx, ny, k + Math.min(60, pw * 0.08), true);
+    const pts = (poly) => (poly.length ? poly.map((p) => { const q = toScreen(p); return r2(q[0]) + ',' + r2(q[1]); }).join(' ') : '0,0 0,0 0,0');
+    const cpoly = (poly) => (poly.length ? 'polygon(' + poly.map((p) => { const q = toScreen(p); return r2(q[0]) + 'px ' + r2(q[1]) + 'px'; }).join(', ') + ')' : 'polygon(0 0, 0 0, 0 0)');
+    const turning = prog > 0 && lifted.length > 2;
+    // the period on show keeps all but the lifted part (the screen, with that part cut out)
+    const hole = lifted.map((p) => { const q = toScreen(p); return r2(q[0]) + ' ' + r2(q[1]); });
+    const curClip = turning ? 'path(evenodd, "M0 0 H' + W + ' V' + H + ' H0 Z M' + hole.join(' L') + ' Z")' : 'none';
+
+    // Sideways, the back of the turning page: the period turned to, its page on the far side of the spine (mirrored
+    // about the spine), carried round by the fold. As one transform of that period's screen: into the page's frame,
+    // mirrored about the spine, reflected in the fold, back to the screen.
+    const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+    const toPage = [sx, 0, 0, 1, -sx * O, -top];
+    const fromPage = [sx, 0, 0, 1, O, top];
+    const spine = [-1, 0, 0, 1, 0, 0];
+    const fold = [1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, 2 * k * nx, 2 * k * ny];
+    const M = mul(fromPage, mul(fold, mul(spine, toPage)));
+
+    const onLine = toScreen([nx * k, ny * k]);
+    const into = (dist) => toScreen([nx * (k - dist), ny * (k - dist)]);
+    const out_ = (dist) => toScreen([nx * (k + dist), ny * (k + dist)]);
+    const sh = Math.min(60, pw * 0.08);
+    const g = turning ? {
+      under: pts(shadow), flap: pts(flap),
+      ux1: r2(onLine[0]), uy1: r2(onLine[1]), ux2: r2(out_(sh)[0]), uy2: r2(out_(sh)[1]),
+      bx1: r2(onLine[0]), by1: r2(onLine[1]), bx2: r2(into(pw * 0.6)[0]), by2: r2(into(pw * 0.6)[1])
+    } : { under: '0,0 0,0 0,0', flap: '0,0 0,0 0,0', ux1: 0, uy1: 0, ux2: 1, uy2: 0, bx1: 0, by1: 0, bx2: 1, by2: 0 };
+
+    // ‹ › turn the page as a swipe does
+    const go = (to) => {
+      if (this._raf || (to < 0 ? !canPrev : !canNext)) return;
+      this.play(to, 0, 1);
+    };
+    // A finger (the mouse here) dragged sideways turns the page: to the left for the next period, to the right for the
+    // one before. Let go past the middle and it turns; before it, it falls back. Up and down is left to scroll the page.
+    const span = spread ? 2 * pw : pw;
     const down = (e) => {
-      if (e.pointerType === 'pen' || this._t) return; // the Apple Pencil never swipes
+      if (e.pointerType === 'pen' || this._raf) return; // the Apple Pencil never turns a page
       const r = e.currentTarget.getBoundingClientRect();
-      this._p = { x: e.clientX, y: e.clientY, id: e.pointerId, k: W / (r.width || W), on: false, v: 0, lx: 0, lt: e.timeStamp };
+      this._p = { x: e.clientX, y: e.clientY, id: e.pointerId, k: W / (r.width || W), on: false };
     };
     const move = (e) => {
       const q = this._p;
@@ -91,38 +189,34 @@ class Component extends DCLogic {
       const dx = (e.clientX - q.x) * q.k, dy = (e.clientY - q.y) * q.k;
       if (!q.on) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        if (Math.abs(dy) >= Math.abs(dx)) { this._p = null; return; } // mostly up or down: a scroll, left alone
+        if (Math.abs(dy) >= Math.abs(dx)) { this._p = null; return; }
         q.on = true;
         this._moved = true;
         try { e.currentTarget.setPointerCapture(q.id); } catch (err) {}
       }
-      const dt = Math.max(1, e.timeStamp - q.lt);
-      q.v = (dx - q.lx) / dt; q.lx = dx; q.lt = e.timeStamp;
-      this.setState({ d: dx, dir: dx > 0 ? -1 : 1, anim: false });
+      const d = dx > 0 ? -1 : 1;
+      if (!(d < 0 ? canPrev : canNext)) return;
+      this.setState({ dir: d, prog: Math.min(1, Math.abs(dx) / span) });
     };
     const up = () => {
       const q = this._p;
       this._p = null;
       if (!q || !q.on) return;
-      const dx = this.state.d || 0, to = dx > 0 ? -1 : 1;
-      const ok = to < 0 ? canPrev : canNext;
-      // past a fifth of the width, or a light flick the same way, it goes on; otherwise it eases back
-      const flick = Math.abs(q.v) > 0.3 && Math.sign(q.v) === Math.sign(dx);
-      this.settle(ok && dx !== 0 && (Math.abs(dx) > W / 5 || flick), to, W, ok ? dx : d);
+      const p = this.state.prog || 0;
+      this.play(this.state.dir, p, p > 0.5 ? 1 : 0);
       setTimeout(() => { this._moved = false; }, 0);
     };
-    // a drag never counts as a tap on a day
+    // a turn never counts as a tap on a day
     const click = (e) => { if (this._moved) { e.preventDefault(); e.stopPropagation(); } };
 
     return {
-      theme, size, range, base, down, move, up, click,
+      theme, size, range, base, to: base + dir, W, H, g, curClip, down, move, up, click,
       desk: theme === 'light' ? '#ECE9E3' : '#1E1C19',
       rootSize: 'width: ' + W + 'px; height: ' + H + 'px;',
-      curSlide: d, curDepth: p,
-      curTitle: titleFx(s * p * 28, clamp01(1 - p / 0.55)),
-      hasNb, nb: base + dir, nbSlide: dir < 0 ? d - W : d + W, nbDepth: 1 - p,
-      nbTitle: titleFx(-s * (1 - p) * 28, clamp01((p - 0.45) / 0.55)),
-      ease: this.state.anim ? 'transform ' + ms + 'ms ' + curve + ', filter ' + ms + 'ms ' + curve : 'none',
+      backPage: spread && turning,
+      flapClip: turning ? cpoly(flap) : 'polygon(0 0, 0 0, 0 0)',
+      flapTf: 'matrix(' + M.map((v) => r2(v * 1000) / 1000).join(', ') + ')',
+      flapPaper: spread ? 'transparent' : '#FFF6C7',
       goPrev: () => go(-1), goNext: () => go(1)
     };
   }
