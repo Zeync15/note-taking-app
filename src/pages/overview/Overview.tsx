@@ -229,6 +229,9 @@ export default function Overview() {
     pf.loadFromHTML(els);
     plainBackOfTurningPage(pf);
     if (!two) {
+      // page-flip works out two-page spreads even when it shows one page, and with an odd number of periods makes the
+      // last one a hard back cover, which turns stiffly instead of curling: every page here is soft paper
+      for (let i = 0; i < els.length; i++) (pf.getPage(i) as { setDensity(d: 'soft' | 'hard'): void }).setDensity('soft');
       // one page at a time, as the journal: a turn finishes past the middle, and going back is the forward curl mirrored
       finishPastMiddle(pf);
       mirrorTurnBack(pf, el);
