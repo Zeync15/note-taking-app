@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>iPad upright: Overview, swiping to another month</title>
+<title>iPad upright: Overview, turning to another month</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -15,13 +15,13 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
 <div style="width: 820px; height: 1180px">
-  <dc-import name="OverviewSwipe" theme="{{theme}}" size="ipadV" range="month" drag="{{drag}}" hint-size="820px,1180px"></dc-import>
+  <dc-import name="OverviewSwipe" theme="{{theme}}" size="ipadV" range="month" dir="{{dir}}" frame="{{frame}}" hint-size="820px,1180px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"drag":{"editor":"range","min":-1,"max":1,"step":0.01,"default":0.4},"$preview":{"width":820,"height":1180}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"dir":{"editor":"enum","options":["prev","next"],"default":"prev"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.38},"$preview":{"width":820,"height":1180}}'>
 class Component extends DCLogic {
   renderVals() {
-    return { theme: this.props.theme ?? 'dark', drag: this.props.drag ?? 0.4 };
+    return { theme: this.props.theme ?? 'dark', dir: this.props.dir ?? 'prev', frame: this.props.frame ?? 0.38 };
   }
 }
 </script>

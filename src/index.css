@@ -493,26 +493,28 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 }
 .icon-btn.off { opacity: 0.3; cursor: default; }
 .icon-btn.off:hover { background: transparent; }
-/* the stage takes sideways swipes itself (up and down stays the browser's scroll) and clips the pages sliding past its edges */
-.ov-stage { position: relative; flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; overflow-x: clip; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-/* the neighbouring period, beside the pages while they are swiped: one stage width away, so the two sit 32 px apart */
-.ov-slot { width: 100%; min-width: 0; display: flex; justify-content: center; }
-.ov-nb { position: absolute; top: 12px; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: center; pointer-events: none; }
-.portrait .ov-nb { bottom: auto; }
-/* with Reduce Motion the pages do not slide: the next period fades in */
-.ov-fade { animation: fade-in 0.15s ease both; }
-.ov-spread { width: 100%; max-width: 1160px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); box-shadow: var(--spread-shadow); border-radius: 4px; overflow: hidden; }
+/* the stage holds the book, 12 clear above it and 16 at the sides and below (bookLayout in Overview.tsx) */
+.ov-stage { position: relative; flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; -webkit-user-select: none; user-select: none; }
+/* the book: a spread sideways, one page upright; its pages turn with page-flip, as the journal's do */
+.ov-book { position: relative; flex-shrink: 0; border-radius: 4px; box-shadow: var(--spread-shadow); }
+.portrait .ov-book { box-shadow: var(--page-shadow); }
+/* a page being turned stays inside the book */
+.ov-book .book-el { clip-path: inset(0 round 4px); }
+/* page-flip lays every page out absolutely; the journal's .page is relative, which dropped a turning page below the book */
+.page.ov-leaf { position: absolute; border-radius: 0; }
+.page-inner > .ov-page { flex: 1; }
 .ov-page { background: var(--paper); color: var(--ink); min-height: 0; display: flex; flex-direction: column; }
-.ov-page + .ov-page { box-shadow: inset 12px 0 18px -14px rgba(60, 50, 30, 0.35); }
+/* the spine, on the right-hand page */
+.ov-leaf.right .ov-page { box-shadow: inset 12px 0 18px -14px rgba(60, 50, 30, 0.35); }
 .ov-page .band h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; color: #3a2e0a; }
 .ov-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 24px 28px; display: flex; flex-direction: column; gap: 18px; }
 /* when a period has more than fits, the body scrolls rather than squashing its bars */
 .ov-body > * { flex-shrink: 0; }
-/* upright: Mood above Habits, each full width, and the screen scrolls */
-.portrait .ov-stage { overflow-y: auto; align-items: flex-start; }
-.portrait .ov-spread { grid-template-columns: minmax(0, 1fr); gap: 16px; box-shadow: none; overflow: visible; }
-.portrait .ov-page { box-shadow: var(--page-shadow); border-radius: 4px; overflow: hidden; }
-.portrait .ov-body { overflow: visible; }
+/* upright: one page holds Mood above Habits, and scrolls as a whole */
+.ov-sheet { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.ov-sheet > .ov-page { flex: none; }
+.ov-sheet .ov-body { overflow: visible; }
+.ov-sheet .ov-page + .ov-page .band { border-radius: 0; }
 .ov-note { margin: -10px 0 0; font-size: 13px; color: #6b5414; }
 .ov-h { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6b5414; }
 .emoji-circle { width: 40px; height: 40px; border-radius: 20px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(60, 50, 20, 0.12); }
@@ -701,6 +703,3 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 /* the inside of the cover: plain card, a shade darker towards the hinge */
 .fly-back { background: linear-gradient(90deg, #eadfc9, #dccdb1); transform: rotateY(180deg); box-shadow: var(--cover-shadow); }
 .library.from-overview, .library.from-goals { animation: fade-in 0.2s ease both; }
-/* the period's title and, mid-swipe, the neighbour's, in the same spot */
-.ov-title { display: grid; justify-items: center; }
-.ov-title > strong { grid-area: 1 / 1; }
