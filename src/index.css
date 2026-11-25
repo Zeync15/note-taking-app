@@ -496,6 +496,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 /* the stage takes sideways swipes itself (up and down stays the browser's scroll) and clips the pages sliding past its edges */
 .ov-stage { position: relative; flex: 1; min-height: 0; padding: 12px 16px 16px; display: flex; justify-content: center; overflow-x: clip; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 /* the neighbouring period, beside the pages while they are swiped: one stage width away, so the two sit 32 px apart */
+.ov-slot { width: 100%; min-width: 0; display: flex; justify-content: center; }
 .ov-nb { position: absolute; top: 12px; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: center; pointer-events: none; }
 .portrait .ov-nb { bottom: auto; }
 /* with Reduce Motion the pages do not slide: the next period fades in */

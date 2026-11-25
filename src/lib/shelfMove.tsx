@@ -126,9 +126,9 @@ function Backdrop({ from, hide, backRef, dimRef }: { from: 'library' | 'journal'
 }
 
 /**
- * Overview: the pie opens into the screen, 500 ms on MOVE_EASE. The overview shows through a circle that starts as
+ * Overview: the pie opens into the screen, 750 ms on MOVE_EASE. The overview shows through a circle that starts as
  * the pie and grows past the farthest corner, its pages rising from 90%; the pie swells to 130% and dissolves in the
- * first 200 ms; what it was opened from sinks to 96% and darkens. From the journal the circle grows out of the
+ * first 300 ms; what it was opened from sinks to 96% and darkens. From the journal the circle grows out of the
  * journal's overview button instead. The X plays it backwards.
  */
 export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library' | 'journal' | null) {
@@ -149,10 +149,10 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
     if (screen.current) screen.current.style.transformOrigin = o;
     if (backRef.current) backRef.current.style.transformOrigin = o;
     return [
-      { el: screen.current, kf: [{ clipPath: `circle(${r0}px at ${o})`, transform: 'scale(.9)' }, { clipPath: `circle(${far}px at ${o})`, transform: 'none' }], duration: 500, easing: MOVE_EASE },
-      { el: pieRef.current, kf: [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.3)' }], duration: 200, easing: 'cubic-bezier(.4,0,.6,1)' },
-      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 500, easing: MOVE_EASE },
-      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 500, easing: MOVE_EASE },
+      { el: screen.current, kf: [{ clipPath: `circle(${r0}px at ${o})`, transform: 'scale(.9)' }, { clipPath: `circle(${far}px at ${o})`, transform: 'none' }], duration: 750, easing: MOVE_EASE },
+      { el: pieRef.current, kf: [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.3)' }], duration: 300, easing: 'cubic-bezier(.4,0,.6,1)' },
+      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 750, easing: MOVE_EASE },
+      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 750, easing: MOVE_EASE },
     ];
   };
 
@@ -160,7 +160,7 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
     const s = spot();
     if (!s) return;
     if (reducedMotion()) return fadeIn(screen.current);
-    void run(steps(s), 500, false).then((anims) => {
+    void run(steps(s), 750, false).then((anims) => {
       setOn(false);
       drop(anims);
       if (screen.current) screen.current.style.transformOrigin = '';
@@ -174,7 +174,7 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
     if (!s || reducedMotion()) return then(false);
     // the layer goes up and its animations start in the same frame, so nothing shows unstyled
     flushSync(() => setOn(true));
-    void run(steps(s), 500, true).then(() => then(true));
+    void run(steps(s), 750, true).then(() => then(true));
   };
 
   const s = on ? spot() : undefined;
@@ -191,25 +191,33 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
   return { layer, close, moving: !!layer };
 }
 
-/** The goals page's clip, 360–960 ms, sampled: uncovered right of the swinging cover's edge (360–800), grown to the screen (700–960). */
-function pageClip(b: DOMRect, W: number, H: number, P: number): Keyframe[] {
+/**
+ * The goals page's clip from 540 ms to `end`, sampled: uncovered right of the swinging cover's edge (540–1200 ms).
+ * Sideways (`side`) the cover lies on the goal's card and its edge goes on past the spine over the list, then the desk
+ * round the card comes in (1050–1440 ms). On one column the cover is the whole screen, so nothing is left to grow.
+ */
+function pageClip(b: DOMRect, W: number, H: number, P: number, side: boolean, end: number): Keyframe[] {
   const out: Keyframe[] = [];
   for (let i = 0; i <= 60; i++) {
-    const ms = 360 + i * 10;
-    const th = (120 * bez(0.45, 0, 0.25, 1, (ms - 360) / 440) * Math.PI) / 180;
+    const ms = 540 + (i * (end - 540)) / 60;
+    const th = (120 * bez(0.45, 0, 0.25, 1, (ms - 540) / 660) * Math.PI) / 180;
     // the cover comes towards you as it lifts, so its edge reaches past its flat spot
-    const edge = Math.max(0, Math.min(b.width, (b.width * Math.cos(th) * P) / (P - b.width * Math.sin(th))));
-    const q = bez(0.2, 0.8, 0.2, 1, (ms - 700) / 260);
+    const raw = (b.width * Math.cos(th) * P) / (P - b.width * Math.sin(th));
+    const edge = side ? Math.min(b.width, raw) : Math.max(0, Math.min(b.width, raw));
+    const q = side ? bez(0.2, 0.8, 0.2, 1, (ms - 1050) / 390) : 0;
     const l = (v: number) => v * (1 - q);
-    out.push({ offset: i / 60, clipPath: `inset(${l(b.top)}px ${l(W - b.right)}px ${l(H - b.bottom)}px ${l(b.left + edge)}px round ${l(14)}px)` });
+    out.push({ offset: i / 60, clipPath: `inset(${l(b.top)}px ${l(W - b.right)}px ${l(H - b.bottom)}px ${Math.max(0, l(b.left + edge))}px round ${l(side ? 8 : 0)}px)` });
   }
   return out;
 }
 
 /**
- * Long term goals, 960 ms: 0–420 ms the cover lifts off the shelf and grows to the biggest it can be with 32 clear all
- * round; 360–800 ms it swings open on its left edge to 120° (fading 680–800 ms), uncovering the page under it only
- * where its edge has passed; 700–960 ms the page grows from the cover's size to the screen. The X plays it backwards.
+ * Long term goals. 0–630 ms the cover lifts off the shelf and grows, changing shape on the way, into the page it opens
+ * onto: the whole screen on one column (iPhone, iPad upright), the goal's card on the iPad sideways. 540–1200 ms it
+ * swings open on its left edge (the screen's edge, or the gap between the list and the card) to 120°, fading from
+ * upright on (940–1200 ms), and the page under it shows only where its edge has passed, already at its real size.
+ * Sideways the desk round the card comes in last (1050–1440 ms), so it takes 1440 ms; on one column 1200 ms.
+ * The X plays it backwards.
  */
 export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boolean) {
   const [on, setOn] = useState(() => enabled && !!shelfRects.goals && !reducedMotion());
@@ -219,48 +227,57 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
   const swingRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
 
-  const big = () => {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const h = Math.min(H - 64, ((W - 64) * 4) / 3);
-    const w = (h * 3) / 4;
-    return new DOMRect((W - w) / 2, (H - h) / 2, w, h);
+  /** On one column the cover grows to the whole screen. */
+  const big = () => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+
+  /** The iPad sideways shows two columns: there the cover grows into the goal's card, the right-hand page. */
+  const sidePage = () => {
+    const el = screen.current;
+    const page = el?.classList.contains('both') ? el.querySelector('.goal-page') : null;
+    return page ? page.getBoundingClientRect() : null;
   };
+  const length = () => (sidePage() ? 1440 : 1200);
 
   const steps = (s: DOMRect) => {
-    const b = big();
+    const side = sidePage();
+    const b = side ?? big();
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const P = b.width * 3.2;
+    const end = length();
+    // sideways the cover is wide, so it swings with less perspective and never looms
+    const P = b.width * (side ? 5 : 4);
+    const book = bookRef.current;
+    if (book) Object.assign(book.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
     return [
-      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 420, easing: MOVE_EASE },
-      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 420, easing: MOVE_EASE },
-      // the cover is drawn at its big size and starts scaled down onto the shelf, so it stays sharp
-      { el: bookRef.current, kf: [{ transform: `translate(${s.left - b.left}px, ${s.top - b.top}px) scale(${s.width / b.width})` }, { transform: 'none' }], duration: 420, easing: MOVE_EASE },
-      { el: swingRef.current, kf: [{ transform: `perspective(${P}px) rotateY(0deg)` }, { transform: `perspective(${P}px) rotateY(-120deg)` }], delay: 360, duration: 440, easing: SWING },
-      { el: fadeRef.current, kf: [{ opacity: 1 }, { opacity: 0 }], delay: 680, duration: 120 },
-      // the page under the cover: hidden until the cover starts to lift, then uncovered behind its edge, then grown
-      { el: screen.current, kf: [{ opacity: 0 }, { opacity: 1 }], duration: 360, easing: 'step-end' },
-      { el: screen.current, kf: pageClip(b, W, H, P), delay: 360, duration: 600 },
+      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 630, easing: MOVE_EASE },
+      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 630, easing: MOVE_EASE },
+      // it changes shape on the way, from the shelf's 3:4 to the screen's or the card's (the art is cropped to fit, never stretched)
+      { el: book, kf: [{ transform: `translate(${s.left - b.left}px, ${s.top - b.top}px)`, width: `${s.width}px`, height: `${s.height}px` }, { transform: 'none', width: `${b.width}px`, height: `${b.height}px` }], duration: 630, easing: MOVE_EASE },
+      { el: swingRef.current, kf: [{ transform: `perspective(${P}px) rotateY(0deg)` }, { transform: `perspective(${P}px) rotateY(-120deg)` }], delay: 540, duration: 660, easing: SWING },
+      // from upright on it fades, so its plain inside never hangs over the page
+      { el: fadeRef.current, kf: [{ opacity: 1 }, { opacity: 0 }], delay: 940, duration: 260 },
+      // the page under the cover: hidden until the cover starts to lift, then uncovered behind its edge
+      { el: screen.current, kf: [{ opacity: 0 }, { opacity: 1 }], duration: 540, easing: 'step-end' },
+      { el: screen.current, kf: pageClip(b, W, H, P, !!side, end), delay: 540, duration: end - 540 },
     ];
   };
 
   useLayoutEffect(() => {
     if (!enabled || !shelfRects.goals) return;
     if (reducedMotion()) return fadeIn(screen.current);
-    void run(steps(shelfRects.goals), 960, false).then((anims) => {
+    void run(steps(shelfRects.goals), length(), false).then((anims) => {
       setOn(false);
       drop(anims);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** The X: the page shrinks to the cover, the cover swings shut over it and shrinks back onto the shelf. */
+  /** The X: the cover swings shut over the page and shrinks back onto the shelf. */
   const close = (then: (moved: boolean) => void) => {
     const s = shelfRects.goals;
     if (!s || reducedMotion()) return then(false);
     flushSync(() => setOn(true));
-    void run(steps(s), 960, true).then(() => then(true));
+    void run(steps(s), length(), true).then(() => then(true));
   };
 
   const b = on && shelfRects.goals ? big() : null;

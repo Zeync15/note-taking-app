@@ -14,9 +14,9 @@ body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
-<!-- Opening the overview (designed 24 November 2026). The pie on the shelf opens into the overview: the overview shows
+<!-- Opening the overview (designed 24 November 2026, slowed 25 November 2026 from 500 ms). The pie on the shelf opens into the overview: the overview shows
      through a circle that starts as the pie and grows until it fills the screen, its pages coming up from 90% to full size,
-     while the pie itself swells and dissolves and the Library sinks back and darkens. 500 ms. Closing is exactly the
+     while the pie itself swells and dissolves and the Library sinks back and darkens. 750 ms. Closing is exactly the
      opening played backwards: the overview shrinks into a circle that lands on the shelf as the pie.
      From the journal the circle grows out of (and closes back into) the journal's overview button instead.
      Click the board to play it; the `frame` tweak sets the moment shown. -->
@@ -118,7 +118,7 @@ class Component extends DCLogic {
     // the circle: from the pie to the farthest corner of the screen
     const far = Math.max(Math.hypot(at.x, at.y), Math.hypot(W - at.x, at.y), Math.hypot(at.x, H - at.y), Math.hypot(W - at.x, H - at.y));
     const r = at.r + (far - at.r) * e;
-    // the pie dissolves in the first 40% (200 ms), swelling to 130%
+    // the pie dissolves in the first 40% (300 ms), swelling to 130%
     const pf = Math.min(1, t / 0.4);
     const pieOp = journal ? 0 : 1 - this.bez(0.4, 0, 0.6, 1, pf);
     const pieS = 1 + 0.3 * this.bez(0.2, 0.8, 0.2, 1, pf);
@@ -128,7 +128,7 @@ class Component extends DCLogic {
       if (this._raf) return;
       const from = this.state.t !== null ? this.state.t : t;
       const to = from >= 0.5 ? 0 : 1;
-      const start = performance.now(), ms = 500 * Math.abs(to - from) || 500;
+      const start = performance.now(), ms = 750 * Math.abs(to - from) || 750;
       const tick = (now) => {
         const k = Math.min(1, (now - start) / ms);
         this.setState({ t: from + (to - from) * k });

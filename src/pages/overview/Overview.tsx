@@ -24,6 +24,9 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 /** Past the first or the current period the pages give a little, harder the further you pull: never more than an eighth of the width. */
 const give = (dx: number, w: number) => Math.sign(dx) * w * 0.125 * (1 - Math.exp(-Math.abs(dx) / (w * 0.35)));
 
+/** Which period, the same for any day in it: each period's pages keep this as their key on the page. */
+const periodKey = (range: Range, anchor: Date) => range + ':' + ymd(rangeBounds(range, anchor)[0]);
+
 /** "9 – 15 Nov 2026", "November 2026", "Q4 2026" or "2026". */
 function periodTitle(range: Range, anchor: Date) {
   const [from, to] = rangeBounds(range, anchor);
@@ -71,8 +74,8 @@ export default function Overview() {
   const canGo = (dir: -1 | 1) => (dir < 0 ? !atStart : !atEnd);
 
   // ─── swiping between periods ───
-  // The period beside the pages while a swipe or a glide is on: -1 the one before (on the left), +1 the one after.
-  const [nb, setNb] = useState<-1 | 1 | null>(null);
+  // The period beside the pages while a swipe or a glide is on (a day in it), and which side: -1 the one before (on the left), +1 the one after.
+  const [nbAt, setNbAt] = useState<Date | null>(null);
   const nbNow = useRef<-1 | 1 | null>(null);
   // bumped to replay the short fade that stands in for the glide under Reduce Motion
   const [fade, setFade] = useState(0);
@@ -98,7 +101,7 @@ export default function Overview() {
     if (nbNow.current === v) return;
     nbNow.current = v;
     // put on the page at once, so it can be moved in this same frame
-    flushSync(() => setNb(v));
+    flushSync(() => setNbAt(v ? shiftAnchor(range, anchor, v) : null));
   };
 
   /**
@@ -140,8 +143,14 @@ export default function Overview() {
       el.style.opacity = '';
     }
   };
-  // a new period is on (after a glide lands, or ‹ › with Reduce Motion): its pages start at rest, before they are drawn
-  useLayoutEffect(clear, [range, anchor.getTime()]);
+  // A new period is on (a glide has landed, ‹ › with Reduce Motion, or another range): its pages are at rest before they
+  // are drawn, and the neighbour has become them, so there is none beside them any more.
+  useLayoutEffect(() => {
+    clear();
+    nbNow.current = null;
+    busy.current = false;
+    setNbAt(null);
+  }, [range, anchor.getTime()]);
 
   /** Land on the period before (-1) or after (+1), with no movement. */
   const land = (dir: -1 | 1) => go(range, shiftAnchor(range, anchor, dir));
@@ -153,10 +162,12 @@ export default function Overview() {
     paint(ok ? -dir * w : 0, dir, w, !canGo(dir), ms);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
-      if (ok) land(dir);
-      else clear();
+      // Landing leaves the neighbour's pages where they are, already drawn: they become the current period's pages in
+      // the same frame the period changes (the layout effect above), so there is never a frame with nothing on screen.
+      if (ok) return land(dir);
+      clear();
       nbNow.current = null;
-      setNb(null);
+      setNbAt(null);
       busy.current = false;
     }, ms);
   };
@@ -259,7 +270,15 @@ export default function Overview() {
   };
 
   const title = periodTitle(range, anchor);
-  const nbAnchor = nb ? shiftAnchor(range, anchor, nb) : null;
+  // the neighbour, until it has become the current period
+  const nbAnchor = nbAt && periodKey(range, nbAt) !== periodKey(range, anchor) ? nbAt : null;
+  // One period's pages, kept on the page by their period: when a swipe lands, the neighbour's pages (already drawn and
+  // already in place) simply become the current ones, so nothing is drawn again and nothing blinks.
+  const slot = (a: Date, cur: boolean) => (
+    <div key={periodKey(range, a)} className={'ov-slot' + (cur ? '' : ' ov-nb')} ref={cur ? curEl : nbEl} aria-hidden={cur ? undefined : true} inert={!cur}>
+      <SpreadMemo className={cur && fade ? ' ov-fade' : ''} range={range} anchor={a} today={today} openDay={openDay} />
+    </div>
+  );
 
   return (
     <>
@@ -301,12 +320,8 @@ export default function Overview() {
         </div>
         {/* The pages follow a sideways swipe and the neighbouring period slides in beside them; the top row stays put. */}
         <div className="ov-stage" ref={stageRef} onPointerDown={onPointerDown} onClickCapture={onClickCapture}>
-          <SpreadMemo key={fade} ref={curEl} className={fade ? ' ov-fade' : ''} range={range} anchor={anchor} today={today} openDay={openDay} />
-          {nbAnchor && (
-            <div className="ov-nb" ref={nbEl} aria-hidden="true" inert>
-              <SpreadMemo range={range} anchor={nbAnchor} today={today} openDay={openDay} />
-            </div>
-          )}
+          {slot(anchor, true)}
+          {nbAnchor && slot(nbAnchor, false)}
         </div>
       </div>
     </>
