@@ -7,6 +7,7 @@ import { flushAll } from '@/lib/save';
 import { startOfToday } from '@/lib/dates';
 import { HORIZONS, HZ, TODO_PHOTO, reducedMotion } from '@/lib/assets';
 import { flipTransform, MOVE_EASE, shelfRects, usePhone } from '@/lib/viewport';
+import { run, TURN_EASE, type Step } from '@/lib/shelfMove';
 import type { PlanHorizon } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
 import { ChevronDown } from '@/components/Icons';
@@ -60,46 +61,74 @@ export default function Planner() {
   const hzRef = useRef<HTMLElement>(null);
 
   /**
-   * Opening: the pad grows from its shelf spot with the signpost note on top,
-   * then that cover note is peeled off (the same peel as turning to the next
-   * period) to show this period's note underneath.
+   * Opening (design canvas, "Opening and closing the To Do": the journal's rhythm, 27 November 2026), 1640 ms. The pad
+   * grows from its shelf square with the signpost note on top (0–450 ms), opening out from a square in the first 220 ms.
+   * As it lands the signpost note peels off in one 850 ms move (510–1360 ms) on the journal's page-turn curve, fading as
+   * it goes. The horizon bar's background fades in (510–810 ms) and its four tabs drop 10 px into place one by one,
+   * Week, Month, Quarter, Year, from 600, 670, 730 and 790 ms, 850 ms each.
    */
-  async function openPad() {
-    const pad = padRef.current;
-    const photo = photoRef.current;
-    const shelf = shelfRects.pad;
-    if (!pad || !photo || !shelf) return;
-    const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
-    peeling.current = true;
+  const OPEN_MS = 1640;
+  function padSteps(pad: HTMLElement, shelf: DOMRect): Step[] {
     const { from, ix, iy } = padSquare(pad, shelf);
-    const grow = done(pad.animate([{ transform: flipTransform(shelf, from) }, { transform: 'none' }], { duration: 450, easing: MOVE_EASE }));
-    // Fully open before the peel starts, so the peeled note isn't clipped; -40px leaves room for the stack's edges.
-    pad.animate([{ clipPath: `inset(${iy}px ${ix}px)` }, { clipPath: 'inset(-40px)' }], { duration: 220, easing: MOVE_EASE });
-    // The peel starts while the pad is still settling, so the cover doesn't linger.
-    photo.style.transformOrigin = 'top center';
-    const peelOff = done(
-      photo.animate(
-        [
-          { transform: 'rotate(-0.6deg)', opacity: 1, boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
-          { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', opacity: 0, boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
+    const photo = photoRef.current;
+    if (photo) photo.style.transformOrigin = 'top center';
+    const hz = hzRef.current;
+    const tabs = Array.from(hz?.querySelectorAll<HTMLElement>('.hz-tab') ?? []);
+    const bar = hz ? getComputedStyle(hz) : null;
+    return [
+      { el: pad, kf: [{ transform: flipTransform(shelf, from) }, { transform: 'none' }], duration: 450, easing: MOVE_EASE },
+      // fully open before the peel starts, so the peeled note isn't clipped; -40px leaves room for the stack's edges
+      { el: pad, kf: [{ clipPath: `inset(${iy}px ${ix}px)` }, { clipPath: 'inset(-40px)' }], duration: 220, easing: MOVE_EASE },
+      {
+        el: photo,
+        kf: [
+          { transform: 'perspective(1400px) translate(0px, 0px) rotateX(0deg) rotateZ(-0.6deg)', boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
+          { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
         ],
-        { duration: 300, delay: 220, easing: 'cubic-bezier(.45,0,.8,.3)', fill: 'both' },
-      ),
-    );
-    await Promise.all([grow, peelOff]);
-    peeling.current = false;
+        delay: 510,
+        duration: 850,
+        easing: TURN_EASE,
+      },
+      { el: photo, kf: [{ opacity: 1 }, { opacity: 0 }], delay: 510, duration: 850, easing: 'cubic-bezier(.42,0,1,1)' },
+      // the bar itself comes in as the pad lands (its tabs fade on their own, so it is the bar's colours that fade)
+      {
+        el: hz,
+        kf: [
+          { backgroundColor: 'transparent', borderTopColor: 'transparent' },
+          { backgroundColor: bar?.backgroundColor, borderTopColor: bar?.borderTopColor },
+        ],
+        delay: 510,
+        duration: 300,
+        easing: 'cubic-bezier(.25,.1,.25,1)',
+      },
+      ...tabs.map((el, i) => ({
+        el,
+        kf: [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
+        delay: [600, 670, 730, 790][i],
+        duration: 850,
+        easing: MOVE_EASE,
+      })),
+    ];
   }
 
   useLayoutEffect(() => {
-    if (animateIn) void openPad().then(() => setPhoto(false));
+    const pad = padRef.current;
+    const shelf = shelfRects.pad;
+    if (!animateIn || !pad || !shelf) return;
+    peeling.current = true;
+    void run(padSteps(pad, shelf), OPEN_MS, false).then((anims) => {
+      // the held end states go, so no clip stays on the pad to cut off the next peel
+      flushSync(() => setPhoto(false));
+      anims.forEach((a) => a?.cancel());
+      peeling.current = false;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
-   * Closing (the X, at every size): the opening played backwards, 520 ms in all. The cover flies back
-   * onto the note (0–300 ms), the horizon bar fades out (120–370 ms), the pad shrinks to its shelf
-   * spot (70–520 ms), trimming to a square in its last 220 ms, then the Library shows at once.
-   * Each easing is the opening's mirrored: cubic-bezier(a,b,c,d) played backwards is (1−c,1−d,1−a,1−b).
+   * Closing (the X, at every size): the opening played exactly backwards, 1640 ms. The tabs rise and fade, Year first,
+   * while the signpost note flies back onto the note; the bar fades out; the pad trims to a square and shrinks to its
+   * shelf spot; then the Library shows at once.
    */
   const closing = useRef(false);
   function closePad() {
@@ -111,25 +140,7 @@ export default function Planner() {
     closing.current = true;
     peeling.current = true;
     flushSync(() => setPhoto(true));
-    const photo = photoRef.current;
-    const { from, ix, iy } = padSquare(pad, shelf);
-    const done = (a?: Animation) => a?.finished.then(() => undefined, () => undefined);
-    const back = 'cubic-bezier(.8,0,.8,.2)'; // MOVE_EASE backwards
-    if (photo) photo.style.transformOrigin = 'top center';
-    void Promise.all([
-      done(
-        photo?.animate(
-          [
-            { transform: 'perspective(1400px) translate(-520px, -160px) rotateX(72deg) rotateZ(30deg)', opacity: 0, boxShadow: '0 60px 60px rgba(60,50,20,0.28)' },
-            { transform: 'rotate(-0.6deg)', opacity: 1, boxShadow: '0 12px 28px rgba(60,50,20,0.16)' },
-          ],
-          { duration: 300, easing: 'cubic-bezier(.2,.7,.55,1)', fill: 'both' },
-        ),
-      ),
-      done(hzRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 120, easing: 'cubic-bezier(.75,0,.75,.9)', fill: 'forwards' })),
-      done(pad.animate([{ transform: 'none' }, { transform: flipTransform(shelf, from) }], { duration: 450, delay: 70, easing: back, fill: 'forwards' })),
-      done(pad.animate([{ clipPath: 'inset(-40px)' }, { clipPath: `inset(${iy}px ${ix}px)` }], { duration: 220, delay: 300, easing: back, fill: 'forwards' })),
-    ]).then(() => navigate('/'));
+    void run(padSteps(pad, shelf), OPEN_MS, true).then(() => navigate('/'));
   }
 
   // The system's back (edge swipe, or the browser's back) also returns to the Library.
@@ -269,7 +280,7 @@ export default function Planner() {
     ) : undefined;
 
   return (
-    <div className={'app planner' + (phone ? ' phone' : ' wide') + (animateIn ? ' enter' : '')}>
+    <div className={'app planner' + (phone ? ' phone' : ' wide')}>
       <h1 className="todo-title">To Do</h1>
       <div className="plan-stage">
         <div className="pad-area">

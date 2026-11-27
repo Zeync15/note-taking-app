@@ -14,11 +14,16 @@ body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
-<!-- Opening the overview (designed 24 November 2026, slowed 25 November 2026 from 500 ms). The pie on the shelf opens into the overview: the overview shows
-     through a circle that starts as the pie and grows until it fills the screen, its pages coming up from 90% to full size,
-     while the pie itself swells and dissolves and the Library sinks back and darkens. 750 ms. Closing is exactly the
-     opening played backwards: the overview shrinks into a circle that lands on the shelf as the pie.
-     From the journal the circle grows out of (and closes back into) the journal's overview button instead.
+<!-- Opening the overview (designed 24 November 2026; 27 November 2026 in the journal's rhythm, 1640 ms). 0–450 ms the pie
+     lifts off the shelf and flies to the middle of the screen, growing to 120%, while the Library sinks back and darkens.
+     As it lands (510–1360 ms, one 850 ms move on the journal's page-turn curve) the overview opens out of it through a
+     circle that grows until it fills the screen, its pages rising from 90% to full size, while the pie swells and
+     dissolves (510–810 ms). Then the three periods before the one opening turn past like the journal's leaves, starting at
+     600, 695 and 790 ms, 850 ms each, the oldest on top: sideways each is a right-hand page turning over the spine, on one
+     column the whole page turning about its left edge; each is gone once it passes upright. Where there is no period that
+     early the leaf is plain paper. The last lands at 1640 ms on the real page. No pause and no fade at the end. Closing is
+     exactly the opening played backwards. From the journal the circle grows out of (and closes back into) the journal's
+     overview button, with no flight: it starts at once, so it takes 1130 ms.
      Click the board to play it; the `frame` tweak sets the moment shown. -->
 <div ref="{{rootRef}}" style="position: relative; overflow: hidden; background: {{desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; {{rootSize}}">
   <!-- where it was opened from: the Library (the pie has left its spot) or a day in the journal -->
@@ -32,16 +37,25 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </div>
   <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: #000000; {{dimStyle}}"></div>
 
-  <!-- the overview, seen through the growing circle -->
+  <!-- the overview, seen through the growing circle, with the earlier periods' pages turning past on top -->
   <sc-if value="{{showOv}}" hint-placeholder-val="{{true}}">
     <div style="position: absolute; inset: 0; {{clipStyle}}">
       <div style="position: absolute; inset: 0; {{ovStyle}}">
         <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" hint-size="100%,100%"></dc-import>
+        <sc-for list="{{leaves}}" as="lf" hint-placeholder-count="3">
+          <div aria-hidden="true" style="position: absolute; overflow: hidden; pointer-events: none; background: #FFF6C7; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-origin: 0 50%; {{lf.style}}">
+            <sc-if value="{{lf.real}}" hint-placeholder-val="{{true}}">
+              <div style="position: absolute; {{lf.inner}}">
+                <dc-import name="Overview" theme="{{theme}}" size="{{size}}" range="{{range}}" offset="{{lf.offset}}" bare="{{true}}" hint-size="100%,100%"></dc-import>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
       </div>
     </div>
   </sc-if>
 
-  <!-- the pie, lifted off the shelf: it swells a little and dissolves into the overview -->
+  <!-- the pie, lifted off the shelf: it flies to the middle, then swells a little and dissolves into the overview -->
   <sc-if value="{{showPie}}" hint-placeholder-val="{{true}}">
     <div aria-hidden="true" style="position: absolute; border-radius: 50%; box-shadow: {{pieShadow}}; {{pieStyle}}">
       <svg viewBox="0 0 200 200" style="display: block; width: 100%; height: 100%">
@@ -65,7 +79,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   <button type="button" aria-label="{{playLabel}}" onClick="{{play}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: pointer"></button>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"from":{"editor":"enum","options":["library","journal"],"default":"library"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.35},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"from":{"editor":"enum","options":["library","journal"],"default":"library"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.45},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -79,7 +93,7 @@ class Component extends DCLogic {
     if (prev.size !== this.props.size || prev.from !== this.props.from) { clearTimeout(this._m); this._m = setTimeout(() => this.measure(0), 120); }
   }
   componentWillUnmount() { clearTimeout(this._m); cancelAnimationFrame(this._raf); }
-  // Finds the pie on the shelf (or the journal's overview button) on the board itself, so the circle starts exactly on it.
+  // Finds the pie on the shelf (or the journal's overview button) on the board itself, so the move starts exactly on it.
   measure(tries) {
     const el = this._el;
     const sel = this.props.from === 'journal' ? 'a[aria-label$=" overview"]' : '[aria-label="Open Overview"] svg';
@@ -112,25 +126,61 @@ class Component extends DCLogic {
       ? { phone: { x: 222, y: 92, r: 22 }, ipadV: { x: 640, y: 52, r: 22 }, ipadH: { x: 1000, y: 52, r: 22 } }
       : { phone: { x: 297, y: 274, r: 78 }, ipadV: { x: 575, y: 377, r: 126 }, ipadH: { x: 734, y: 392, r: 114 } };
     const at = this.state.at || GUESS[size];
-    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.35)));
-    // one curve for all of it, the app's MOVE_EASE (the pad and the journal fly from the shelf on it)
-    const e = this.bez(0.2, 0.8, 0.2, 1, t);
-    // the circle: from the pie to the farthest corner of the screen
-    const far = Math.max(Math.hypot(at.x, at.y), Math.hypot(W - at.x, at.y), Math.hypot(at.x, H - at.y), Math.hypot(W - at.x, H - at.y));
-    const r = at.r + (far - at.r) * e;
-    // the pie dissolves in the first 40% (300 ms), swelling to 130%
-    const pf = Math.min(1, t / 0.4);
+    // from the Library 1640 ms; from the journal there is no flight, so everything starts at once and it takes 1130 ms
+    const s0 = journal ? 0 : 510;
+    const total = s0 + 1130;
+    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.45)));
+    const ms = t * total;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const move = (x) => this.bez(0.2, 0.8, 0.2, 1, x);
+    const turn = (x) => this.bez(0.35, 0.1, 0.2, 1, x);
+    // 1 · 0–450 ms, from the Library only: the pie flies to the middle of the screen, growing to 120%
+    const f = journal ? 0 : move(ms / 450);
+    const cx = at.x + (W / 2 - at.x) * f, cy = at.y + (H / 2 - at.y) * f;
+    const pr = at.r * (1 + 0.2 * f);
+    // what it was opened from sinks back and darkens: with the flight from the Library, with the circle from the journal
+    const sink = journal ? turn(ms / 850) : f;
+    // 2 · the circle opens out of the pie in one 850 ms move, from the pie to the farthest corner of the screen
+    const e = turn((ms - s0) / 850);
+    const ox = journal ? at.x : W / 2, oy = journal ? at.y : H / 2;
+    const r0 = journal ? at.r : at.r * 1.2;
+    const far = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy));
+    const r = r0 + (far - r0) * e;
+    // the pie dissolves in the first 300 ms of it, swelling to 130%
+    const pf = clamp01((ms - s0) / 300);
     const pieOp = journal ? 0 : 1 - this.bez(0.4, 0, 0.6, 1, pf);
-    const pieS = 1 + 0.3 * this.bez(0.2, 0.8, 0.2, 1, pf);
-    const origin = 'transform-origin: ' + at.x.toFixed(1) + 'px ' + at.y.toFixed(1) + 'px;';
+    const pieS = 1 + 0.3 * move(pf);
+    const origin = 'transform-origin: ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;';
+
+    // 3 · the three periods before turn past. Where the book lies (as on the Overview board): the safe area, the top row,
+    // then 12 clear above the book and 16 at the sides and below; sideways a spread no wider than 1160, upright one page.
+    const range = journal ? 'month' : 'week';
+    const LIM = { week: -6, month: -1, quarter: 0, year: 0 }[range];
+    const spread = size === 'ipadH';
+    const top = { phone: 62 + 106, ipadV: 24 + 60, ipadH: 24 + 60 }[size] + 12;
+    const bottom = { phone: 34, ipadV: 20, ipadH: 20 }[size] + 16;
+    const bookW = Math.min(W - 32, 1160), left = (W - bookW) / 2;
+    const pw = spread ? bookW / 2 : bookW, ph = H - top - bottom;
+    const lx = spread ? left + pw : left;
+    const persp = Math.round(8 * pw);
+    // bottom of the pile first: the period just before (last to turn), then two before, then the oldest on top (first)
+    const leaves = [{ k: -1, s: s0 + 280 }, { k: -2, s: s0 + 185 }, { k: -3, s: s0 + 90 }].map((lf) => {
+      const ang = 180 * turn((ms - lf.s) / 850);
+      return {
+        offset: lf.k,
+        real: lf.k >= LIM,
+        style: 'left: ' + lx.toFixed(1) + 'px; top: ' + top + 'px; width: ' + pw.toFixed(1) + 'px; height: ' + ph + 'px; border-radius: ' + (spread ? '0 4px 4px 0' : '4px') + '; transform: perspective(' + persp + 'px) rotateY(' + (-ang).toFixed(2) + 'deg); display: ' + (ang < 90 ? 'block' : 'none') + ';',
+        inner: 'left: ' + (-lx).toFixed(1) + 'px; top: ' + (-top) + 'px; width: ' + W + 'px; height: ' + H + 'px;'
+      };
+    });
 
     const play = () => {
       if (this._raf) return;
       const from = this.state.t !== null ? this.state.t : t;
       const to = from >= 0.5 ? 0 : 1;
-      const start = performance.now(), ms = 750 * Math.abs(to - from) || 750;
+      const start = performance.now(), dur = total * Math.abs(to - from) || total;
       const tick = (now) => {
-        const k = Math.min(1, (now - start) / ms);
+        const k = Math.min(1, (now - start) / dur);
         this.setState({ t: from + (to - from) * k });
         this._raf = k < 1 ? requestAnimationFrame(tick) : 0;
       };
@@ -138,20 +188,19 @@ class Component extends DCLogic {
     };
 
     return {
-      theme, size, rootRef: this.rootRef, play,
-      range: journal ? 'month' : 'week',
+      theme, size, rootRef: this.rootRef, play, range, leaves,
       fromLibrary: !journal, fromJournal: journal,
       hideKey: t > 0 ? 'overview' : '',
       desk: theme === 'light' ? '#ECE9E3' : '#1E1C19',
       rootSize: 'width: ' + W + 'px; height: ' + H + 'px;',
-      backStyle: origin + ' transform: scale(' + (1 - 0.04 * e).toFixed(4) + ');',
-      dimStyle: 'opacity: ' + (0.35 * e).toFixed(3) + ';',
-      showOv: t > 0,
-      clipStyle: 'clip-path: circle(' + r.toFixed(1) + 'px at ' + at.x.toFixed(1) + 'px ' + at.y.toFixed(1) + 'px);',
+      backStyle: origin + ' transform: scale(' + (1 - 0.04 * sink).toFixed(4) + ');',
+      dimStyle: 'opacity: ' + (0.35 * sink).toFixed(3) + ';',
+      showOv: ms > s0,
+      clipStyle: 'clip-path: circle(' + r.toFixed(1) + 'px at ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px);',
       ovStyle: origin + ' transform: scale(' + (0.9 + 0.1 * e).toFixed(4) + ');',
       showPie: !journal && t > 0 && pieOp > 0.001,
       pieShadow: theme === 'light' ? '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' : '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)',
-      pieStyle: 'left: ' + (at.x - at.r).toFixed(1) + 'px; top: ' + (at.y - at.r).toFixed(1) + 'px; width: ' + (2 * at.r).toFixed(1) + 'px; height: ' + (2 * at.r).toFixed(1) + 'px; opacity: ' + pieOp.toFixed(3) + '; transform: scale(' + pieS.toFixed(4) + ');',
+      pieStyle: 'left: ' + (cx - pr).toFixed(1) + 'px; top: ' + (cy - pr).toFixed(1) + 'px; width: ' + (2 * pr).toFixed(1) + 'px; height: ' + (2 * pr).toFixed(1) + 'px; opacity: ' + pieOp.toFixed(3) + '; transform: scale(' + pieS.toFixed(4) + ');',
       playLabel: t >= 0.5 ? 'Play closing the overview' : 'Play opening the overview'
     };
   }

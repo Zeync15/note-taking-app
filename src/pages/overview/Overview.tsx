@@ -149,7 +149,8 @@ export default function Overview() {
   const portrait = usePortrait();
   // Opened from the Library's pie or the journal's overview button, the overview opens out of it and closes back into it.
   const screenRef = useRef<HTMLDivElement>(null);
-  const pie = usePieMove(screenRef, origin?.animate ? (origin.from === 'journal' ? 'journal' : 'library') : null);
+  const [layout, setLayout] = useState<Layout | null>(null);
+  const pie = usePieMove(screenRef, origin?.animate ? (origin.from === 'journal' ? 'journal' : 'library') : null, !!layout);
   const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, origin);
   const goRef = useRef(go);
   goRef.current = go;
@@ -168,7 +169,6 @@ export default function Overview() {
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const pfRef = useRef<PageFlip | null>(null);
-  const [layout, setLayout] = useState<Layout | null>(null);
   // the book's pages, and what they were made for: page-flip owns them, React draws into them through portals
   const [book, setBook] = useState<{ els: HTMLElement[]; two: boolean; range: Range; periods: Date[] } | null>(null);
   const turning = useRef(false); // a page moved since the finger went down, so lifting it is not a tap on a day
@@ -325,6 +325,22 @@ export default function Overview() {
               'l' + i,
             );
           })}
+          {/* While it opens or closes, the three periods before this one turn past over the book, the oldest on top
+              (design canvas, "Opening and closing the overview"); plain paper where there is no period that early. */}
+          {pie.moving && layout && (
+            <div className="ov-riffle" aria-hidden="true" inert style={{ width: layout.two ? layout.pw * 2 : layout.pw, height: layout.ph, marginLeft: -(layout.two ? layout.pw : layout.pw / 2) }}>
+              {[1, 2, 3].map((k) => (
+                <div
+                  key={k}
+                  className={'page ov-leaf riffle-leaf ' + (layout.two ? 'right' : 'one')}
+                  data-turn={[280, 185, 90][k - 1]}
+                  style={{ left: layout.two ? layout.pw : 0, width: layout.pw, height: layout.ph }}
+                >
+                  <Leaf range={range} start={cur - k >= 0 ? periods[cur - k] : null} side={layout.two ? 'right' : 'one'} today={today} openDay={openDay} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </>
