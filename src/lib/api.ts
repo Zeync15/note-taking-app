@@ -80,10 +80,12 @@ export async function listJournalDays(from: string, to: string): Promise<Journal
   return (await idb.getAll<JournalDay>('journal_days')).filter((d) => d.day >= from && d.day <= to);
 }
 
-export async function saveJournalDay(d: JournalDay) {
+/** Returns the row's new updated_at. */
+export async function saveJournalDay(d: JournalDay): Promise<string> {
   const row = { day: d.day, mood: d.mood, habits_done: d.habits_done, strokes: d.strokes, updated_at: nowIso() };
   if (hasSupabase) unwrap(await sb().from('journal_days').upsert(row, { onConflict: 'user_id,day' }));
   else await idb.put('journal_days', row);
+  return row.updated_at;
 }
 
 // ─── settings ─────────────────────────────────────────────────────────────────
@@ -133,10 +135,12 @@ export async function listNotes(): Promise<Note[]> {
   return idb.getAll<Note>('notes');
 }
 
-export async function saveNote(n: Note) {
+/** Returns the row's new updated_at. */
+export async function saveNote(n: Note): Promise<string> {
   const row = { ...n, updated_at: nowIso() };
   if (hasSupabase) unwrap(await sb().from('notes').upsert(row));
   else await idb.put('notes', row);
+  return row.updated_at;
 }
 
 /** Deletes a note; in Supabase its items go with it (on delete cascade). */
@@ -150,10 +154,12 @@ export async function listNoteItems(): Promise<NoteItem[]> {
   return (await idb.getAll<NoteItem>('note_items')).sort((a, b) => a.sort - b.sort);
 }
 
-export async function saveNoteItem(it: NoteItem) {
+/** Returns the row's new updated_at. */
+export async function saveNoteItem(it: NoteItem): Promise<string> {
   const row = { ...it, updated_at: nowIso() };
   if (hasSupabase) unwrap(await sb().from('note_items').upsert(row));
   else await idb.put('note_items', row);
+  return row.updated_at;
 }
 
 export async function deleteNoteItem(id: string) {

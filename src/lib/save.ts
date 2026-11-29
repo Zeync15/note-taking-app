@@ -8,6 +8,10 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 const DELAY = 1200;
 const pending = new Map<string, () => Promise<void>>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+// Writes running right now, per key, and when each key was last queued or last
+// finished writing (performance.now()), so a refresh can tell what it must not overwrite.
+const running = new Map<string, number>();
+const touched = new Map<string, number>();
 let inflight = 0;
 let status: SaveStatus = 'idle';
 let savedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -24,10 +28,13 @@ async function run(key: string) {
   const fn = pending.get(key);
   if (!fn) return;
   pending.delete(key);
+  running.set(key, (running.get(key) ?? 0) + 1);
   inflight++;
   setStatus('saving');
   try {
     await fn();
+    settle(key);
+    touched.set(key, performance.now());
     inflight--;
     if (!inflight && !pending.size) {
       setStatus('saved');
@@ -35,6 +42,7 @@ async function run(key: string) {
       savedTimer = setTimeout(() => status === 'saved' && setStatus('idle'), 1800);
     }
   } catch (err) {
+    settle(key);
     inflight--;
     console.error('Save failed', key, err);
     // Keep it unless a newer write for the same key arrived meanwhile.
@@ -45,9 +53,30 @@ async function run(key: string) {
   }
 }
 
+function settle(key: string) {
+  const n = (running.get(key) ?? 1) - 1;
+  if (n > 0) running.set(key, n);
+  else running.delete(key);
+}
+
+/**
+ * True while this device has a write for `key` queued or running, or one that was
+ * queued or finished after `since`. A refresh that started at `since` must leave
+ * that key alone: what it fetched may predate the write.
+ */
+export function isLocallyChanged(key: string, since: number) {
+  return pending.has(key) || running.has(key) || (touched.get(key) ?? -Infinity) >= since;
+}
+
+/** Record a write for `key` that finished outside the queue. */
+export function markWritten(key: string) {
+  touched.set(key, performance.now());
+}
+
 /** Queue a write; it runs DELAY ms after the last call for the same key. */
 export function scheduleSave(key: string, fn: () => Promise<void>, delay = DELAY) {
   pending.set(key, fn);
+  touched.set(key, performance.now());
   clearTimeout(timers.get(key));
   timers.set(key, setTimeout(() => run(key), delay));
 }
