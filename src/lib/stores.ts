@@ -2,7 +2,7 @@
 // notifies subscribers and schedules a debounced save through the data layer.
 import { useSyncExternalStore } from 'react';
 import * as api from './api';
-import { scheduleSave } from './save';
+import { isLocallyChanged, markWritten, scheduleSave } from './save';
 import { uuid } from './uuid';
 import { DAY0, journalLastDay, ymd } from './dates';
 import type { GoalTopic, Habit, Horizon, JournalDay, Mood, Note, NoteItem, PaperStyle, Stroke, UserSettings } from './types';
@@ -65,8 +65,36 @@ class JournalStore extends Emitter {
     const next = { ...this.get(day), ...patch };
     this.days.set(day, next);
     this.emit();
-    scheduleSave('day:' + day, () => api.saveJournalDay(this.get(day)));
+    scheduleSave('day:' + day, async () => {
+      const at = await api.saveJournalDay(this.get(day));
+      const cur = this.days.get(day);
+      if (cur) cur.updated_at = at;
+    });
     return next;
+  }
+
+  /** Take what another device changed, leaving alone anything this device changed since `since`. */
+  merge(habits: Habit[], days: JournalDay[], settings: UserSettings, since: number) {
+    let changed = false;
+    if (JSON.stringify(habits) !== JSON.stringify(this.habits)) {
+      this.habits = habits;
+      changed = true;
+    }
+    if (!isLocallyChanged('settings', since) && settings.paper_style !== this.settings.paper_style) {
+      this.settings = settings;
+      changed = true;
+    }
+    for (const d of days) {
+      if (isLocallyChanged('day:' + d.day, since)) continue;
+      const local = this.days.get(d.day);
+      if (local && sameStamp(local.updated_at, d.updated_at)) continue;
+      const strokes = normaliseStrokes(d.strokes);
+      // Undo here would bring back ink the other device replaced.
+      if (JSON.stringify(local?.strokes ?? []) !== JSON.stringify(strokes)) this.history.delete(d.day);
+      this.days.set(d.day, { ...d, strokes });
+      changed = true;
+    }
+    if (changed) this.emit();
   }
 
   setMood(day: string, mood: Mood) {
@@ -122,6 +150,38 @@ function normaliseStrokes(raw: unknown): Stroke[] {
 
 export const journal = new JournalStore();
 
+// ─── merging another device's changes ─────────────────────────────────────────
+/** Same timestamp, whatever its spelling ("…Z" from here, "…+00:00" from Postgres). */
+function sameStamp(a?: string, b?: string) {
+  return !!a && !!b && Date.parse(a) === Date.parse(b);
+}
+
+/**
+ * The server's rows win, added and deleted ones included, except rows this device changed
+ * since `since` (or that `keep` says to keep): those stay as they are here, present or not.
+ */
+function mergeRows<T>(
+  local: Map<string, T>, server: T[], id: (r: T) => string, keyPrefix: string, since: number,
+  same: (a: T, b: T) => boolean, keep?: (r: T) => boolean,
+) {
+  const remote = new Map(server.map((r) => [id(r), r]));
+  const rows = new Map<string, T>();
+  let changed = false;
+  for (const k of new Set([...local.keys(), ...remote.keys()])) {
+    const l = local.get(k);
+    const r = remote.get(k);
+    if (isLocallyChanged(keyPrefix + k, since) || (l && keep?.(l))) {
+      if (l) rows.set(k, l);
+    } else if (r) {
+      rows.set(k, l && same(l, r) ? l : r);
+      if (!l || !same(l, r)) changed = true;
+    } else if (l) {
+      changed = true; // deleted on the other device
+    }
+  }
+  return { rows, changed };
+}
+
 // ─── planner ──────────────────────────────────────────────────────────────────
 const noteKey = (h: Horizon, period: string) => h + '|' + period;
 
@@ -168,10 +228,16 @@ class PlannerStore extends Emitter {
   private noteReady(n: Note): Promise<void> {
     if (!this.unsavedNotes.has(n.id)) return this.noteSaves.get(n.id) ?? Promise.resolve();
     this.unsavedNotes.delete(n.id);
-    const p = api.saveNote(n).catch((e) => {
-      this.unsavedNotes.add(n.id);
-      throw e;
-    });
+    const p = api.saveNote(n).then(
+      (at) => {
+        n.updated_at = at;
+        markWritten('note:' + n.id);
+      },
+      (e) => {
+        this.unsavedNotes.add(n.id);
+        throw e;
+      },
+    );
     this.noteSaves.set(n.id, p);
     return p;
   }
@@ -182,8 +248,25 @@ class PlannerStore extends Emitter {
     scheduleSave('note:' + n.id, async () => {
       if (this.unsavedNotes.has(n.id)) return this.noteReady(n);
       await this.noteSaves.get(n.id);
-      await api.saveNote(n);
+      n.updated_at = await api.saveNote(n);
     });
+  }
+
+  /** Take what another device changed, leaving alone anything this device changed since `since`. */
+  merge(topics: GoalTopic[], notes: Note[], items: NoteItem[], since: number) {
+    const t = mergeRows(new Map(this.topics.map((x) => [x.id, x])), topics, (x) => x.id, 'topic:', since,
+      (a, b) => JSON.stringify(a) === JSON.stringify(b));
+    // A note this device made but has not confirmed saved has no updated_at yet: keep it.
+    const n = mergeRows(new Map([...this.notes.values()].map((x) => [x.id, x])), notes, (x) => x.id, 'note:', since,
+      (a, b) => sameStamp(a.updated_at, b.updated_at), (x) => !x.updated_at);
+    const i = mergeRows(this.items, items, (x) => x.id, 'item:', since, (a, b) => sameStamp(a.updated_at, b.updated_at));
+    if (!t.changed && !n.changed && !i.changed) return;
+    this.topics = [...t.rows.values()].sort((a, b) => a.sort - b.sort);
+    // If both devices started the same period's note, keep this device's unsaved one in view.
+    const byPeriod = [...n.rows.values()].sort((a, b) => Number(!a.updated_at) - Number(!b.updated_at));
+    this.notes = new Map(byPeriod.map((x) => [noteKey(x.horizon, x.period_key), x]));
+    this.items = i.rows;
+    this.emit();
   }
 
   setTitle(h: Horizon, period: string, title: string | null) {
@@ -210,7 +293,9 @@ class PlannerStore extends Emitter {
       if (!it) return;
       const n = [...this.notes.values()].find((x) => x.id === it.note_id);
       if (n) await this.noteReady(n);
-      await api.saveNoteItem(it);
+      const at = await api.saveNoteItem(it);
+      const cur = this.items.get(id);
+      if (cur) cur.updated_at = at;
     });
   }
 
@@ -360,6 +445,48 @@ export function bootstrap() {
 
 export function resetStores() {
   booting = null;
+  generation++;
   journal.reset();
   planner.reset();
+}
+
+// ─── refresh: pick up what the other device saved ─────────────────────────────
+// The app loads once and an installed PWA stays in memory for days, so whenever it comes
+// back on screen it fetches everything again and merges it in.
+let generation = 0;
+let refreshing: Promise<void> | null = null;
+let lastRefresh = -Infinity;
+
+export function refresh() {
+  if (!journal.loaded || !planner.loaded || refreshing) return refreshing;
+  if (performance.now() - lastRefresh < 2000) return null;
+  const since = performance.now();
+  const gen = generation;
+  lastRefresh = since;
+  refreshing = (async () => {
+    const [habits, topics, days, settings, notes, items] = await Promise.all([
+      api.listHabits(),
+      api.listGoalTopics(),
+      api.listJournalDays(ymd(DAY0), ymd(journalLastDay())),
+      api.getSettings(),
+      api.listNotes(),
+      api.listNoteItems(),
+    ]);
+    if (gen !== generation) return; // signed out meanwhile
+    journal.merge(habits, days, settings, since);
+    planner.merge(topics, notes, items, since);
+  })()
+    .catch((e) => console.warn('Refresh failed', e))
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void refresh();
+  });
+  window.addEventListener('focus', () => void refresh());
+  window.addEventListener('online', () => void refresh());
 }
