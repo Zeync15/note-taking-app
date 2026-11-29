@@ -358,7 +358,6 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .pad-photo { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#0084d8 20%, #6ebce8 50%, #e0e7eb 80%); border-radius: 3px; transform: rotate(-0.6deg); z-index: 5; pointer-events: none; box-shadow: 0 1px 2px rgba(60, 50, 20, 0.1), 0 12px 28px rgba(60, 50, 20, 0.16); }
 /* the note takes the pad's shape; the square photo stays whole at its own shape, its sky (the edge colours) running into the rest */
 .pad-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; --fade: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.planner.enter .hz-bar { animation: fade-in 0.25s ease 0.15s both; }
 .pad .decor { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 6px 16px rgba(60, 50, 20, 0.12); }
 /* Every size: a pad glued along the top, so the sheets underneath line up at the top edge and fan out only at the
    bottom, and the note sits straight with a close shadow: nothing pokes out above it */
@@ -698,8 +697,16 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .fly-book { position: fixed; z-index: 3; pointer-events: none; transform-origin: 0 0; }
 .fly-fade { position: absolute; inset: 0; }
 .fly-swing { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
-.fly-front, .fly-back { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fly-front, .fly-back, .fly-leaf { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .fly-front .holder { position: absolute; inset: 0; display: block; }
-/* the inside of the cover: plain card, a shade darker towards the hinge */
+/* the inside of the cover and of each leaf: plain card, a shade darker towards the hinge */
 .fly-back { background: linear-gradient(90deg, #eadfc9, #dccdb1); transform: rotateY(180deg); box-shadow: var(--cover-shadow); }
+/* the three plain leaves under the cover, every other one a shade darker so their edges show */
+.fly-leaf { background: #f3ebdd; box-shadow: var(--cover-shadow); }
+.fly-leaf.shade { background: #efe5d4; }
+/* the overview's earlier periods, turning past over the book as it opens (the right-hand page sideways, the page upright) */
+.ov-riffle { position: absolute; z-index: 5; top: 12px; left: 50%; pointer-events: none; }
+.ov-riffle .riffle-leaf { position: absolute; top: 0; transform-origin: 0 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ov-riffle .riffle-leaf.right { border-radius: 0 4px 4px 0; }
+.ov-riffle .riffle-leaf.one { border-radius: 4px; }
 .library.from-overview, .library.from-goals { animation: fade-in 0.2s ease both; }

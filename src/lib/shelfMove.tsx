@@ -37,7 +37,10 @@ export function snapJournal(root: Element, button: Element) {
   journalSnap.button = button.getBoundingClientRect();
 }
 
-type Step = { el: Element | null | undefined; kf: Keyframe[]; delay?: number; duration: number; easing?: string };
+export type Step = { el: Element | null | undefined; kf: Keyframe[]; delay?: number; duration: number; easing?: string };
+
+/** The journal's page-turn curve: every opening's main move and its pages turning (design canvas, 27 November 2026). */
+export const TURN_EASE = 'cubic-bezier(.35,.1,.2,1)';
 
 /** The same curve run backwards: cubic-bezier(a,b,c,d) becomes (1-c,1-d,1-a,1-b). */
 function mirror(e: string) {
@@ -49,15 +52,27 @@ function mirror(e: string) {
   return `cubic-bezier(${1 - c},${1 - d},${1 - a},${1 - b})`;
 }
 
+/** Keyframes played backwards: reversed in order and time, each segment keeping its own curve, mirrored. */
+function backwards(kf: Keyframe[]) {
+  const n = kf.length - 1;
+  return kf.map((_, j) => {
+    const f = kf[n - j];
+    const before = kf[n - j - 1];
+    const out: Keyframe = { ...f, easing: before?.easing ? mirror(before.easing) : 'linear' };
+    if (f.offset != null) out.offset = 1 - f.offset;
+    return out;
+  });
+}
+
 /**
  * Plays a timeline forwards, or exactly backwards. Backwards is played forwards with each step's keyframes, curve and
  * delay mirrored, not with direction: 'reverse' (Chrome's compositor drew a reversed clip-path animation wrongly).
  */
-function run(steps: Step[], total: number, back: boolean) {
+export function run(steps: Step[], total: number, back: boolean) {
   return Promise.all(
     steps.map(({ el, kf, delay = 0, duration, easing = 'linear' }) => {
       if (!el) return Promise.resolve(null);
-      const k = back ? kf.slice().reverse().map((f) => (f.offset == null ? f : { ...f, offset: 1 - f.offset })) : kf;
+      const k = back ? backwards(kf) : kf;
       const a = el.animate(k, { duration, easing: back ? mirror(easing) : easing, delay: back ? total - delay - duration : delay, fill: 'both' });
       return a.finished.then(
         () => a,
@@ -83,7 +98,20 @@ function bez(x1: number, y1: number, x2: number, y2: number, x: number) {
   return cy(u);
 }
 
-const SWING = 'cubic-bezier(.45,0,.25,1)';
+/** How far through its turn (0 to 1) a sheet turning to 120° on TURN_EASE stands upright: three quarters of the angle. */
+const UPRIGHT = (() => {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const m = (lo + hi) / 2;
+    if (bez(0.35, 0.1, 0.2, 1, m) < 0.75) lo = m;
+    else hi = m;
+  }
+  return lo;
+})();
+
+/** Every opening's main move and each page turning after it: one 850 ms turn, as the journal's cover and leaves. */
+const TURN_MS = 850;
 const FADE_MS = 200;
 
 /** A short fade in place of the move, with Reduce Motion on. */
@@ -133,54 +161,96 @@ function Backdrop({ from, hide, backRef, dimRef }: { from: 'library' | 'journal'
 }
 
 /**
- * Overview: the pie opens into the screen, 750 ms on MOVE_EASE. The overview shows through a circle that starts as
- * the pie and grows past the farthest corner, its pages rising from 90%; the pie swells to 130% and dissolves in the
- * first 300 ms; what it was opened from sinks to 96% and darkens. From the journal the circle grows out of the
- * journal's overview button instead. The X plays it backwards.
+ * Overview (design canvas, "Opening and closing the overview": the journal's rhythm, 27 November 2026), 1640 ms.
+ * 0–450 ms the pie flies from its shelf spot to the middle of the screen, growing to 120%, while the Library sinks to
+ * 96% and darkens. As it lands (510–1360 ms) the overview opens out of it through a circle that grows past the farthest
+ * corner, its pages rising from 90%, while the pie swells to 130% and dissolves (510–810 ms). Then the three periods
+ * before turn past, the oldest first, from 600, 695 and 790 ms, 850 ms each: the `.riffle-leaf` pages the overview
+ * draws while this plays, each `data-turn` its start after the landing. From the journal there is no flight: the circle
+ * grows out of its overview button at once and the journal sinks with it, so it all starts 510 ms sooner (1130 ms).
+ * The X plays it exactly backwards. `ready`: the overview has laid out its book, so its turning pages are drawn.
  */
-export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library' | 'journal' | null) {
+export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library' | 'journal' | null, ready: boolean) {
   const spot = () => (from === 'library' ? shelfRects.overview : from === 'journal' && journalSnap.el ? journalSnap.button : undefined);
   const [on, setOn] = useState(() => !!spot() && !reducedMotion());
   const backRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const pieRef = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+  /** When the circle starts opening: as the pie lands, or at once from the journal. */
+  const landed = () => (from === 'library' ? 510 : 0);
+  const length = () => landed() + 1130;
 
-  const steps = (s: DOMRect) => {
-    const x = s.left + s.width / 2;
-    const y = s.top + s.height / 2;
-    const r0 = s.width / 2;
+  const steps = (s: DOMRect): Step[] => {
+    const lib = from === 'library';
+    const s0 = landed();
     const W = window.innerWidth;
     const H = window.innerHeight;
+    const sx = s.left + s.width / 2;
+    const sy = s.top + s.height / 2;
+    // from the Library the circle opens out of the pie in the middle of the screen; from the journal, out of the button
+    const x = lib ? W / 2 : sx;
+    const y = lib ? H / 2 : sy;
+    const r0 = (s.width / 2) * (lib ? 1.2 : 1);
     const far = Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y));
     const o = `${x}px ${y}px`;
     if (screen.current) screen.current.style.transformOrigin = o;
     if (backRef.current) backRef.current.style.transformOrigin = o;
-    return [
-      { el: screen.current, kf: [{ clipPath: `circle(${r0}px at ${o})`, transform: 'scale(.9)' }, { clipPath: `circle(${far}px at ${o})`, transform: 'none' }], duration: 750, easing: MOVE_EASE },
-      { el: pieRef.current, kf: [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.3)' }], duration: 300, easing: 'cubic-bezier(.4,0,.6,1)' },
-      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 750, easing: MOVE_EASE },
-      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 750, easing: MOVE_EASE },
+    const fly = (k: number) => `translate(${x - sx}px, ${y - sy}px) scale(${k})`;
+    const leaves = Array.from(screen.current?.querySelectorAll<HTMLElement>('.riffle-leaf') ?? []);
+    const out: Step[] = [
+      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: lib ? 450 : TURN_MS, easing: lib ? MOVE_EASE : TURN_EASE },
+      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: lib ? 450 : TURN_MS, easing: lib ? MOVE_EASE : TURN_EASE },
+      // the overview opening out of the pie, its pages rising from 90%
+      { el: screen.current, kf: [{ clipPath: `circle(${r0}px at ${o})`, transform: 'scale(.9)' }, { clipPath: `circle(${far}px at ${o})`, transform: 'none' }], delay: s0, duration: TURN_MS, easing: TURN_EASE },
+      // the periods before, turning past about the spine (sideways) or the page's left edge, gone once past upright
+      ...leaves.map((el) => {
+        const p = `perspective(${Math.round(8 * el.offsetWidth)}px)`;
+        return { el, kf: [{ transform: `${p} rotateY(0deg)` }, { transform: `${p} rotateY(-180deg)` }], delay: s0 + Number(el.dataset.turn), duration: TURN_MS, easing: TURN_EASE };
+      }),
     ];
+    if (lib) {
+      out.push(
+        // the overview is hidden until the pie lands
+        { el: screen.current, kf: [{ opacity: 0 }, { opacity: 1 }], duration: s0, easing: 'step-end' },
+        // the pie flies to the middle, growing to 120%, then swells to 130% of that as it dissolves
+        {
+          el: pieRef.current,
+          kf: [
+            { transform: 'none', offset: 0, easing: MOVE_EASE },
+            { transform: fly(1.2), offset: 450 / 810 },
+            { transform: fly(1.2), offset: 510 / 810, easing: MOVE_EASE },
+            { transform: fly(1.56), offset: 1 },
+          ],
+          duration: 810,
+        },
+        { el: pieRef.current, kf: [{ opacity: 1 }, { opacity: 0 }], delay: s0, duration: 300, easing: 'cubic-bezier(.4,0,.6,1)' },
+      );
+    }
+    return out;
   };
 
+  // Starts once the overview's book is laid out (the same frame, before anything is painted), so its pages can turn.
   useLayoutEffect(() => {
+    if (!ready || started.current) return;
+    started.current = true;
     const s = spot();
     if (!s) return;
     if (reducedMotion()) return fadeIn(screen.current);
-    void run(steps(s), 750, false).then((anims) => {
+    void run(steps(s), length(), false).then((anims) => {
       finish(anims, () => setOn(false));
       if (screen.current) screen.current.style.transformOrigin = '';
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
   /** The X: shrink back into the pie (or the journal's button), then show what it was opened from; `then(false)` when nothing moved. */
   const close = (then: (moved: boolean) => void) => {
     const s = spot();
     if (!s || reducedMotion()) return then(false);
-    // the layer goes up and its animations start in the same frame, so nothing shows unstyled
+    // the layer (and the pages that turn back) go up and its animations start in the same frame, so nothing shows unstyled
     flushSync(() => setOn(true));
-    void run(steps(s), 750, true).then(() => then(true));
+    void run(steps(s), length(), true).then(() => then(true));
   };
 
   const s = on ? spot() : undefined;
@@ -197,20 +267,26 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
   return { layer, close, moving: !!layer };
 }
 
+/** Long term goals: the cover from 510 ms, then the three leaves under it, the bottom one last. */
+const GOALS_SHEETS = [510, 600, 695, 790];
+const GOALS_MS = 1640;
+
 /**
- * The goals page's clip from 540 ms to `end`, sampled: uncovered right of the swinging cover's edge (540–1200 ms).
- * Sideways (`side`) the cover lies on the goal's card and its edge goes on past the spine over the list, then the desk
- * round the card comes in (1050–1440 ms). On one column the cover is the whole screen, so nothing is left to grow.
+ * The goals page's clip from 510 ms to the end, sampled: uncovered right of the last leaf's edge as it swings (790–1640
+ * ms), everything before it lying under the cover and the leaves. Sideways (`side`) the sheets lie on the goal's card
+ * and their edge goes on past the spine over the list, then the desk round the card comes in (1250–1640 ms). On one
+ * column the sheets are the whole screen, so nothing is left to grow.
  */
-function pageClip(b: DOMRect, W: number, H: number, P: number, side: boolean, end: number): Keyframe[] {
+function pageClip(b: DOMRect, W: number, H: number, P: number, side: boolean): Keyframe[] {
   const out: Keyframe[] = [];
+  const last = GOALS_SHEETS[GOALS_SHEETS.length - 1];
   for (let i = 0; i <= 60; i++) {
-    const ms = 540 + (i * (end - 540)) / 60;
-    const th = (120 * bez(0.45, 0, 0.25, 1, (ms - 540) / 660) * Math.PI) / 180;
-    // the cover comes towards you as it lifts, so its edge reaches past its flat spot
+    const ms = 510 + (i * (GOALS_MS - 510)) / 60;
+    const th = (120 * bez(0.35, 0.1, 0.2, 1, (ms - last) / TURN_MS) * Math.PI) / 180;
+    // the leaf comes towards you as it lifts, so its edge reaches past its flat spot
     const raw = (b.width * Math.cos(th) * P) / (P - b.width * Math.sin(th));
     const edge = side ? Math.min(b.width, raw) : Math.max(0, Math.min(b.width, raw));
-    const q = side ? bez(0.2, 0.8, 0.2, 1, (ms - 1050) / 390) : 0;
+    const q = side ? bez(0.2, 0.8, 0.2, 1, (ms - 1250) / 390) : 0;
     const l = (v: number) => v * (1 - q);
     out.push({ offset: i / 60, clipPath: `inset(${l(b.top)}px ${l(W - b.right)}px ${l(H - b.bottom)}px ${Math.max(0, l(b.left + edge))}px round ${l(side ? 8 : 0)}px)` });
   }
@@ -218,20 +294,22 @@ function pageClip(b: DOMRect, W: number, H: number, P: number, side: boolean, en
 }
 
 /**
- * Long term goals. 0–630 ms the cover lifts off the shelf and grows, changing shape on the way, into the page it opens
- * onto: the whole screen on one column (iPhone, iPad upright), the goal's card on the iPad sideways. 540–1200 ms it
- * swings open on its left edge (the screen's edge, or the gap between the list and the card) to 120°, fading from
- * upright on (940–1200 ms), and the page under it shows only where its edge has passed, already at its real size.
- * Sideways the desk round the card comes in last (1050–1440 ms), so it takes 1440 ms; on one column 1200 ms.
- * The X plays it backwards.
+ * Long term goals (design canvas, "Opening and closing long term goals": the journal's rhythm, 27 November 2026),
+ * 1640 ms at every size. 0–450 ms the cover lifts off the shelf and grows, changing shape on the way, into the page it
+ * opens onto: the whole screen on one column (iPhone, iPad upright), the goal's card on the iPad sideways. As it lands
+ * (510–1360 ms) it swings open on its left edge (the screen's edge, or the gap between the list and the card) to 120°,
+ * and three plain leaves under it follow from 600, 695 and 790 ms, 850 ms each; every sheet fades from upright on. The
+ * page under them shows only where the last leaf's edge has passed, already at its real size; sideways the desk round
+ * the card comes in last (1250–1640 ms). The X plays it backwards.
  */
 export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boolean) {
   const [on, setOn] = useState(() => enabled && !!shelfRects.goals && !reducedMotion());
   const backRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
-  const swingRef = useRef<HTMLDivElement>(null);
-  const fadeRef = useRef<HTMLDivElement>(null);
+  // the cover first, then the leaves under it, top to bottom (GOALS_SHEETS's order)
+  const swingRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const fadeRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   /** On one column the cover grows to the whole screen. */
   const big = () => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
@@ -242,60 +320,79 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
     const page = el?.classList.contains('both') ? el.querySelector('.goal-page') : null;
     return page ? page.getBoundingClientRect() : null;
   };
-  const length = () => (sidePage() ? 1440 : 1200);
-
-  const steps = (s: DOMRect) => {
+  const steps = (s: DOMRect): Step[] => {
     const side = sidePage();
     const b = side ?? big();
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const end = length();
-    // sideways the cover is wide, so it swings with less perspective and never looms
+    // sideways the sheets are wide, so they swing with less perspective and never loom
     const P = b.width * (side ? 5 : 4);
     const book = bookRef.current;
     if (book) Object.assign(book.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
+    const up = UPRIGHT * TURN_MS;
     return [
-      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 630, easing: MOVE_EASE },
-      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 630, easing: MOVE_EASE },
+      { el: backRef.current, kf: [{ transform: 'none' }, { transform: 'scale(.96)' }], duration: 450, easing: MOVE_EASE },
+      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 450, easing: MOVE_EASE },
       // it changes shape on the way, from the shelf's 3:4 to the screen's or the card's (the art is cropped to fit, never stretched)
-      { el: book, kf: [{ transform: `translate(${s.left - b.left}px, ${s.top - b.top}px)`, width: `${s.width}px`, height: `${s.height}px` }, { transform: 'none', width: `${b.width}px`, height: `${b.height}px` }], duration: 630, easing: MOVE_EASE },
-      { el: swingRef.current, kf: [{ transform: `perspective(${P}px) rotateY(0deg)` }, { transform: `perspective(${P}px) rotateY(-120deg)` }], delay: 540, duration: 660, easing: SWING },
-      // from upright on it fades, so its plain inside never hangs over the page
-      { el: fadeRef.current, kf: [{ opacity: 1 }, { opacity: 0 }], delay: 940, duration: 260 },
-      // the page under the cover: hidden until the cover starts to lift, then uncovered behind its edge
-      { el: screen.current, kf: [{ opacity: 0 }, { opacity: 1 }], duration: 540, easing: 'step-end' },
-      { el: screen.current, kf: pageClip(b, W, H, P, !!side, end), delay: 540, duration: end - 540 },
+      { el: book, kf: [{ transform: `translate(${s.left - b.left}px, ${s.top - b.top}px)`, width: `${s.width}px`, height: `${s.height}px` }, { transform: 'none', width: `${b.width}px`, height: `${b.height}px` }], duration: 450, easing: MOVE_EASE },
+      // the cover, then each leaf: one 850 ms swing to 120°, fading from upright on so its plain inside never hangs over the page
+      ...GOALS_SHEETS.flatMap((start, i) => [
+        { el: swingRefs.current[i], kf: [{ transform: `perspective(${P}px) rotateY(0deg)` }, { transform: `perspective(${P}px) rotateY(-120deg)` }], delay: start, duration: TURN_MS, easing: TURN_EASE },
+        { el: fadeRefs.current[i], kf: [{ opacity: 1 }, { opacity: 0 }], delay: start + up, duration: TURN_MS - up },
+      ]),
+      // the page under the sheets: hidden until the cover starts to lift, then uncovered behind the last leaf's edge
+      { el: screen.current, kf: [{ opacity: 0 }, { opacity: 1 }], duration: 510, easing: 'step-end' },
+      { el: screen.current, kf: pageClip(b, W, H, P, !!side), delay: 510, duration: GOALS_MS - 510 },
     ];
   };
 
   useLayoutEffect(() => {
     if (!enabled || !shelfRects.goals) return;
     if (reducedMotion()) return fadeIn(screen.current);
-    void run(steps(shelfRects.goals), length(), false).then((anims) => finish(anims, () => setOn(false)));
+    void run(steps(shelfRects.goals), GOALS_MS, false).then((anims) => finish(anims, () => setOn(false)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** The X: the cover swings shut over the page and shrinks back onto the shelf. */
+  /** The X: the leaves and the cover swing shut over the page and it shrinks back onto the shelf. */
   const close = (then: (moved: boolean) => void) => {
     const s = shelfRects.goals;
     if (!s || reducedMotion()) return then(false);
     flushSync(() => setOn(true));
-    void run(steps(s), length(), true).then(() => then(true));
+    void run(steps(s), GOALS_MS, true).then(() => then(true));
   };
 
   const b = on && shelfRects.goals ? big() : null;
+  // drawn bottom first: the leaves under the cover, then the cover on top
+  const sheets = GOALS_SHEETS.map((_, i) => i).reverse();
   const layer = b && (
     <>
       <Backdrop from="library" hide="goals" backRef={backRef} dimRef={dimRef} />
       <div className="fly-book" ref={bookRef} aria-hidden="true" style={{ left: b.left, top: b.top, width: b.width, height: b.height }}>
-        <div className="fly-fade" ref={fadeRef}>
-          <div className="fly-swing" ref={swingRef}>
-            <div className="fly-front">
-              <LibraryGoals />
+        {sheets.map((i) => (
+          <div
+            key={i}
+            className="fly-fade"
+            ref={(el) => {
+              fadeRefs.current[i] = el;
+            }}
+          >
+            <div
+              className="fly-swing"
+              ref={(el) => {
+                swingRefs.current[i] = el;
+              }}
+            >
+              {i === 0 ? (
+                <div className="fly-front">
+                  <LibraryGoals />
+                </div>
+              ) : (
+                <div className={'fly-leaf' + (i === 2 ? ' shade' : '')} />
+              )}
+              <div className="fly-back" />
             </div>
-            <div className="fly-back" />
           </div>
-        </div>
+        ))}
       </div>
     </>
   );

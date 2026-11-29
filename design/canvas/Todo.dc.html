@@ -120,7 +120,7 @@ a:hover{color:#1E3A7B}
           </div>
         </section>
 
-        <!-- Closing (the X, at every size): the opening played backwards. The signpost cover flies back onto the note, the bar fades out, the pad trims to a square and shrinks to its shelf spot, then the Library shows. -->
+        <!-- Closing (the X, at every size): the opening played backwards, 1640 ms. The tabs rise and fade out, Year first, while the signpost cover flies back onto the note; the bar fades out, the pad trims to a square and shrinks to its shelf spot, then the Library shows. -->
         <sc-if value="{{cl.show}}" hint-placeholder-val="{{ false }}">
           <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; border-radius: 3px; overflow: hidden; background: linear-gradient(#0084d8 20%, #6ebce8 50%, #e0e7eb 80%); transform-origin: top center; transform: {{cl.cover}}; opacity: {{cl.coverOp}}; box-shadow: 0 12px 28px rgba(60,50,20,0.16); pointer-events: none">
             <img src="/_blob/93329b7fa18754d364c3a3a133fdb9b5" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain">
@@ -197,19 +197,19 @@ a:hover{color:#1E3A7B}
   </main>
 
   <nav aria-label="Planning horizon" role="tablist" style="flex-shrink: 0; opacity: {{cl.hz}}; display: flex; justify-content: {{z.hzJustify}}; padding: {{z.hzPad}}; background: {{T.hzBg}}; border-top: 1px solid {{T.line}}">
-    <button type="button" role="tab" aria-selected="{{t0.sel}}" onClick="{{t0.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t0.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t0.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+    <button type="button" role="tab" aria-selected="{{t0.sel}}" onClick="{{t0.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t0.color}}; opacity: {{t0.op}}; transform: {{t0.drop}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t0.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
       <span aria-hidden="true" style="width: {{t0.w}}px; height: {{t0.h}}px; border-radius: 5px; background: #FFF3A6; transform: {{t0.tilt}}; box-shadow: {{t0.shadow}}"></span>
       Week
     </button>
-    <button type="button" role="tab" aria-selected="{{t1.sel}}" onClick="{{t1.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t1.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t1.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+    <button type="button" role="tab" aria-selected="{{t1.sel}}" onClick="{{t1.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t1.color}}; opacity: {{t1.op}}; transform: {{t1.drop}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t1.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
       <span aria-hidden="true" style="width: {{t1.w}}px; height: {{t1.h}}px; border-radius: 5px; background: #FFDDC2; transform: {{t1.tilt}}; box-shadow: {{t1.shadow}}"></span>
       Month
     </button>
-    <button type="button" role="tab" aria-selected="{{t2.sel}}" onClick="{{t2.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t2.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t2.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+    <button type="button" role="tab" aria-selected="{{t2.sel}}" onClick="{{t2.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t2.color}}; opacity: {{t2.op}}; transform: {{t2.drop}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t2.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
       <span aria-hidden="true" style="width: {{t2.w}}px; height: {{t2.h}}px; border-radius: 5px; background: #D4F0DA; transform: {{t2.tilt}}; box-shadow: {{t2.shadow}}"></span>
       Quarter
     </button>
-    <button type="button" role="tab" aria-selected="{{t3.sel}}" onClick="{{t3.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t3.color}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t3.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
+    <button type="button" role="tab" aria-selected="{{t3.sel}}" onClick="{{t3.pick}}" style="flex: {{z.tabFlex}}; min-width: 0; height: {{z.tabH}}px; padding: 0; border: none; background: transparent; color: {{t3.color}}; opacity: {{t3.op}}; transform: {{t3.drop}}; font-family: inherit; font-size: {{z.tabSize}}px; font-weight: {{t3.weight}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer">
       <span aria-hidden="true" style="width: {{t3.w}}px; height: {{t3.h}}px; border-radius: 5px; background: #D6E8FB; transform: {{t3.tilt}}; box-shadow: {{t3.shadow}}"></span>
       Year
     </button>
@@ -311,12 +311,16 @@ class Component extends DCLogic {
     };
   }
 
-  // The closing frames (the X, at every size): the opening run backwards, so closing time t shows the opening at 520 − t.
-  // Opening: the pad grows from its shelf square over 450 ms (cubic-bezier(.2,.8,.2,1)), opening out from a
-  // square in the first 220 ms; the cover peels off from 220 to 520 ms (cubic-bezier(.45,0,.8,.3)); the bar fades in 150–400 ms.
+  // The closing frames (the X, at every size): the opening run backwards, so closing time t shows the opening at 1640 − t.
+  // Opening (27 November 2026, in the journal's rhythm, 1640 ms): the pad grows from its shelf square over 450 ms
+  // (cubic-bezier(.2,.8,.2,1)), opening out from a square in the first 220 ms. As it lands the signpost cover peels off in
+  // one 850 ms move, 510–1360 ms, on the journal's page-turn curve cubic-bezier(.35,.1,.2,1), fading as it goes (ease-in).
+  // The bar's background fades in 510–810 ms and its four tabs drop in one by one, Week, Month, Quarter, Year, starting at
+  // 600, 670, 730 and 790 ms, 850 ms each (cubic-bezier(.2,.8,.2,1)), each falling 10 px into place as it fades in.
   closingFrame(size) {
-    const none = { show: false, pad: 'none', clip: 'none', cover: 'none', coverOp: 1, hz: 1 };
-    const at = { cover: 150, shrink: 400 }[this.props.closing];
+    const still = { op: 1, drop: 'none' };
+    const none = { show: false, pad: 'none', clip: 'none', cover: 'none', coverOp: 1, hz: 1, tabs: { week: still, month: still, quarter: still, year: still } };
+    const at = { cover: 900, shrink: 1400 }[this.props.closing];
     // per size: the pad (centre cx, cy; w × h) and the To Do square on that size's Library shelf (centre sx, sy; side s)
     const G = {
       phone: { cx: 201, cy: 416.5, w: 366, h: 689, sx: 295, sy: 277.5, s: 155 },
@@ -331,24 +335,29 @@ class Component extends DCLogic {
       t = Math.min(1, Math.max(0, t));
       return ((ay * t + by) * t + cy) * t;
     };
-    const MOVE = bez(0.2, 0.8, 0.2, 1), PEEL = bez(0.45, 0, 0.8, 0.3);
+    const MOVE = bez(0.2, 0.8, 0.2, 1), TURN = bez(0.35, 0.1, 0.2, 1), IN = bez(0.42, 0, 1, 1);
     const cl = (v) => Math.min(1, Math.max(0, v));
-    const o = 520 - at;
+    const o = 1640 - at;
     // the pad shrinks from its centred square (the shorter side) onto the shelf square
     const side = Math.min(G.w, G.h);
     const g = MOVE(cl(o / 450)), k = G.s / side + (1 - G.s / side) * g;
     const dx = (G.sx - G.cx) * (1 - g), dy = (G.sy - G.cy) * (1 - g);
     const trim = 1 - MOVE(cl(o / 220));
     const iy = ((G.h - side) / 2) * trim, ix = ((G.w - side) / 2) * trim;
-    const e = PEEL(cl((o - 220) / 300));
+    const u = cl((o - 510) / 850), e = TURN(u);
     const r = (n) => Math.round(n * 100) / 100;
+    const drop = (start) => {
+      const g = MOVE(cl((o - start) / 850));
+      return { op: r(g), drop: 'translateY(' + r(-10 * (1 - g)) + 'px)' };
+    };
     return {
       show: true,
       pad: 'translate(' + r(dx) + 'px, ' + r(dy) + 'px) scale(' + r(k) + ')',
       clip: 'inset(' + r(iy) + 'px ' + r(ix) + 'px round 3px)',
       cover: 'perspective(1400px) translate(' + r(-520 * e) + 'px, ' + r(-160 * e) + 'px) rotateX(' + r(72 * e) + 'deg) rotateZ(' + r(-0.6 + 30.6 * e) + 'deg)',
-      coverOp: r(1 - e),
-      hz: r(cl((o - 150) / 250))
+      coverOp: r(1 - IN(u)),
+      hz: r(cl((o - 510) / 300)),
+      tabs: { week: drop(600), month: drop(670), quarter: drop(730), year: drop(790) }
     };
   }
 
@@ -451,7 +460,10 @@ class Component extends DCLogic {
 
     const tab = (k) => {
       const sel = k === h;
+      const tc = this.closingFrame(size).tabs[k];
       return {
+        op: tc.op,
+        drop: tc.drop,
         sel: sel ? 'true' : 'false',
         color: sel ? T.uiInk : T.muted,
         weight: sel ? 700 : 500,

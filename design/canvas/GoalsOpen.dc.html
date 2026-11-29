@@ -15,33 +15,43 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
 <!-- Opening long term goals (designed 24 November 2026; redesigned 25 November 2026 so nothing under the cover is ever
-     cut off, and slowed). The cover opens onto a page that is already at its real size and place. 0–630 ms the cover lifts
-     off the shelf and grows, changing shape on the way (its art cropped to fit, never stretched), into that page, while the
-     Library sinks back and darkens: on one column (the iPhone and the iPad upright) the page is the whole screen; on the iPad
-     sideways it is the goal's card, the right-hand of the two columns. 540–1200 ms the cover swings open on its left edge
-     like a book's, to 120°: on one column the screen's left edge, sideways the gap between the list and the card, like a
-     spine. The screen under the cover shows only where the cover's edge has swept past. Once past upright its plain inside
-     shows and it fades (940–1200 ms), swinging off the left of the screen on one column and on over the list sideways,
-     uncovering the list as it goes, with only a little perspective so it never looms. Sideways the desk round the card
-     comes in last (1050–1440 ms), so it takes 1440 ms; on one column 1200 ms. Closing is exactly the opening played
-     backwards: the cover swings shut over the page and shrinks back onto the shelf.
-     Click the board to play it; the `frame` tweak sets the moment shown. -->
+     cut off; 27 November 2026 in the journal's rhythm, 1640 ms at every size). The cover opens onto a page that is already
+     at its real size and place. 0–450 ms the cover lifts off the shelf and grows, changing shape on the way (its art
+     cropped to fit, never stretched), into that page, while the Library sinks back and darkens: on one column (the iPhone
+     and the iPad upright) the page is the whole screen; on the iPad sideways it is the goal's card, the right-hand of the
+     two columns. As it lands it swings open on its left edge like a book's, in one 850 ms move (510–1360 ms) on the
+     journal's page-turn curve, to 120°: on one column the screen's left edge, sideways the gap between the list and the
+     card, like a spine. Three plain paper leaves under it follow, starting at 600, 695 and 790 ms, 850 ms each. Each sheet
+     fades from upright on, so its plain inside never hangs over the page, swinging off the left of the screen on one column
+     and on over the list sideways, with only a little perspective so it never looms. The screen under them shows only
+     where the last leaf's edge has swept past; sideways the desk round the card comes in last (1250–1640 ms). Closing is
+     exactly the opening played backwards: the leaves and the cover swing shut over the page and it shrinks back onto the
+     shelf. Click the board to play it; the `frame` tweak sets the moment shown. -->
 <div ref="{{rootRef}}" style="position: relative; overflow: hidden; background: {{desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; {{rootSize}}">
   <div style="position: absolute; inset: 0; {{backStyle}}">
     <dc-import name="Main" theme="{{theme}}" size="{{size}}" hide="{{hideKey}}" hint-size="100%,100%"></dc-import>
   </div>
   <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: #000000; {{dimStyle}}"></div>
 
-  <!-- the goals screen, opening out from behind the cover -->
+  <!-- the goals screen, opening out from behind the leaves -->
   <sc-if value="{{showGoals}}" hint-placeholder-val="{{true}}">
     <div style="position: absolute; inset: 0; {{clipStyle}}">
       <dc-import name="Goals" theme="{{theme}}" size="{{size}}" view="list" hint-size="100%,100%"></dc-import>
     </div>
   </sc-if>
 
-  <!-- the cover: off the shelf, growing, then swinging open on its left edge -->
+  <!-- the cover and, under it, three plain leaves: off the shelf, growing, then swinging open on their left edge one after another -->
   <sc-if value="{{showCover}}" hint-placeholder-val="{{true}}">
-    <div aria-hidden="true" style="position: absolute; perspective: {{persp}}px; {{boxStyle}}">
+    <div aria-hidden="true" style="position: absolute; {{boxStyle}}">
+      <sc-for list="{{leaves}}" as="lf" hint-placeholder-count="3">
+        <div style="position: absolute; inset: 0; perspective: {{persp}}px; perspective-origin: 0 50%; {{lf.fade}}">
+          <div style="position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; {{lf.swing}}">
+            <div style="position: absolute; inset: 0; background: {{lf.paper}}; backface-visibility: hidden; -webkit-backface-visibility: hidden; {{faceStyle}}"></div>
+            <div style="position: absolute; inset: 0; background: linear-gradient(90deg, #EADFC9, #DCCDB1); transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; {{faceStyle}}"></div>
+          </div>
+        </div>
+      </sc-for>
+      <div style="position: absolute; inset: 0; perspective: {{persp}}px; perspective-origin: 0 50%; {{coverFade}}">
       <div style="position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; {{swingStyle}}">
         <!-- outside: the trail up the peak, as on the shelf -->
         <div style="position: absolute; inset: 0; overflow: hidden; background: #F6D7AE; backface-visibility: hidden; -webkit-backface-visibility: hidden; {{faceStyle}}">
@@ -59,13 +69,14 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
         <!-- inside: plain card, a shade darker towards the hinge -->
         <div style="position: absolute; inset: 0; background: linear-gradient(90deg, #EADFC9, #DCCDB1); transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; {{faceStyle}}"></div>
       </div>
+      </div>
     </div>
   </sc-if>
 
   <button type="button" aria-label="{{playLabel}}" onClick="{{play}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: pointer"></button>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.6},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.5},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -106,38 +117,44 @@ class Component extends DCLogic {
     // until the board has measured itself: the cover's spot on each shelf
     const GUESS = { phone: { x: 222, y: 515, w: 160, h: 213.3 }, ipadV: { x: 520, y: 669, w: 260, h: 346.7 }, ipadH: { x: 904, y: 235, w: 236, h: 314.7 } };
     const at = this.state.at || GUESS[size];
-    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.6)));
-    // sideways 1440 ms; on one column 1200 ms, as there the page is already the whole screen
-    const total = size === 'ipadH' ? 1440 : 1200;
+    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.5)));
+    const total = 1640;
     const ms = t * total;
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const move = (x) => this.bez(0.2, 0.8, 0.2, 1, x);
-    // 1 · 0–630 ms: off the shelf and into the page it opens onto
-    const e1 = move(ms / 630);
+    const turn = (x) => this.bez(0.35, 0.1, 0.2, 1, x);
+    // 1 · 0–450 ms: off the shelf and into the page it opens onto
+    const e1 = move(ms / 450);
     // the iPad sideways: the goal's card, the right-hand page of the two columns (as the Goals board lays it out)
     const side = size === 'ipadH';
     // one column: the whole screen
     const big = side ? { x: 412, y: 14, w: 740, h: 786 } : { x: 0, y: 0, w: W, h: H };
     const lerp = (a, b, k) => a + (b - a) * k;
     const box = { x: lerp(at.x, big.x, e1), y: lerp(at.y, big.y, e1), w: lerp(at.w, big.w, e1), h: lerp(at.h, big.h, e1) };
-    // 2 · 540–1200 ms: the cover swings open to 120°, easing in and out
-    const e2 = this.bez(0.45, 0, 0.25, 1, (ms - 540) / 660);
-    const ang = 120 * e2;
-    // it fades from upright on, so its plain inside never hangs over the page
-    const coverOp = 1 - clamp01((ms - 940) / 260);
-    // where the cover's free edge is on screen (it comes towards you as it lifts, so it reaches past its flat spot):
-    // the page under it is uncovered only to the right of that edge
-    // sideways the cover is wide, so it swings with less perspective; its edge goes on past the spine, over the list
-    const persp = box.w * (side ? 5 : 4), th = ang * Math.PI / 180;
+    // sideways the cover is wide, so it swings with less perspective
+    const persp = box.w * (side ? 5 : 4);
+    // 2 · each sheet swings open to 120° in one 850 ms move: the cover from 510 ms, the leaves from 600, 695 and 790 ms
+    const ang = (start) => 120 * turn((ms - start) / 850);
+    // and fades from upright on (the moment its turn reaches 90°, 3/4 of the way), so its plain inside never hangs over the page
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (turn(m) < 0.75) lo = m; else hi = m; }
+    const up = lo * 850;
+    const fade = (start) => 1 - clamp01((ms - start - up) / (850 - up));
+    const swing = (start) => 'transform: rotateY(' + (-ang(start)).toFixed(2) + 'deg);';
+    const fadeStyle = (start) => 'opacity: ' + fade(start).toFixed(3) + ';';
+    // under the cover, the bottom leaf first (last to swing)
+    const leaves = [{ s: 790, paper: '#F3EBDD' }, { s: 695, paper: '#EFE5D4' }, { s: 600, paper: '#F3EBDD' }].map((lf) => ({ swing: swing(lf.s), fade: fadeStyle(lf.s), paper: lf.paper }));
+    // where the last leaf's free edge is on screen (it comes towards you as it lifts, so it reaches past its flat spot):
+    // the page under the sheets shows only to the right of it; sideways it goes on past the spine, over the list
+    const th = ang(790) * Math.PI / 180;
     const rawEdge = (box.w * Math.cos(th) * persp) / (persp - box.w * Math.sin(th));
     const edge = side ? Math.min(box.w, rawEdge) : Math.max(0, Math.min(box.w, rawEdge));
-    // 3 · 1050–1440 ms, sideways only: the desk round the card comes in (on one column the page is already the screen)
-    const q = move((ms - 1050) / 390);
+    // 3 · 1250–1640 ms, sideways only: the desk round the card comes in (on one column the page is already the screen)
+    const q = move((ms - 1250) / 390);
     // the corners stay the shelf cover's 14 at every size, so it reads as the same book
     const rad = 14;
     // the page's own corners: the goal's card has 8; on one column the page is the screen
     const prad = side ? 8 : 0;
-    // the screen's clip: the uncovered part of the page, right of the cover's edge, then (sideways) out to the whole screen
     const top = lerp(box.y, 0, q), left = Math.max(0, lerp(box.x + edge, 0, q)), right = lerp(W - box.x - box.w, 0, q), bottom = lerp(H - box.y - box.h, 0, q);
 
     const play = () => {
@@ -154,18 +171,19 @@ class Component extends DCLogic {
     };
 
     return {
-      theme, size, rootRef: this.rootRef, play,
+      theme, size, rootRef: this.rootRef, play, leaves,
       hideKey: t > 0 ? 'goals' : '',
       desk: theme === 'light' ? '#ECE9E3' : '#1E1C19',
       rootSize: 'width: ' + W + 'px; height: ' + H + 'px;',
       backStyle: 'transform-origin: 50% 50%; transform: scale(' + (1 - 0.04 * e1).toFixed(4) + ');',
       dimStyle: 'opacity: ' + (0.35 * e1).toFixed(3) + ';',
-      showGoals: ms > 540 && (side || edge < box.w - 0.5),
+      showGoals: ms > 510 && (side || edge < box.w - 0.5),
       clipStyle: 'clip-path: inset(' + top.toFixed(1) + 'px ' + right.toFixed(1) + 'px ' + bottom.toFixed(1) + 'px ' + left.toFixed(1) + 'px round ' + (prad * (1 - q)).toFixed(1) + 'px);',
-      showCover: t > 0 && coverOp > 0.001,
+      showCover: t > 0 && fade(790) > 0.001,
       persp: Math.round(persp),
-      boxStyle: 'left: ' + box.x.toFixed(1) + 'px; top: ' + box.y.toFixed(1) + 'px; width: ' + box.w.toFixed(1) + 'px; height: ' + box.h.toFixed(1) + 'px; opacity: ' + coverOp.toFixed(3) + '; perspective-origin: 0 50%;',
-      swingStyle: 'transform: rotateY(' + (-ang).toFixed(2) + 'deg);',
+      boxStyle: 'left: ' + box.x.toFixed(1) + 'px; top: ' + box.y.toFixed(1) + 'px; width: ' + box.w.toFixed(1) + 'px; height: ' + box.h.toFixed(1) + 'px;',
+      swingStyle: swing(510),
+      coverFade: fadeStyle(510),
       faceStyle: 'border-radius: ' + rad.toFixed(1) + 'px; box-shadow: ' + (theme === 'light' ? '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' : '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)') + ';',
       playLabel: t >= 0.5 ? 'Play closing long term goals' : 'Play opening long term goals'
     };
