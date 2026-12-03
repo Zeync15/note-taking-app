@@ -9,6 +9,7 @@ import Journal from '@/pages/journal/Journal';
 import Overview from '@/pages/overview/Overview';
 import Planner from '@/pages/planner/Planner';
 import Goals from '@/pages/goals/Goals';
+import Launch from '@/components/Launch';
 
 /** Signs in (Supabase mode), loads the data once, then shows the screens. */
 function Gate() {
@@ -42,10 +43,13 @@ function Gate() {
       .catch((e: Error) => setError(e.message));
   }, [signedIn, ready]);
 
-  if (session === undefined) return <div className="h-full" />;
-  if (!signedIn) return <Login />;
-  if (error)
-    return (
+  // the launch screen covers the start: finding the session, then loading the notebooks
+  const loading = session === undefined || (signedIn && !ready && !error);
+  let screen;
+  if (session === undefined) screen = <div className="h-full" />;
+  else if (!signedIn) screen = <Login />;
+  else if (error)
+    screen = (
       <div className="center-msg">
         <p>Couldn't load your notebooks: {error}</p>
         <button className="pill" type="button" onClick={() => setReady(false)}>
@@ -53,8 +57,14 @@ function Gate() {
         </button>
       </div>
     );
-  if (!ready) return <div className="center-msg muted">Opening…</div>;
-  return <Outlet />;
+  else if (!ready) screen = <div className="h-full" />;
+  else screen = <Outlet />;
+  return (
+    <>
+      {screen}
+      <Launch loading={loading} />
+    </>
+  );
 }
 
 const router = createBrowserRouter([
@@ -72,5 +82,11 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      {/* keeps iOS 26 from blurring the top of the home-screen app (see .top-edge in index.css) */}
+      <div className="top-edge" aria-hidden="true" />
+      <RouterProvider router={router} />
+    </>
+  );
 }

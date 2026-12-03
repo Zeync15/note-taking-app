@@ -56,10 +56,18 @@ class JournalStore extends Emitter {
     this.emit();
   }
 
-  /** The entry for a day; days nobody touched are virtual and have no row yet. */
+  /**
+   * The entry for a day; days nobody touched are virtual and have no row yet. A virtual day is the same object each
+   * time, so a change to one day doesn't hand every empty page around it new ink to redraw.
+   */
   get(day: string): JournalDay {
-    return this.days.get(day) ?? { day, mood: null, habits_done: [], strokes: [] };
+    const row = this.days.get(day);
+    if (row) return row;
+    let blank = this.blanks.get(day);
+    if (!blank) this.blanks.set(day, (blank = { day, mood: null, habits_done: [], strokes: [] }));
+    return blank;
   }
+  private blanks = new Map<string, JournalDay>();
 
   private update(day: string, patch: Partial<JournalDay>) {
     const next = { ...this.get(day), ...patch };

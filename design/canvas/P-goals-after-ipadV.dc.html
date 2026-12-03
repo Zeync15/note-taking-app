@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A (proposed): iPad upright, long term goals grows out of its cover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<div style="width: 820px; height: 1180px">
+  <dc-import name="GoalsOpenNew" theme="{{theme}}" size="ipadV" kind="grow" frame="{{frame}}" hint-size="820px,1180px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.45},"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'dark', frame: this.props.frame ?? 0.45 };
+  }
+}
+</script>
+</body>
+</html>
