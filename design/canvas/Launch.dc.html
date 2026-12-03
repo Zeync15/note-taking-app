@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: Starting the app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<!-- Starting the app (3 December 2026, design only). Every cold start, not only the first: for the first 300 ms only the
+     desk shows, and if the notebooks are loaded by then the Library comes straight in with no launch screen. Otherwise
+     the journal's cover fades in at the middle of the desk (300–500 ms) and breathes, 100% to 103% and back every
+     1.6 s, until the notebooks are loaded; then it fades out as the Library fades in, 250 ms. It replaces the
+     "Opening…" text. Nothing inside the notebooks ever shows a loading animation. With Reduce Motion on the cover
+     stays still. Click the board to play it; the `frame` tweak sets the moment shown. -->
+<div style="position: relative; overflow: hidden; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; {{rootSize}}">
+  <!-- the Library, coming in once the notebooks are loaded -->
+  <div style="position: absolute; inset: 0; {{libStyle}}">
+    <dc-import name="Main" theme="{{theme}}" size="{{size}}" hint-size="100%,100%"></dc-import>
+  </div>
+
+  <!-- the launch screen: the desk with the journal's cover breathing in the middle -->
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{t.desk}}; display: flex; align-items: center; justify-content: center; {{launchStyle}}">
+    <div style="position: relative; width: {{cw}}px; aspect-ratio: 3 / 4; {{coverStyle}}">
+      <span style="position: absolute; left: 14.6%; top: -{{ribbonTop}}px; width: {{ribbonW}}px; height: {{ribbonH}}px; border-radius: 2px 2px 0 0; background: #1B1C22"></span>
+      <span style="position: absolute; inset: 0; border-radius: {{rad}}px; box-shadow: {{t.coverShadow}}"></span>
+      <span style="position: absolute; inset: 0; display: block; border-radius: {{rad}}px; background: #2A2C49; overflow: hidden">
+        <span style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
+        <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
+          <span style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
+        </sc-for>
+        <span style="position: absolute; left: 0; right: 0; top: 12.5%; display: flex; justify-content: center"><img src="/_blob/267c4082447b83b823ae327a616b8950" alt="" style="width: 47%; height: auto"></span>
+      </span>
+      <span style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829"></span>
+    </div>
+  </div>
+
+  <button type="button" aria-label="Play starting the app" onClick="{{play}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: pointer"></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.45},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // t: how far through the start (0 the app just opened, 1 the Library), null = the frame tweak
+    this.state = { t: null };
+  }
+  componentWillUnmount() { cancelAnimationFrame(this._raf); }
+  renderVals() {
+    const S = { phone: { W: 402, H: 874, cw: 112 }, ipadV: { W: 820, H: 1180, cw: 156 }, ipadH: { W: 1180, H: 820, cw: 148 } };
+    const size = S[this.props.size] ? this.props.size : 'ipadH';
+    const s = S[size];
+    const T = {
+      light: { desk: '#ECE9E3', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' },
+      dark: { desk: '#1E1C19', coverShadow: '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)' }
+    };
+    const theme = this.props.theme === 'light' ? 'light' : 'dark';
+    // the board plays a start that takes 2.6 s to load: the desk alone, the cover from 300 ms, the Library from 2350 ms
+    const total = 2600, ready = 2350, FADE = 250, BREATH = 1600;
+    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.45)));
+    const ms = t * total;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
+    const coverIn = ease((ms - 300) / 200);
+    // one breath: up to 103% and a little brighter, then back, on a sine
+    const b = ms < 300 ? 0 : 0.5 - 0.5 * Math.cos((2 * Math.PI * (ms - 300)) / BREATH);
+    const out = ease((ms - ready) / FADE);
+    const play = () => {
+      if (this._raf) return;
+      const start = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - start) / total);
+        this.setState({ t: k });
+        this._raf = k < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      this._raf = requestAnimationFrame(tick);
+    };
+    return {
+      t: T[theme], theme, size, play,
+      rootSize: 'width: ' + s.W + 'px; height: ' + s.H + 'px;',
+      cw: s.cw,
+      rad: Math.round(s.cw * 14 / 236),
+      ribbonTop: Math.round(s.cw * 16 / 236), ribbonW: Math.max(3, Math.round(s.cw * 6 / 236)), ribbonH: Math.round(s.cw * 30 / 236),
+      speckles: this.speckles(s.cw / 236),
+      libStyle: 'opacity: ' + out.toFixed(3) + ';',
+      launchStyle: 'opacity: ' + (1 - out).toFixed(3) + ';',
+      coverStyle: 'opacity: ' + (coverIn * (0.88 + 0.12 * b)).toFixed(3) + '; transform: scale(' + (1 + 0.03 * b).toFixed(4) + ');'
+    };
+  }
+  speckles(k) {
+    // the same ~150 flecks from the same fixed seed as the Library's cover (Covers.tsx), scaled to this cover
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const out = [];
+    for (let i = 0; i < 150; i++) {
+      const gold = rnd() < 0.42;
+      const big = rnd() < 0.18;
+      const w = Math.max(0.8, ((big ? 2.6 : 1.4) + rnd() * 1.4) * k);
+      out.push({
+        x: 4 + rnd() * 94 + '%',
+        y: 1 + rnd() * 97.5 + '%',
+        w: w.toFixed(2) + 'px',
+        h: (w * (0.6 + rnd() * 0.6)).toFixed(2) + 'px',
+        r: rnd() < 0.5 ? '1px' : '50%',
+        rot: Math.round(rnd() * 180) + 'deg',
+        c: gold ? '#C9A85A' : '#8FD3E8',
+        o: (0.65 + rnd() * 0.35).toFixed(2)
+      });
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

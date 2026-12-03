@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A (proposed): iPad sideways, long term goals grows out of its cover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<!-- Proposed 3 December 2026 (second try), not approved: opening long term goals without a book, 1640 ms at every size.
+     Both options start the same: 0–450 ms the cover lifts off the shelf and flies to the middle of the screen, growing
+     to 120% and keeping its 3:4 shape, while the Library darkens where it is.
+     A · grow (kind="grow"): as it lands (510–1640 ms) the cover's own rectangle grows into the whole screen, its corners
+     squaring off. Everything in it grows with it: the goals screen is there, solid, from the moment it lands, and the
+     cover's picture over it fades out (510–910 ms), both scaled evenly to fill the rectangle as it grows, so nothing is
+     small while something else is big (and nothing behind shows through the fade).
+     B · zoom (kind="zoom"): as it lands the cover keeps growing evenly, as if you moved through it, and fades out
+     (510–1010 ms); behind it the goals screen fades in (510–1010 ms) and rises from 92% to full size (510–1640 ms).
+     The cover is only ever moved and scaled as one piece, never resized, so nothing can jitter. Closing is exactly the
+     opening played backwards. Click the board to play it; the `frame` tweak sets the moment shown. -->
+<div ref="{{rootRef}}" style="position: relative; overflow: hidden; background: {{desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; {{rootSize}}">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Main" theme="{{theme}}" size="{{size}}" hide="{{hideKey}}" hint-size="100%,100%"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: #000000; {{dimStyle}}"></div>
+
+  <!-- the shadow of the rectangle as it grows (a clip would cut it off), fading once it has left the cover's size -->
+  <sc-if value="{{showShadow}}" hint-placeholder-val="{{true}}">
+    <div aria-hidden="true" style="position: absolute; pointer-events: none; box-shadow: {{shadow}}; {{shadowStyle}}"></div>
+  </sc-if>
+
+  <!-- the goals screen; in A seen through the growing rectangle -->
+  <sc-if value="{{showGoals}}" hint-placeholder-val="{{true}}">
+    <div style="position: absolute; inset: 0; {{clipStyle}}">
+      <div style="position: absolute; left: 0; top: 0; transform-origin: 0 0; {{rootSize}} {{goalsStyle}}">
+        <dc-import name="Goals" theme="{{theme}}" size="{{size}}" view="list" hint-size="100%,100%"></dc-import>
+      </div>
+      <!-- A: the cover's picture inside the same rectangle, filling it as it grows and fading out -->
+      <sc-if value="{{showArt}}" hint-placeholder-val="{{false}}">
+        <div aria-hidden="true" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #F6D7AE; {{artStyle}}">
+          <svg viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
+            <circle cx="84" cy="80" r="21" fill="#F4A64A"></circle>
+            <path d="M0 147V96L60 40L110 98V147Z" fill="#8A6F69"></path>
+            <path d="M60 40L48 54L56 51L60 56L65 50L72 54Z" fill="#FBF1E4"></path>
+            <path d="M0 147V108L34 96L52 108L74 92L110 112V147Z" fill="#8C8E4F"></path>
+            <path d="M0 147V126L40 118L66 130L92 120L110 128V147Z" fill="#5F6B38"></path>
+            <path d="M36 140C70 132 30 118 64 108S40 90 62 80S52 62 60 52" fill="none" stroke="#F3DDB2" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"></path>
+            <line x1="60" y1="40" x2="60" y2="22" stroke="#3B2E22" stroke-width="1.6"></line>
+            <path d="M60 22L72 26L60 30Z" fill="#C8392F"></path>
+          </svg>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- the cover in flight (and in B, growing on and fading): drawn at its shelf size, only moved and scaled -->
+  <sc-if value="{{showCover}}" hint-placeholder-val="{{true}}">
+    <div aria-hidden="true" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 14px; background: #F6D7AE; box-shadow: {{shadow}}; {{coverStyle}}">
+      <svg viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
+        <circle cx="84" cy="80" r="21" fill="#F4A64A"></circle>
+        <path d="M0 147V96L60 40L110 98V147Z" fill="#8A6F69"></path>
+        <path d="M60 40L48 54L56 51L60 56L65 50L72 54Z" fill="#FBF1E4"></path>
+        <path d="M0 147V108L34 96L52 108L74 92L110 112V147Z" fill="#8C8E4F"></path>
+        <path d="M0 147V126L40 118L66 130L92 120L110 128V147Z" fill="#5F6B38"></path>
+        <path d="M36 140C70 132 30 118 64 108S40 90 62 80S52 62 60 52" fill="none" stroke="#F3DDB2" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"></path>
+        <line x1="60" y1="40" x2="60" y2="22" stroke="#3B2E22" stroke-width="1.6"></line>
+        <path d="M60 22L72 26L60 30Z" fill="#C8392F"></path>
+      </svg>
+    </div>
+  </sc-if>
+
+  <button type="button" aria-label="{{playLabel}}" onClick="{{play}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: pointer"></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"kind":{"editor":"enum","options":["grow","zoom"],"default":"grow"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.45},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // t: how far through the opening (0 the Library, 1 the goals), null = the frame tweak; at: the cover's spot on the shelf
+    this.state = { t: null, at: null };
+    this._el = null;
+    this.rootRef = (el) => { this._el = el; };
+  }
+  componentDidMount() { this._m = setTimeout(() => this.measure(0), 120); }
+  componentDidUpdate(prev) {
+    if (prev.size !== this.props.size) { clearTimeout(this._m); this._m = setTimeout(() => this.measure(0), 120); }
+  }
+  componentWillUnmount() { clearTimeout(this._m); cancelAnimationFrame(this._raf); }
+  measure(tries) {
+    const el = this._el;
+    const hit = el && el.querySelector('[aria-label="Open Long term goals"] span');
+    if (!hit) { if (tries < 20) this._m = setTimeout(() => this.measure(tries + 1), 150); return; }
+    const r = el.getBoundingClientRect(), h = hit.getBoundingClientRect();
+    const k = this.dims().W / (r.width || 1);
+    this.setState({ at: { x: (h.left - r.left) * k, y: (h.top - r.top) * k, w: h.width * k, h: h.height * k } });
+  }
+  dims() {
+    const size = ['phone', 'ipadV', 'ipadH'].indexOf(this.props.size) >= 0 ? this.props.size : 'ipadH';
+    return { size, W: { phone: 402, ipadV: 820, ipadH: 1180 }[size], H: { phone: 874, ipadV: 1180, ipadH: 820 }[size] };
+  }
+  bez(x1, y1, x2, y2, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const cx = (u) => 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u;
+    const cy = (u) => 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u;
+    let lo = 0, hi = 1, u = x;
+    for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; if (cx(u) < x) lo = u; else hi = u; }
+    return cy(u);
+  }
+  renderVals() {
+    const { size, W, H } = this.dims();
+    const theme = this.props.theme === 'light' ? 'light' : 'dark';
+    const zoom = this.props.kind === 'zoom';
+    // until the board has measured itself: the cover's spot on each shelf
+    const GUESS = { phone: { x: 222, y: 515, w: 160, h: 213.3 }, ipadV: { x: 520, y: 669, w: 260, h: 346.7 }, ipadH: { x: 904, y: 235, w: 236, h: 314.7 } };
+    const at = this.state.at || GUESS[size];
+    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.45)));
+    const total = 1640;
+    const ms = t * total;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const move = (x) => this.bez(0.2, 0.8, 0.2, 1, x);
+    const turn = (x) => this.bez(0.35, 0.1, 0.2, 1, x);
+    const soft = (x) => this.bez(0.4, 0, 0.6, 1, x);
+    // where it lands: the middle of the screen at 120%, still 3:4
+    const S = 1.2;
+    const lw = at.w * S, lh = at.h * S;
+    const lx = W / 2 - lw / 2, ly = H / 2 - lh / 2;
+    // 1 · 0–450 ms: off the shelf to the middle, one move and one even scale
+    const f = move(ms / 450);
+    let cx = lerp(at.x, lx, f), cy = lerp(at.y, ly, f), sc = lerp(1, S, f), coverOp = 1;
+
+    let clipStyle = '', goalsStyle = '', artStyle = '', shadowStyle = '', showArt = false, showShadow = false, landed = ms > 510;
+    if (!zoom) {
+      // A · 510–1640 ms: the cover's rectangle grows into the whole screen
+      const e = turn((ms - 510) / 1130);
+      const wx = lx * (1 - e), wy = ly * (1 - e), ww = lerp(lw, W, e), wh = lerp(lh, H, e);
+      const rad = 14 * S * (1 - e);
+      clipStyle = 'clip-path: inset(' + wy.toFixed(1) + 'px ' + (W - wx - ww).toFixed(1) + 'px ' + (H - wy - wh).toFixed(1) + 'px ' + wx.toFixed(1) + 'px round ' + rad.toFixed(1) + 'px);';
+      // the goals screen scaled evenly to fill the rectangle, centred on it, reaching its own size at the end
+      const gs = Math.max(ww / W, wh / H);
+      const gx = wx + ww / 2 - (W * gs) / 2, gy = wy + wh / 2 - (H * gs) / 2;
+      const cross = soft((ms - 510) / 400);
+      goalsStyle = 'transform: translate(' + gx.toFixed(1) + 'px, ' + gy.toFixed(1) + 'px) scale(' + gs.toFixed(4) + ');';
+      // the cover's picture, drawn at its shelf size and scaled evenly to fill the same rectangle, fading out
+      const as = Math.max(ww / at.w, wh / at.h);
+      const ax = wx + ww / 2 - (at.w * as) / 2, ay = wy + wh / 2 - (at.h * as) / 2;
+      artStyle = 'width: ' + at.w.toFixed(1) + 'px; height: ' + at.h.toFixed(1) + 'px; transform: translate(' + ax.toFixed(1) + 'px, ' + ay.toFixed(1) + 'px) scale(' + as.toFixed(4) + '); opacity: ' + (1 - cross).toFixed(3) + ';';
+      showArt = landed && cross < 0.999;
+      const shOp = 1 - soft((ms - 510) / 600);
+      showShadow = landed && shOp > 0.001;
+      shadowStyle = 'left: ' + wx.toFixed(1) + 'px; top: ' + wy.toFixed(1) + 'px; width: ' + ww.toFixed(1) + 'px; height: ' + wh.toFixed(1) + 'px; border-radius: ' + rad.toFixed(1) + 'px; opacity: ' + shOp.toFixed(3) + ';';
+    } else {
+      // B · 510–1010 ms: the cover grows on past the screen, as if you moved through it, and fades out
+      const z = move((ms - 510) / 500);
+      if (landed) {
+        const zs = lerp(S, S * 3, z);
+        sc = zs;
+        cx = W / 2 - (at.w * zs) / 2;
+        cy = H / 2 - (at.h * zs) / 2;
+        coverOp = 1 - soft((ms - 510) / 500);
+      }
+      // behind it the goals screen fades in (510–1010 ms) and rises from 92% (510–1640 ms), from the middle
+      const r = turn((ms - 510) / 1130);
+      const gs = 0.92 + 0.08 * r;
+      goalsStyle = 'transform: translate(' + ((W * (1 - gs)) / 2).toFixed(1) + 'px, ' + ((H * (1 - gs)) / 2).toFixed(1) + 'px) scale(' + gs.toFixed(4) + '); opacity: ' + soft((ms - 510) / 500).toFixed(3) + ';';
+    }
+
+    const play = () => {
+      if (this._raf) return;
+      const from = this.state.t !== null ? this.state.t : t;
+      const to = from >= 0.5 ? 0 : 1;
+      const start = performance.now(), dur = total * Math.abs(to - from) || total;
+      const tick = (now) => {
+        const k = Math.min(1, (now - start) / dur);
+        this.setState({ t: from + (to - from) * k });
+        this._raf = k < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      this._raf = requestAnimationFrame(tick);
+    };
+
+    return {
+      theme, size, rootRef: this.rootRef, play,
+      hideKey: t > 0 ? 'goals' : '',
+      desk: theme === 'light' ? '#ECE9E3' : '#1E1C19',
+      rootSize: 'width: ' + W + 'px; height: ' + H + 'px;',
+      dimStyle: 'opacity: ' + (0.35 * f).toFixed(3) + ';',
+      showGoals: landed,
+      clipStyle, goalsStyle, artStyle, shadowStyle, showArt, showShadow,
+      // A: the flying cover hands over to the growing rectangle as it lands; B: it carries on, growing and fading
+      showCover: t > 0 && (zoom ? coverOp > 0.001 : !landed),
+      coverStyle: 'width: ' + at.w.toFixed(1) + 'px; height: ' + at.h.toFixed(1) + 'px; transform: translate(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px) scale(' + sc.toFixed(4) + '); opacity: ' + coverOp.toFixed(3) + ';',
+      shadow: theme === 'light' ? '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' : '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)',
+      playLabel: t >= 0.5 ? 'Play closing long term goals' : 'Play opening long term goals'
+    };
+  }
+}
+</script>
+</body>
+</html>

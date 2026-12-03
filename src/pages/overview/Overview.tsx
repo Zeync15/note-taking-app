@@ -325,22 +325,6 @@ export default function Overview() {
               'l' + i,
             );
           })}
-          {/* While it opens or closes, the three periods before this one turn past over the book, the oldest on top
-              (design canvas, "Opening and closing the overview"); plain paper where there is no period that early. */}
-          {pie.moving && layout && (
-            <div className="ov-riffle" aria-hidden="true" inert style={{ width: layout.two ? layout.pw * 2 : layout.pw, height: layout.ph, marginLeft: -(layout.two ? layout.pw : layout.pw / 2) }}>
-              {[1, 2, 3].map((k) => (
-                <div
-                  key={k}
-                  className={'page ov-leaf riffle-leaf ' + (layout.two ? 'right' : 'one')}
-                  data-turn={[280, 185, 90][k - 1]}
-                  style={{ left: layout.two ? layout.pw : 0, width: layout.pw, height: layout.ph }}
-                >
-                  <Leaf range={range} start={cur - k >= 0 ? periods[cur - k] : null} side={layout.two ? 'right' : 'one'} today={today} openDay={openDay} />
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </>
