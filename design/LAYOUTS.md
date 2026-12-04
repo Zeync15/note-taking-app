@@ -38,6 +38,8 @@ Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The no
 
 The four notebooks fill the grid: daily journal, weekly to do, overview and long term goals. A narrower window shrinks the columns; they never grow past these widths.
 
+**The demo build only** (decided 4 December 2026; canvas Proposed changes, row 4). A label sits centred in the 80 kept clear under the shelf, its bottom 20 above the home bar: a pill in the menu colour (radius 22, padding 8 16 8 8) holding a bordered DEMO tag (12, bold) and "Sample notebooks. What you add stays in this browser." (14, muted). At most 520 wide, and 48 narrower than the screen, so on the iPhone it wraps to two lines. It takes no taps. The real app never shows it.
+
 **Starting the app** (decided 3 December 2026; canvas boards "Starting the app"). On every cold start, while the session is found and the notebooks load: for the first 300 ms only the desk shows, and if they are loaded by then the Library comes straight in. Otherwise the journal's cover fades in (200 ms) at the middle of the desk, 112 wide on the iPhone, 156 on the iPad upright and 148 sideways, and breathes, 100% to 103% and a touch brighter and back every 1.6 s, until they are loaded; then it fades out over the Library (250 ms). It replaced the "Opening…" text. Nothing inside a notebook shows a loading animation. With Reduce Motion on the cover stays still.
 
 ## Daily journal
