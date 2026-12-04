@@ -39,6 +39,12 @@ Every table has `user_id uuid default auth.uid()` and a `user_id = auth.uid()` R
 
 Vercel builds with `pnpm build` and serves `dist/`; `vercel.json` rewrites every path to the SPA. On the iPad, open the site in Safari, then Share, then Add to Home Screen.
 
+### The demo
+
+A copy anyone can open from a link, to show the app without the owner's account. It is the same code built with `VITE_DEMO=1`, which forces local mode even if the Supabase settings are present: there is no sign-in, and what a visitor writes stays in their own browser. A DEMO label sits under the Library's shelf. The first time it opens in a browser, `src/demo/seed.ts` writes sample notebooks, every date counted from that day: To Do notes for last, this and next week and for this month, quarter and year (keyed with the planner's own `period()`), two long term goals, and a mood and habits for the last six weeks of journal days so the Overview has something to show. The journal's pages stay blank. It never seeds that browser again, so a visitor's changes are kept.
+
+To put it online: a second Vercel project from this repository (Add New → Project, the same repo), with the environment variable `VITE_DEMO` set to `1` and no Supabase variables. Every merge to `main` then updates the demo too. Locally: `VITE_DEMO=1 pnpm dev`.
+
 ## How it is built
 
 React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. No component library.

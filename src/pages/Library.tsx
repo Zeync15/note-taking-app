@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { useLocation } from 'react-router';
 import { LibraryGoals, LibraryJournal, LibraryPad, LibraryPie } from '@/components/Covers';
 import { SettingsMenu } from '@/components/SettingsMenu';
+import { isDemo } from '@/lib/demo';
 import { useGo } from '@/lib/nav';
 import { shelfRects } from '@/lib/viewport';
 
@@ -43,6 +44,12 @@ export default function Library() {
           </button>
         </div>
       </div>
+      {isDemo && (
+        <p className="demo-pill">
+          <span className="demo-tag">DEMO</span>
+          <span>Sample notebooks. What you add stays in this browser.</span>
+        </p>
+      )}
     </section>
   );
 }

@@ -38,7 +38,10 @@ function Gate() {
   useEffect(() => {
     if (!signedIn || ready) return;
     setError(null);
-    bootstrap()
+    // the demo writes its sample notebooks first, the first time it opens in this browser
+    // (isDemo spelled out, so the real build leaves the sample code out altogether)
+    (import.meta.env.VITE_DEMO === '1' ? import('@/demo/seed').then((m) => m.seedOnce()) : Promise.resolve())
+      .then(() => bootstrap())
       .then(() => setReady(true))
       .catch((e: Error) => setError(e.message));
   }, [signedIn, ready]);

@@ -427,7 +427,7 @@ class PlannerStore extends Emitter {
 }
 
 /** The short name a goal had as a To Do tab; kept for its database column. */
-function shortLabel(title: string) {
+export function shortLabel(title: string) {
   const clean = title.trim();
   return clean.split(/[s&,]+/)[0].slice(0, 10) || clean.slice(0, 10);
 }
