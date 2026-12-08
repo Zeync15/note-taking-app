@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 3 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1796289935-d5d7). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 8 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1796717252-f890). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. Its Proposed changes page holds proposals that are not approved yet, each as a numbered row with an orange note (see below). A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -20,6 +20,7 @@ Each area is one component board that draws every state at every size, chosen by
 | Library | `Main.dc.html` | `size`; `hide` (overview, goals: that notebook's spot is empty, set by the opening boards) | iPad sideways (four notebooks) |
 | Starting the app | `Launch.dc.html` (mounts `Main`, fading in once loaded) | `size`, `frame` (0 to 1, how far through a start that takes 2.6 s). Click the board to play it | iPad sideways, the cover breathing |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
+| Daily journal on the iPhone, typed (8 December 2026) | `P-journal-after-phone.dc.html` (the Design page's `Journal-day-phone`, `Journal-typing-phone` and `Journal-ink-phone` mount it, as do the Proposed changes boards of row 5) | `state` (read, typing, mixed: a day written on the iPad, typed under its ink; empty). Click the paper to type | iPhone, a typed day's page |
 | Turning the page | `Turn.dc.html` | `size`, `dir` (next, prev), `frame` (0 to 1, how far through the turn) | iPad sideways, to the next day, part way |
 | Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year); `offset`, `bare`, `onPrev`, `onNext` (set by `OverviewSwipe`) | iPad sideways, week |
 | Turning between periods | `OverviewSwipe.dc.html` (mounts `Overview` three times: the period on show, the one under the turning page, and sideways the back of the turning page) | `size`, `range`, `dir` (prev, next), `frame` (0 to 1, how far through the turn) | iPad sideways, month, part way back to October |

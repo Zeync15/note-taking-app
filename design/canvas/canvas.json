@@ -187,7 +187,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 36,
-      "title": "iPhone: Daily journal, a day's page",
+      "title": "iPhone: Daily journal, a day's page (typed)",
       "w": 402,
       "x": 0,
       "y": 11802
@@ -1277,6 +1277,126 @@
       "w": 1180,
       "h": 820,
       "title": "iPad sideways: Starting the app"
+    },
+    "P-demo-before-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Before: iPhone, a visitor stops at sign in",
+      "w": 402,
+      "x": 0,
+      "y": 6700
+    },
+    "P-demo-before.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 18,
+      "title": "Before: iPad sideways, a visitor stops at sign in",
+      "w": 1180,
+      "x": 482,
+      "y": 6700
+    },
+    "P-demo-after-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (proposed): iPhone, the demo opens on the Library",
+      "w": 402,
+      "x": 1742,
+      "y": 6700
+    },
+    "P-demo-after-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 18,
+      "title": "After (proposed): iPad upright, the demo opens on the Library",
+      "w": 820,
+      "x": 2224,
+      "y": 6700
+    },
+    "P-demo-after.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 18,
+      "title": "After (proposed): iPad sideways, the demo opens on the Library",
+      "w": 1180,
+      "x": 3124,
+      "y": 6700
+    },
+    "P-journal-before-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 0,
+      "y": 8480,
+      "w": 402,
+      "h": 874,
+      "title": "Before (live): iPhone, the journal can only be read (only the Pencil writes)"
+    },
+    "P-journal-after-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 482,
+      "y": 8480,
+      "w": 402,
+      "h": 874,
+      "title": "After (proposed): iPhone, reading a day typed on the phone"
+    },
+    "P-journal-typing-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 964,
+      "y": 8480,
+      "w": 402,
+      "h": 874,
+      "title": "After (proposed): iPhone, typing, the keyboard up"
+    },
+    "P-journal-empty-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 1446,
+      "y": 8480,
+      "w": 402,
+      "h": 874,
+      "title": "After (proposed): iPhone, a new day: tap to write"
+    },
+    "P-journal-mixed-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 1928,
+      "y": 8480,
+      "w": 402,
+      "h": 874,
+      "title": "After (proposed): iPhone, a day written on the iPad, typed under its ink"
+    },
+    "Journal-typing-phone.dc.html": {
+      "is_interactive": true,
+      "radius": 36,
+      "x": 1928,
+      "y": 11802,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Daily journal, typing with the keyboard up",
+      "page": "design"
+    },
+    "Journal-ink-phone.dc.html": {
+      "is_interactive": true,
+      "radius": 36,
+      "x": 2410,
+      "y": 11802,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Daily journal, a day written on the iPad, typed under its ink",
+      "page": "design"
     }
   },
   "createdOnFiles": {
@@ -1328,7 +1448,11 @@
     "pnOverview",
     "ptGoals",
     "pnGoals",
-    "startNote"
+    "startNote",
+    "ptDemo",
+    "pnDemo",
+    "ptJournalKeys",
+    "pnJournalKeys"
   ],
   "notes": {
     "daily": {
@@ -1387,7 +1511,7 @@
       "fill": "teal",
       "page": "design",
       "size": 24,
-      "text": "One page per day at every size: the whole width is one sheet, never a left and a right half. Handwriting is a drawing, so it never re-wraps; you choose where each line ends. On the iPad upright and the iPhone the same page is fitted to the width, so the same lines show smaller (on the iPhone about a third of iPad size); pinch or double-tap to zoom in. The phone has no Pencil tools: it reads, the iPad writes. Navy boards show on all four sides.",
+      "text": "One page per day at every size: the whole width is one sheet, never a left and a right half. Handwriting is a drawing, so it never re-wraps; you choose where each line ends. On the iPad upright and the iPhone the same page is fitted to the width, so the same lines show smaller (on the iPhone about a third of iPad size); pinch to zoom in. The phone has no Pencil tools: it types with the keyboard (8 December 2026), the iPad writes; typed words sit on the lines and scale with the page like ink. Navy boards show on all four sides.",
       "w": 560,
       "x": 3300,
       "y": 11802
@@ -1694,6 +1818,40 @@
       "x": 964,
       "y": 4134,
       "text": "Starting the app (approved and built 3 December 2026). Every time the app starts from cold, not only the first time: iOS often closes it in the background, so most starts are cold. For the first 300 ms only the desk shows, and if your notebooks are loaded by then the Library comes straight in with no launch screen at all. Otherwise the journal’s cover fades in at the middle of the desk (300–500 ms) and breathes, 100% to 103% and a touch brighter and back every 1.6 s, until the notebooks are loaded; then it fades out as the Library fades in (250 ms). It replaces the “Opening…” text. Nothing inside a notebook ever shows a loading animation: everything loads once at the start, and each notebook already has its own opening. With Reduce Motion on the cover stays still. In Play, click a board to play a start that takes 2.6 s; its frame tweak sets the moment shown."
+    },
+    "ptDemo": {
+      "page": "proposed",
+      "x": 0,
+      "y": 6400,
+      "kind": "title1",
+      "maxW": 4904,
+      "text": "4 · A demo version to show people (built)"
+    },
+    "pnDemo": {
+      "page": "proposed",
+      "x": 4384,
+      "y": 6700,
+      "w": 520,
+      "size": 24,
+      "fill": "orange",
+      "text": "Approved and built 4 December 2026 (src/demo/seed.ts, src/lib/demo.ts; not committed yet). Not online until a second Vercel project with VITE_DEMO=1 is made. A copy of the app at its own link that anyone can open without your Google account.\n\nBefore: a visitor gets the sign-in card and can't get past it (sign-ups are off), and your own notebooks stay private.\n\nAfter: it opens straight onto the Library, already filled with sample notebooks. The only thing on screen that differs from your app is the DEMO pill under the shelf, in the 80 px the shelf keeps clear. Everything else is the app as it is: the journal opening, page turns, Pencil ink, peeling notes, the overview and goals openings.\n\nHow: the same code built a second time with no Supabase keys, so it runs in the local mode the app already has. What a visitor writes is saved only in their own browser, never in your Supabase, and nobody sees anyone else's. Every merge to main updates the demo too.\n\nSamples (changed 4 December 2026): the journal starts empty. The To Do and Long term goals get samples written the first time a visitor opens the demo, worked out from that day, never a fixed date: last week mostly ticked, this week part done, next week a few, plus this month, this quarter and this year, and two goals (one checklist, one path of steps). Decided 4 December 2026: so the Overview has something to show, the past few weeks of journal days get a sample mood and ticked habits, also counted back from the visitor's day; their pages stay blank to write on.\n\nCost: free. A second project on your Vercel Hobby plan (free, personal non-commercial use, up to 200 projects). No new Supabase project, no Google sign-in setup.\n\nSign out: already hidden in local mode, with the line “Local mode: data is kept in this browser only.” in its place. Every animation is unchanged: local mode only changes where data is kept. The launch screen shows only if loading takes over 300 ms, and the browser's own storage is usually quicker, so most visitors go straight to the Library, as the launch rule already says. Still to decide: a demo-only \"Start over\" in Settings that puts the samples back."
+    },
+    "ptJournalKeys": {
+      "page": "proposed",
+      "x": 0,
+      "y": 8180,
+      "kind": "title1",
+      "maxW": 2930,
+      "text": "5 · The iPhone journal, typed with the keyboard (built)"
+    },
+    "pnJournalKeys": {
+      "page": "proposed",
+      "x": 2410,
+      "y": 8480,
+      "w": 520,
+      "size": 24,
+      "fill": "orange",
+      "text": "Approved and built 8 December 2026 (src/pages/journal/TypingSheet.tsx, not committed yet), now also on the Design page. Before it goes live, the Supabase migration supabase/migrations/20261208120000_journal_text.sql must be run, or the journal will not load. Cost: free (no new service).\n\nWhy: out without the iPad, the phone can only read the journal, because only the Pencil writes.\n\nAfter, on the iPhone only (the iPad keeps the Pencil and doesn't change): tap the paper and the keyboard comes up. Words sit on the page's own ruled lines (27.92 apart), 16 pt print in the ink colour, and save as you type, with no Saved notice. A new day says \"Tap to write\" on its first line.\n\nWhile typing the page ends 16 above the keyboard, so the line you're on never hides. The band shrinks to one row, the date and Done; the moods, habits and the four buttons come back when you tap Done. The page doesn't turn while the keyboard is up.\n\nA day written on the iPad keeps its ink as it is; the typing starts one ruled line under it. On the iPad, typed words show on the same lines in the same print, scaled with the page like ink, so lines break where they did on the phone.\n\nChanges too: pinch still zooms ink, but double-tap no longer zooms (on text it selects a word). Needs one Supabase migration: a typed-text column on each day.\n\nAdded 8 December: on the iPhone the moods and the habits each spread across the page, the first icon in line with the date, the last in line with the X (before, they sat at the left with a gap on the right).\n\nTry it: press Play on the After boards and click the paper to type."
     }
   },
   "order": [
@@ -1826,7 +1984,19 @@
     "GoalsOpenOld.dc.html",
     "Start-phone.dc.html",
     "Start-ipadV.dc.html",
-    "Start.dc.html"
+    "Start.dc.html",
+    "P-demo-before-phone.dc.html",
+    "P-demo-before.dc.html",
+    "P-demo-after-phone.dc.html",
+    "P-demo-after-ipadV.dc.html",
+    "P-demo-after.dc.html",
+    "P-journal-before-phone.dc.html",
+    "P-journal-after-phone.dc.html",
+    "P-journal-typing-phone.dc.html",
+    "P-journal-empty-phone.dc.html",
+    "P-journal-mixed-phone.dc.html",
+    "Journal-typing-phone.dc.html",
+    "Journal-ink-phone.dc.html"
   ],
   "pages": [
     {

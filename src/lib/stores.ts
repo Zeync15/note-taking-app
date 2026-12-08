@@ -44,7 +44,7 @@ class JournalStore extends Emitter {
     const [days, settings] = await Promise.all([api.listJournalDays(ymd(DAY0), ymd(journalLastDay())), api.getSettings()]);
     this.habits = habits;
     this.settings = settings;
-    this.days = new Map(days.map((d) => [d.day, { ...d, strokes: normaliseStrokes(d.strokes) }]));
+    this.days = new Map(days.map((d) => [d.day, { ...d, strokes: normaliseStrokes(d.strokes), text: d.text ?? '' }]));
     this.loaded = true;
     this.emit();
   }
@@ -64,7 +64,7 @@ class JournalStore extends Emitter {
     const row = this.days.get(day);
     if (row) return row;
     let blank = this.blanks.get(day);
-    if (!blank) this.blanks.set(day, (blank = { day, mood: null, habits_done: [], strokes: [] }));
+    if (!blank) this.blanks.set(day, (blank = { day, mood: null, habits_done: [], strokes: [], text: '' }));
     return blank;
   }
   private blanks = new Map<string, JournalDay>();
@@ -99,7 +99,7 @@ class JournalStore extends Emitter {
       const strokes = normaliseStrokes(d.strokes);
       // Undo here would bring back ink the other device replaced.
       if (JSON.stringify(local?.strokes ?? []) !== JSON.stringify(strokes)) this.history.delete(d.day);
-      this.days.set(d.day, { ...d, strokes });
+      this.days.set(d.day, { ...d, strokes, text: d.text ?? '' });
       changed = true;
     }
     if (changed) this.emit();
@@ -141,6 +141,11 @@ class JournalStore extends Emitter {
     if (!h || !next) return;
     h.undo.push(this.get(day).strokes);
     this.update(day, { strokes: next });
+  }
+
+  /** Replace a day's typed words (the iPhone's keyboard). */
+  setText(day: string, text: string) {
+    if (this.get(day).text !== text) this.update(day, { text });
   }
 
   setPaperStyle(paper_style: PaperStyle) {

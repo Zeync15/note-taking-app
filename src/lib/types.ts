@@ -22,6 +22,8 @@ export interface JournalDay {
   mood: Mood | null;
   habits_done: string[];
   strokes: Stroke[];
+  /** What was typed on the iPhone, as plain text; shown on the ruled lines under the ink. */
+  text: string;
   updated_at?: string;
 }
 

@@ -264,7 +264,9 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .trackers { display: flex; flex-wrap: wrap; align-items: center; min-height: 44px; margin: 0 -9px 0 auto; }
 .portrait .trackers { flex-basis: 100%; margin: 0 0 0 -11px; }
 .tr-group { display: flex; }
-.phone .tr-group { flex-basis: 100%; }
+.phone .tr-group { flex-basis: 100%; justify-content: space-between; }
+/* on the iPhone each row spans the page: the first icon in line with the date, the last with the X (8 December 2026) */
+.phone .trackers { flex-basis: calc(100% + 11px); }
 .trackers .divider { width: 1px; height: 24px; background: #d9b94a; margin: 0 6px; }
 .phone .trackers .divider { display: none; }
 .trackers button { width: 44px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 22px; flex-shrink: 0; }
@@ -307,6 +309,35 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .ink-sel { position: absolute; border: 1.5px dashed var(--accent); border-radius: 6px; pointer-events: none; background: rgba(43, 76, 155, 0.05); }
 .ink-del { position: absolute; width: 44px; height: 44px; border-radius: 22px; border: none; background: #fff; color: #b42318; box-shadow: 0 2px 8px rgba(30, 25, 15, 0.2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .ink-del * { pointer-events: none; }
+
+/*
+ * Typed words (the iPhone's keyboard, 8 December 2026): print on the ruled lines, measured against the page width
+ * like ink (--tk), so they break in the same places at every size: 16 on a 27.92 line on the iPhone, 3 below the
+ * line's top and 20 in from each side there. --start is the line they start on, one clear under any Pencil ink.
+ */
+.writing, .ts-writing { --tk: var(--k, 1); }
+.writing.zoomed { --tk: calc(var(--k, 1) * var(--z, 1)); }
+.typed { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; margin: 0; padding: calc(var(--pitch) * var(--start, 0) + 8.6px * var(--tk)) calc(57.3px * var(--tk)) var(--pitch); font-family: inherit; font-size: calc(45.85px * var(--tk)); line-height: var(--pitch); color: var(--ink); white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
+.writing.zoomed .typed { width: calc(100% * var(--z, 1)); }
+.typed-hint { color: rgba(30, 43, 74, 0.42); }
+
+/*
+ * Typing on the iPhone: the same page at the same place over the book, its band one row (the date at 18, in line
+ * with the words, and Done), its paper ending 16 above the keyboard. Mounted and hidden until a tap opens it.
+ */
+.typing-sheet { position: fixed; inset: 0; z-index: 40; background: var(--desk); opacity: 0; pointer-events: none; }
+.typing-sheet.open { opacity: 1; pointer-events: auto; }
+.ts-page { position: absolute; display: flex; flex-direction: column; color: var(--ink); }
+.ts-page::before { content: ''; position: absolute; inset: -10px; border-radius: 14px; background: #2a2c49; box-shadow: var(--board-shadow); }
+.ts-band { position: relative; flex-shrink: 0; min-height: 52px; padding: 8px 14px 8px 20px; display: flex; align-items: center; gap: 8px; background: var(--band); border-radius: 4px 4px 0 0; }
+.ts-band .band-date { flex: 1 0 auto; min-height: 52px; }
+.ts-band .date { font-size: 18px; }
+.ts-done { flex-shrink: 0; height: 44px; min-width: 44px; padding: 0 14px; border: none; border-radius: 22px; background: rgba(107, 74, 31, 0.12); color: #111111; font-size: 16px; font-weight: 600; line-height: 1; cursor: pointer; }
+.ts-writing { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background-color: var(--paper); background-attachment: local; border-radius: 0 0 4px 4px; --pitch: calc(80px * var(--k, 1)); --cell: calc(40px * var(--k, 1)); }
+.ts-content { position: relative; }
+.ts-ink { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.ts-writing .typed { position: relative; display: block; border: none; border-radius: 0; outline: none; resize: none; overflow: hidden; background: transparent; caret-color: #2b4c9b; }
+.typing-sheet.open .typed { pointer-events: auto; }
 /* zoomed: a 250% pill that fits the page again, and how to read on */
 .zoom-bar { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
 .zoom-pill { pointer-events: auto; height: 44px; min-width: 44px; box-sizing: border-box; padding: 0 14px; border: none; border-radius: 22px; background: #6b4a1f; color: #fff6c7; font-size: 15px; font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 8px rgba(60, 40, 10, 0.22); cursor: pointer; }

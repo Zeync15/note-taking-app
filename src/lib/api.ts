@@ -70,7 +70,7 @@ async function createHabits(rows: Omit<Habit, 'id'>[]): Promise<Habit[]> {
 }
 
 // ─── journal days ─────────────────────────────────────────────────────────────
-const DAY_COLS = 'day, mood, habits_done, strokes, updated_at';
+const DAY_COLS = 'day, mood, habits_done, strokes, text, updated_at';
 
 /** Days in [from, to], inclusive, as YYYY-MM-DD. Days never touched have no row. */
 export async function listJournalDays(from: string, to: string): Promise<JournalDay[]> {
@@ -82,7 +82,7 @@ export async function listJournalDays(from: string, to: string): Promise<Journal
 
 /** Returns the row's new updated_at. */
 export async function saveJournalDay(d: JournalDay): Promise<string> {
-  const row = { day: d.day, mood: d.mood, habits_done: d.habits_done, strokes: d.strokes, updated_at: nowIso() };
+  const row = { day: d.day, mood: d.mood, habits_done: d.habits_done, strokes: d.strokes, text: d.text ?? '', updated_at: nowIso() };
   if (hasSupabase) unwrap(await sb().from('journal_days').upsert(row, { onConflict: 'user_id,day' }));
   else await idb.put('journal_days', row);
   return row.updated_at;

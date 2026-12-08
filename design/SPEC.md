@@ -92,7 +92,11 @@ The **writing area** is lined paper: an 80 px line pitch for every 1060 px of pa
 
 Draw on a canvas laid over the writing area. Only `pointerType === 'pen'` draws; on a computer, Shift plus mouse drag also draws (for testing). Use pressure for stroke width (the prototype uses `1.1 + pressure × 2.6` scaled by page width) and `getCoalescedEvents()` for smooth lines; render with `perfect-freehand` in the real app. Store strokes as arrays of `[x, y, pressure]` with x running from 0 to 2 across the page's full width (the span of the two pages a day used to have, so older writing keeps its place) and y in the same units (half the page width), rounded to 4 decimals, so pages redraw correctly at any size and rotation. Ink is a drawing and never re-wraps: on a narrower page the same lines show smaller, with the same line breaks.
 
-On the iPhone a pinch out or a double-tap zooms the page to 250%; zoomed in, a finger drag pans along the line in any direction and never turns the page, and the 250% pill (with the hint "Drag to read on · double-tap to fit"), another double-tap or a pinch in fits the page again. Turning the page also fits it.
+On the iPhone a pinch out zooms the page to 250%; zoomed in, a finger drag pans along the line in any direction and never turns the page, and the 250% pill (with the hint "Drag to read on · pinch to fit") or a pinch in fits the page again. Turning the page also fits it. (Double-tap zoomed too until 8 December 2026; on typed words it now selects a word.)
+
+### 5.3a Typing on the iPhone (8 December 2026)
+
+The iPhone has no Pencil, so its journal is typed with the keyboard; the iPad keeps the Pencil and doesn't type. A tap on the paper brings up the keyboard, the caret where the finger landed. A day's typed words are plain text (`journal_days.text`), print in the ink colour on the ruled lines, one line clear under any Pencil ink, and measured against the page width like ink (16 on the iPhone), so they break in the same places on the iPad. While typing, the page ends 16 above the keyboard, the band shrinks to one row (the date and Done) and the page doesn't turn. An empty day says "Tap to write". Layout details are in `LAYOUTS.md`; the canvas boards are on the Proposed changes page, row 5.
 
 On the canvas, a `touchstart` whose touches include `touchType === 'stylus'` must call `stopPropagation()` and `preventDefault()` so the page-flip library never sees the Pencil and Safari never shows the magnifier. Fingers are not stopped and fall through to the page flip.
 

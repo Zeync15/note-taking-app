@@ -88,7 +88,7 @@ function sampleDays(habits: Habit[]): JournalDay[] {
       [ 'habit-travel', weekend ? 0.2 : 0.03 ],
     ] as const;
     const habits_done = done.filter(([, p]) => r() < p).map(([icon]) => id(icon)).filter((x): x is string => !!x);
-    out.push({ day: ymd(d), mood, habits_done, strokes: [], updated_at: new Date().toISOString() });
+    out.push({ day: ymd(d), mood, habits_done, strokes: [], text: '', updated_at: new Date().toISOString() });
   }
   return out;
 }

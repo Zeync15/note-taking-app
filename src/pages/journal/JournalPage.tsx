@@ -4,6 +4,7 @@ import { bandDate, dayAt, WEEKDAYS, MONTHS, ymd } from '@/lib/dates';
 import { MOODS, iconSrc } from '@/lib/assets';
 import { useScrollIndicator } from '@/lib/scroll';
 import { InkCanvas, InkSnapshot } from './InkCanvas';
+import { typedStartLine } from './TypingSheet';
 
 /**
  * One page per day, at every size (decided 16 November 2026): index 0 is the
@@ -19,15 +20,32 @@ export const ZOOM = 2.5;
 
 /**
  * What each page draws besides its own day: the controls in the band's top row
- * (`left`: the Pencil tools; `right`: overview, calendar, ⋯ and the close X), and
- * the zoom state of the day in view.
+ * (`left`: the Pencil tools; `right`: overview, calendar, ⋯ and the close X), the
+ * zoom state of the day in view, and whether the day is typed with the keyboard (the iPhone).
  */
 export const BarContext = createContext<{
   left: ReactNode;
   right: ReactNode;
   zoomedDay: number | null;
   onUnzoom: () => void;
+  typing: boolean;
 } | null>(null);
+
+/**
+ * What was typed on the iPhone, on the ruled lines: print in the ink colour, one line clear under any Pencil ink,
+ * measured against the page width like ink (16 on the iPhone), so lines break where they did on the phone at every
+ * size. An empty day on the iPhone says "Tap to write". In a still copy it is scrolled up by `sy`, as the page was.
+ */
+function TypedText({ day, hint, sy }: { day: string; hint: boolean; sy?: number }) {
+  const e = journal.get(day);
+  if (!e.text && !hint) return null;
+  const style = { '--start': typedStartLine(e.strokes), transform: sy ? `translateY(${-sy}px)` : undefined } as CSSProperties;
+  return (
+    <div className="typed" style={style}>
+      {e.text || (!e.strokes.length && <span className="typed-hint">Tap to write</span>)}
+    </div>
+  );
+}
 
 function PageBar({ live }: { live: boolean }) {
   const bar = useContext(BarContext);
@@ -142,6 +160,7 @@ export const JournalPage = memo(function JournalPage({
           data-day={copy ? undefined : day}
           style={copy ? ({ '--sy': copy.sy + 'px' } as CSSProperties) : undefined}
         >
+          {near && <TypedText day={day} hint={!!bar?.typing} sy={copy?.sy} />}
           {near && (copy ? <InkSnapshot day={day} sy={copy.sy} /> : <InkCanvas day={day} live={live} />)}
         </div>
         {zoomed && (
@@ -153,7 +172,7 @@ export const JournalPage = memo(function JournalPage({
               </svg>
               250%
             </button>
-            <span className="zoom-hint">Drag to read on · double-tap to fit</span>
+            <span className="zoom-hint">Drag to read on · pinch to fit</span>
           </div>
         )}
       </div>

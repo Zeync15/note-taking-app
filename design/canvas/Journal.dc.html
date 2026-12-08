@@ -147,7 +147,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
               </sc-if>
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; flex-basis: {{tr.basis}}; margin: {{tr.margin}}">
-              <div role="radiogroup" aria-label="Mood" style="display: flex; flex-basis: {{tr.group}}">
+              <div role="radiogroup" aria-label="Mood" style="display: flex; flex-basis: {{tr.group}}; justify-content: {{tr.justify}}">
                 <sc-for list="{{moods}}" as="m" hint-placeholder-count="5">
                   <button type="button" role="radio" aria-label="{{m.label}}" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="width: {{tr.btn}}px; height: {{tr.btn}}px; flex-shrink: 0; padding: 0; border: none; border-radius: 26px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
                     <img src="{{m.src}}" alt="" style="width: {{tr.img}}px; height: {{tr.img}}px; opacity: {{m.op}}; filter: {{m.filter}}; pointer-events: none">
@@ -155,7 +155,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
                 </sc-for>
               </div>
               <span aria-hidden="true" style="display: {{tr.divider}}; width: 1px; height: 24px; background: #D9B94A; margin: 0 6px"></span>
-              <div role="group" aria-label="Habits" style="display: flex; flex-basis: {{tr.group}}">
+              <div role="group" aria-label="Habits" style="display: flex; flex-basis: {{tr.group}}; justify-content: {{tr.justify}}">
                 <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
                   <button type="button" aria-label="{{h.label}}" aria-pressed="{{h.pressed}}" onClick="{{h.pick}}" style="width: {{tr.btn}}px; height: {{tr.btn}}px; flex-shrink: 0; padding: 0; border: none; border-radius: 26px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
                     <span style="width: {{tr.disc}}px; height: {{tr.disc}}px; border-radius: 50%; background: {{h.bg}}; display: flex; align-items: center; justify-content: center; pointer-events: none">
@@ -189,7 +189,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"></path></svg>
                 250%
               </button>
-              <span style="font-size: 13px; font-weight: 500; color: #6B4A1F; background: rgba(255,246,199,0.94); border-radius: 12px; padding: 5px 10px; white-space: nowrap">Drag to read on · double-tap to fit</span>
+              <span style="font-size: 13px; font-weight: 500; color: #6B4A1F; background: rgba(255,246,199,0.94); border-radius: 12px; padding: 5px 10px; white-space: nowrap">Drag to read on · pinch to fit</span>
             </div>
           </sc-if>
         </div>
@@ -528,7 +528,9 @@ class Component extends DCLogic {
     const inset = (btn - img) / 2;
     const tr = {
       btn, img, disc: big ? 42 : 36, dimg: big ? 28 : 24,
-      basis: big ? '100%' : 'auto',
+      // on the iPhone each row spans the page: the first icon in line with the date, the last with the X (8 December 2026)
+      basis: phone ? 'calc(100% + ' + inset + 'px)' : big ? '100%' : 'auto',
+      justify: phone ? 'space-between' : 'flex-start',
       margin: big ? '0 0 0 -' + inset + 'px' : '0 -' + inset + 'px 0 auto',
       group: phone ? '100%' : 'auto',
       divider: phone ? 'none' : 'block'
