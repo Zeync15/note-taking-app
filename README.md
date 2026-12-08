@@ -10,7 +10,7 @@ Two folders keep the app honest. [design/](design/) says what the app should be;
 | [LAYOUTS.md](design/LAYOUTS.md) | Where things sit on each screen on the iPhone 17 (upright) and the iPad 11 (upright and sideways), including what is not right yet. |
 | [FIXES-01.md](design/FIXES-01.md), [FIXES-02.md](design/FIXES-02.md) | Decisions from the two rounds of iPad testing. |
 | [prototype/](design/prototype/notebook-prototype.html) | The working prototype: the reference for behaviour and timings. |
-| [canvas/](design/canvas/README.md) | A dated copy of the design canvas: one file per board. The live canvas, linked from its README, is the design: every screen at every size, and the code follows it. |
+| [canvas/](design/canvas/README.md) | A dated copy of the design canvas's Design and Old designs pages: one file per board. The live canvas, linked from its README, is the design: every screen at every size, and the code follows it. |
 
 A change that moves, resizes or hides something on screen updates `design/LAYOUTS.md` in the same pull request, so the design never trails the code.
 
@@ -27,7 +27,7 @@ Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE
 
 ### Supabase setup
 
-1. Create a project, then run `supabase/migrations/20261027120000_schema.sql` (SQL editor, or `supabase db push`).
+1. Create a project, then run every file in `supabase/migrations/` in date order (SQL editor, or `supabase db push`).
 2. Sign-in is with Google only. In Google Cloud Console, create an OAuth client ID of type "Web application" whose authorised redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`, then paste its client ID and secret into Supabase under Authentication → Sign In / Providers → Google.
 3. Under Authentication → URL Configuration, set the Site URL to the Vercel address and add `http://localhost:5173` (the dev server's port) and the Vercel address to the redirect URLs.
 4. Put the project URL and publishable (anon) key in `.env` locally and in the Vercel project's environment variables.
@@ -67,6 +67,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 ### Behaviour worth knowing
 
 - **Pencil writes, fingers turn.** Only `pointerType === 'pen'` draws (Shift plus mouse drag on a computer). A stylus `touchstart` on the canvas is stopped so page-flip never sees the Pencil; finger touches fall through and turn pages or peel notes.
+- **The iPhone types.** A phone-sized screen has no Pencil, so a tap on the paper brings up the keyboard (`TypingSheet.tsx`): a copy of the page lies over the book while typing, because resizing the book for the keyboard would make page-flip rebuild it and drop the keyboard. It stays mounted and hidden so the tap can focus its text box at once, which iOS needs to show the keyboard. The words are `journal_days.text`, plain text, drawn on the ruled lines one line clear under any ink and measured against the page width like ink, so they break in the same places on the iPad.
 - **Days are virtual.** The book has a page for every day from 1 October 2026 to today, but a `journal_days` row is only written once something on that day changes.
 - **Ink format.** `journal_days.strokes` is an array of `{ tool: 'pen' | 'hl', color, points: [[x, y, pressure], ...] }`, with x running 0 to 2 across the page's full width and y in the same units (half the page width), so pages redraw at any size and ink never re-wraps. Bare `[[x, y, p], ...]` arrays from the spec are read as navy pen strokes.
 - **Ordering.** Checklist items use a fractional `sort`, so a reorder updates one row.

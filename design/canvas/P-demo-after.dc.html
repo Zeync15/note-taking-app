@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>After (proposed): iPad sideways, the demo opens on the Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<div style="position: relative; width: {{W}}px; height: {{H}}px; overflow: hidden; font-family: 'Instrument Sans', system-ui, sans-serif">
+  <dc-import name="Main" theme="{{theme}}" size="{{size}}" hint-size="100%,100%"></dc-import>
+  <!-- the demo label: the only thing on screen that differs from the real app -->
+  <div style="position: absolute; left: 0; right: 0; bottom: {{pillBottom}}px; display: flex; justify-content: center; padding: 0 24px; pointer-events: none">
+    <p style="margin: 0; max-width: {{pillMax}}px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 22px; background: {{t.chip}}; box-shadow: {{t.shadow}}; color: {{t.muted}}; font-size: 14px; line-height: 1.35">
+      <span style="flex: none; padding: 4px 10px; border-radius: 14px; border: 1px solid {{t.line}}; color: {{t.ink}}; font-size: 12px; font-weight: 700; letter-spacing: 0.08em">DEMO</span>
+      <span>Sample notebooks. What you add stays in this browser.</span>
+    </p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      phone: { W: 402, H: 874, safeBot: 34, pillMax: 354 },
+      ipadV: { W: 820, H: 1180, safeBot: 20, pillMax: 520 },
+      ipadH: { W: 1180, H: 820, safeBot: 20, pillMax: 520 }
+    };
+    const size = S[this.props.size] ? this.props.size : 'ipadH';
+    const s = S[size];
+    const theme = this.props.theme === 'light' ? 'light' : 'dark';
+    // the Library's own tokens (Main.dc.html): the settings menu's chip colour for the pill
+    const T = {
+      light: { ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', line: 'rgba(60,50,20,0.22)', shadow: '0 6px 20px rgba(30,25,15,0.14)' },
+      dark: { ink: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', line: 'rgba(255,245,220,0.24)', shadow: '0 8px 24px rgba(0,0,0,0.35)' }
+    };
+    return {
+      size, theme, t: T[theme], W: s.W, H: s.H, hint: s.W + 'px,' + s.H + 'px',
+      // in the 80 px the shelf keeps clear below it, above the home bar
+      pillBottom: s.safeBot + 20, pillMax: s.pillMax
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -187,7 +187,7 @@
       "is_interactive": true,
       "page": "design",
       "radius": 36,
-      "title": "iPhone: Daily journal, a day's page",
+      "title": "iPhone: Daily journal, a day's page (typed)",
       "w": 402,
       "x": 0,
       "y": 11802
@@ -1088,26 +1088,6 @@
       "x": 3780,
       "y": 25598
     },
-    "Launch-phone.dc.html": {
-      "is_interactive": true,
-      "page": "proposed",
-      "radius": 36,
-      "x": 0,
-      "y": 300,
-      "w": 402,
-      "h": 874,
-      "title": "After (proposed): iPhone: Starting the app"
-    },
-    "Launch-ipadV.dc.html": {
-      "is_interactive": true,
-      "page": "proposed",
-      "radius": 18,
-      "x": 482,
-      "y": 300,
-      "w": 820,
-      "h": 1180,
-      "title": "After (proposed): iPad upright: Starting the app"
-    },
     "Launch.dc.html": {
       "is_interactive": true,
       "page": "proposed",
@@ -1118,86 +1098,6 @@
       "h": 820,
       "title": "After (proposed): iPad sideways: Starting the app"
     },
-    "P-overview-before.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 0,
-      "y": 1900,
-      "w": 1180,
-      "h": 820,
-      "title": "Before (this branch, not committed): iPad sideways, overview opens in 1360 ms"
-    },
-    "P-overview-after.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 1260,
-      "y": 1900,
-      "w": 1180,
-      "h": 820,
-      "title": "After (proposed): iPad sideways, overview opens in 1640 ms"
-    },
-    "P-overview-after-phone.dc.html": {
-      "is_interactive": true,
-      "radius": 36,
-      "page": "proposed",
-      "x": 2520,
-      "y": 1900,
-      "w": 402,
-      "h": 874,
-      "title": "After (proposed): iPhone, overview opens in 1640 ms"
-    },
-    "P-overview-after-ipadV.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 3002,
-      "y": 1900,
-      "w": 820,
-      "h": 1180,
-      "title": "After (proposed): iPad upright, overview opens in 1640 ms"
-    },
-    "P-goals-before-phone.dc.html": {
-      "is_interactive": true,
-      "radius": 36,
-      "page": "proposed",
-      "x": 0,
-      "y": 3620,
-      "w": 402,
-      "h": 874,
-      "title": "Before (live until built): iPhone, long term goals opening"
-    },
-    "P-goals-before.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 482,
-      "y": 3620,
-      "w": 1180,
-      "h": 820,
-      "title": "Before (live until built): iPad sideways, long term goals opening"
-    },
-    "P-goals-after-phone.dc.html": {
-      "is_interactive": true,
-      "radius": 36,
-      "page": "proposed",
-      "x": 1742,
-      "y": 3620,
-      "w": 402,
-      "h": 874,
-      "title": "Option A (proposed): iPhone, long term goals grows out of its cover"
-    },
-    "P-goals-after-ipadV.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 2224,
-      "y": 3620,
-      "w": 820,
-      "h": 1180,
-      "title": "Option A (proposed): iPad upright, long term goals grows out of its cover"
-    },
     "GoalsOpenNew.dc.html": {
       "is_interactive": true,
       "radius": 18,
@@ -1207,36 +1107,6 @@
       "w": 1180,
       "h": 820,
       "title": "Option A (proposed): iPad sideways, long term goals grows out of its cover"
-    },
-    "P-goals-zoom-phone.dc.html": {
-      "is_interactive": true,
-      "radius": 36,
-      "page": "proposed",
-      "x": 1742,
-      "y": 4920,
-      "w": 402,
-      "h": 874,
-      "title": "Option B (proposed): iPhone, zooming through the cover"
-    },
-    "P-goals-zoom-ipadV.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 2224,
-      "y": 4920,
-      "w": 820,
-      "h": 1180,
-      "title": "Option B (proposed): iPad upright, zooming through the cover"
-    },
-    "P-goals-zoom.dc.html": {
-      "is_interactive": true,
-      "radius": 18,
-      "page": "proposed",
-      "x": 3124,
-      "y": 4920,
-      "w": 1180,
-      "h": 820,
-      "title": "Option B (proposed): iPad sideways, zooming through the cover"
     },
     "GoalsOpenOld.dc.html": {
       "is_interactive": true,
@@ -1277,6 +1147,76 @@
       "w": 1180,
       "h": 820,
       "title": "iPad sideways: Starting the app"
+    },
+    "P-demo-after.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 18,
+      "title": "After (proposed): iPad sideways, the demo opens on the Library",
+      "w": 1180,
+      "x": 3124,
+      "y": 6700
+    },
+    "P-journal-after-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 482,
+      "y": 8480,
+      "w": 402,
+      "h": 874,
+      "title": "After (proposed): iPhone, reading a day typed on the phone"
+    },
+    "Journal-typing-phone.dc.html": {
+      "is_interactive": true,
+      "radius": 36,
+      "x": 1928,
+      "y": 11802,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Daily journal, typing with the keyboard up",
+      "page": "design"
+    },
+    "Journal-ink-phone.dc.html": {
+      "is_interactive": true,
+      "radius": 36,
+      "x": 2410,
+      "y": 11802,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Daily journal, a day written on the iPad, typed under its ink",
+      "page": "design"
+    },
+    "Demo-library-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Library in the demo (built with VITE_DEMO=1)",
+      "w": 402,
+      "x": 1564,
+      "y": 4134
+    },
+    "Demo-library-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Library in the demo (built with VITE_DEMO=1)",
+      "w": 820,
+      "x": 1800,
+      "y": 5128
+    },
+    "Demo-library-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Library in the demo (built with VITE_DEMO=1)",
+      "w": 1180,
+      "x": 2520,
+      "y": 6428
     }
   },
   "createdOnFiles": {
@@ -1328,7 +1268,11 @@
     "pnOverview",
     "ptGoals",
     "pnGoals",
-    "startNote"
+    "startNote",
+    "ptDemo",
+    "pnDemo",
+    "ptJournalKeys",
+    "pnJournalKeys"
   ],
   "notes": {
     "daily": {
@@ -1387,7 +1331,7 @@
       "fill": "teal",
       "page": "design",
       "size": 24,
-      "text": "One page per day at every size: the whole width is one sheet, never a left and a right half. Handwriting is a drawing, so it never re-wraps; you choose where each line ends. On the iPad upright and the iPhone the same page is fitted to the width, so the same lines show smaller (on the iPhone about a third of iPad size); pinch or double-tap to zoom in. The phone has no Pencil tools: it reads, the iPad writes. Navy boards show on all four sides.",
+      "text": "One page per day at every size: the whole width is one sheet, never a left and a right half. Handwriting is a drawing, so it never re-wraps; you choose where each line ends. On the iPad upright and the iPhone the same page is fitted to the width, so the same lines show smaller (on the iPhone about a third of iPad size); pinch to zoom in. The phone has no Pencil tools: it types with the keyboard (8 December 2026), the iPad writes; typed words sit on the lines and scale with the page like ink. Navy boards show on all four sides.",
       "w": 560,
       "x": 3300,
       "y": 11802
@@ -1635,57 +1579,6 @@
       "y": 23304,
       "text": "Opening and closing long term goals (approved and built 3 December 2026; the old book-like one is on the Old designs page). 1640 ms at every size. Tap the cover on the Library: it lifts off the shelf and flies to the middle of the screen, growing to 120% and keeping its 3:4 shape (0–450 ms), while the Library darkens where it is, at its own size. As it lands, the cover's own rectangle grows into the whole screen on the page-turn curve, cubic-bezier(0.35, 0.1, 0.2, 1) (510–1640 ms), its corners squaring off. Everything inside grows with it: the cover's picture fades out as the goals screen fades in (510–910 ms), both scaled evenly to fill the rectangle. The cover is only ever moved and scaled as one piece, never resized, so it can't jitter on the phone. The X plays it exactly backwards. With Reduce Motion on it is a short fade. In Play, click a board to play the opening, and again for the closing; its frame tweak sets the moment shown."
     },
-    "launchNote": {
-      "fill": "orange",
-      "page": "proposed",
-      "size": 24,
-      "w": 520,
-      "x": 2642,
-      "y": 300,
-      "text": "Approved and built 3 December 2026 (src/components/Launch.tsx), now also on the Design page. Every time the app starts from cold, not only the first time: iOS often closes it in the background, so most starts are cold. For the first 300 ms only the desk shows, and if your notebooks are loaded by then the Library comes straight in with no launch screen at all. Otherwise the journal’s cover fades in at the middle of the desk (300–500 ms) and breathes, 100% to 103% and a touch brighter and back every 1.6 s, until the notebooks are loaded; then it fades out as the Library fades in (250 ms). It replaces the “Opening…” text. Nothing inside a notebook ever shows a loading animation: everything loads once at the start, and each notebook already has its own opening. With Reduce Motion on the cover stays still. In Play, click a board to play a start that takes 2.6 s; its frame tweak sets the moment shown."
-    },
-    "ptLaunch": {
-      "page": "proposed",
-      "x": 0,
-      "y": 0,
-      "kind": "title1",
-      "maxW": 3162,
-      "text": "1 · Starting the app: a launch screen (built)"
-    },
-    "ptOverview": {
-      "page": "proposed",
-      "x": 0,
-      "y": 1600,
-      "kind": "title1",
-      "maxW": 4422,
-      "text": "2 · Overview opening and closing: back to 1640 ms, no pages turning (built)"
-    },
-    "pnOverview": {
-      "page": "proposed",
-      "x": 3902,
-      "y": 1900,
-      "w": 520,
-      "size": 24,
-      "fill": "orange",
-      "text": "Approved and built 3 December 2026: the opening is back to 1640 ms, and the Design page draws it. Before: what this branch does now (not committed). The pages that turned past are gone, as asked, but I also cut the opening from 1640 ms to 1360 ms, which you did not ask for. After: the same opening at its old length. Nothing else changes: the pie flies to the middle (0–450 ms) while the Library darkens at its own size; the circle then opens out of it on the page-turn curve, now over 1130 ms instead of 850 (510–1640 ms), the pages rising from 90% to full size as it grows; the pie dissolves in the first 300 ms of it. No pages turn and nothing behind shrinks. From the journal there is no flight, so the circle takes the whole 1130 ms (was 850). Closing is the opening played backwards. With Reduce Motion on it is a short fade. In Play, click a board to play the opening, and again for the closing; the from tweak switches to opening from the journal."
-    },
-    "ptGoals": {
-      "page": "proposed",
-      "x": 0,
-      "y": 3320,
-      "kind": "title1",
-      "maxW": 4904,
-      "text": "3 · Long term goals opening and closing: A approved and built"
-    },
-    "pnGoals": {
-      "page": "proposed",
-      "x": 4384,
-      "y": 3620,
-      "w": 520,
-      "size": 24,
-      "fill": "orange",
-      "text": "Approved 3 December 2026: option A, the cover grows into the screen. Built 3 December 2026. The Design page draws A; the Before boards here keep the old one (also on the Old designs page). B stays here for reference. Left: the live opening (the book looks fat; on the phone it shakes). The first try today, a cover swinging open over a growing window, is dropped: the cover opened small while the page grew big.\n\nBoth new ones take 1640 ms and start the same: the cover lifts off the shelf and flies to the middle, growing to 120% and keeping its 3:4 shape (0–450 ms), while the Library darkens. It is only ever moved and scaled as one piece, so it can't jitter. No book, no pages.\n\nA · grows out of its cover (top row): as it lands, the cover's own rectangle grows into the whole screen (510–1640 ms), corners squaring off. Everything inside grows with it: the cover's picture fades out as the goals screen fades in (510–910 ms), both filling the rectangle as it grows.\n\nB · zooms through the cover (bottom row): as it lands the cover keeps growing, as if you moved through it, and fades out (510–1010 ms); behind it the goals screen fades in and rises from 92% to full size (510–1640 ms).\n\nClosing is the opening played backwards. With Reduce Motion on it is a short fade. In Play, click a board to open, and again to close."
-    },
     "startNote": {
       "fill": "teal",
       "page": "design",
@@ -1808,25 +1701,19 @@
     "Goals-open-phone.dc.html",
     "Goals-open-ipadV.dc.html",
     "GoalsOpen.dc.html",
-    "Launch-phone.dc.html",
-    "Launch-ipadV.dc.html",
     "Launch.dc.html",
-    "P-overview-before.dc.html",
-    "P-overview-after.dc.html",
-    "P-overview-after-phone.dc.html",
-    "P-overview-after-ipadV.dc.html",
-    "P-goals-before-phone.dc.html",
-    "P-goals-before.dc.html",
-    "P-goals-after-phone.dc.html",
-    "P-goals-after-ipadV.dc.html",
     "GoalsOpenNew.dc.html",
-    "P-goals-zoom-phone.dc.html",
-    "P-goals-zoom-ipadV.dc.html",
-    "P-goals-zoom.dc.html",
     "GoalsOpenOld.dc.html",
     "Start-phone.dc.html",
     "Start-ipadV.dc.html",
-    "Start.dc.html"
+    "Start.dc.html",
+    "P-demo-after.dc.html",
+    "P-journal-after-phone.dc.html",
+    "Journal-typing-phone.dc.html",
+    "Journal-ink-phone.dc.html",
+    "Demo-library-phone.dc.html",
+    "Demo-library-ipadV.dc.html",
+    "Demo-library-ipadH.dc.html"
   ],
   "pages": [
     {

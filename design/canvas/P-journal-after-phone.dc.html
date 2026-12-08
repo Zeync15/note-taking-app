@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>After (proposed): iPhone, the journal typed with the keyboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Marck+Script&amp;family=La+Belle+Aurore&amp;family=Cedarville+Cursive&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+.jk-scroll{scrollbar-width:none}.jk-scroll::-webkit-scrollbar{display:none}
+.jk-caret{animation:jk-blink 1s steps(1) infinite}
+@keyframes jk-blink{50%{opacity:0}}
+.jk-area::placeholder{color:transparent}
+</style>
+</helmet>
+<div style="width: 402px; height: 874px; position: relative; overflow: hidden; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; color: {{t.ink}}">
+
+  <!-- the page: as today's iPhone page (370 wide, 16 in from each side, under the 62 status bar); with the keyboard up
+       it ends 16 above the keyboard, so the line being typed is never hidden -->
+  <div style="position: absolute; left: 16px; top: 78px; width: 370px; height: {{ph}}px; transition: height 0.25s ease-out">
+    <!-- navy cover boards, 10 beyond the page on all four sides -->
+    <div aria-hidden="true" style="position: absolute; top: -10px; right: -10px; bottom: -10px; left: -10px; border-radius: 14px; background: #2A2C49; box-shadow: {{t.boardShadow}}"></div>
+
+    <section aria-label="{{dayLabel}}" style="position: absolute; inset: 0; background: #FFF6C7; color: #1E2B4A; border-radius: 4px; display: flex; flex-direction: column; overflow: hidden">
+
+      <!-- the yellow band -->
+      <div style="flex-shrink: 0; background: #FBE591; border-radius: 4px 4px 0 0; padding: {{bandPad}}; display: flex; flex-direction: column; gap: 4px">
+
+        <!-- reading: the band as it is today (overview, calendar, ⋯ and X; the date; a row of moods; a row of habits) -->
+        <sc-if value="{{reading}}" hint-placeholder-val="{{ true }}">
+          <div style="height: 52px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: #111111">
+            <a href="Overview-month-phone.dc.html" aria-label="{{monthName}} overview" style="width: 44px; height: 44px; border-radius: 22px; color: #111111; display: flex; align-items: center; justify-content: center; text-decoration: none">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"></path></svg>
+            </a>
+            <a href="Journal-calendar-phone.dc.html" aria-label="Go to date" style="width: 44px; height: 44px; border-radius: 22px; color: #111111; display: flex; align-items: center; justify-content: center; text-decoration: none">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+            </a>
+            <a href="Journal-menu-phone.dc.html" aria-label="Settings" style="width: 44px; height: 44px; border-radius: 22px; color: #111111; display: flex; align-items: center; justify-content: center; text-decoration: none">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+            </a>
+            <a href="Library-phone.dc.html" aria-label="Close the journal" style="flex-shrink: 0; width: 44px; height: 44px; color: #111111; display: flex; align-items: center; justify-content: center; text-decoration: none">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </a>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; padding-left: {{dateIndent}}px">
+          <div style="display: flex; align-items: center; gap: 10px; min-height: {{dateRowH}}px; flex: 1 0 auto">
+            <span style="font-size: {{dateSize}}px; font-weight: 700; color: #3A2E0A; white-space: nowrap">{{dateText}}</span>
+            <sc-if value="{{isToday}}" hint-placeholder-val="{{ true }}">
+              <span style="flex-shrink: 0; font-size: 12px; font-weight: 600; color: #FFF6C7; background: #6B4A1F; border-radius: 10px; padding: 3px 9px; white-space: nowrap">Today</span>
+            </sc-if>
+          </div>
+          <!-- typing: the band is one row, the date and Done. Done puts the keyboard away and brings the band back -->
+          <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{done}}" style="flex-shrink: 0; height: 44px; min-width: 44px; padding: 0 14px; border: none; border-radius: 22px; background: rgba(107,74,31,0.12); color: #111111; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1; cursor: pointer">Done</button>
+          </sc-if>
+          <sc-if value="{{reading}}" hint-placeholder-val="{{ true }}">
+            <!-- 8 Dec: each row spans the page, the first icon in line with the date, the last with the X -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; flex-basis: calc(100% + 11px); margin: 0 0 0 -11px">
+              <div role="radiogroup" aria-label="Mood" style="display: flex; flex-basis: 100%; justify-content: space-between">
+                <sc-for list="{{moods}}" as="m" hint-placeholder-count="5">
+                  <button type="button" role="radio" aria-label="{{m.label}}" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="width: 52px; height: 52px; flex-shrink: 0; padding: 0; border: none; border-radius: 26px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <img src="{{m.src}}" alt="" style="width: 30px; height: 30px; opacity: {{m.op}}; filter: {{m.filter}}; pointer-events: none">
+                  </button>
+                </sc-for>
+              </div>
+              <div role="group" aria-label="Habits" style="display: flex; flex-basis: 100%; justify-content: space-between">
+                <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
+                  <button type="button" aria-label="{{h.label}}" aria-pressed="{{h.pressed}}" onClick="{{h.pick}}" style="width: 52px; height: 52px; flex-shrink: 0; padding: 0; border: none; border-radius: 26px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <span style="width: 42px; height: 42px; border-radius: 50%; background: {{h.bg}}; display: flex; align-items: center; justify-content: center; pointer-events: none">
+                      <img src="{{h.src}}" alt="" style="width: 28px; height: 28px; opacity: {{h.op}}; filter: {{h.filter}}">
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <!-- the writing: typed words on the ruled lines (27.92 apart, the phone's own pitch), 16 pt print in the ink colour.
+           Tap the paper and the keyboard comes up. A day written on the iPad keeps its ink; typing starts one ruled line under it. -->
+      <div class="jk-scroll" style="flex: 1; min-height: 0; position: relative; overflow-y: auto; border-radius: 0 0 4px 4px">
+        <div style="position: relative; min-height: 100%; background-image: linear-gradient(to bottom, transparent 26.92px, #EAD98E 0); background-size: 100% 27.92px">
+          <!-- Pencil ink from the iPad (stand-in handwriting), fitted to the width as today -->
+          <sc-for list="{{ink}}" as="ln" hint-placeholder-count="0">
+            <div aria-hidden="true" style="position: absolute; left: 14px; top: {{ln.top}}px; white-space: nowrap; font-family: 'Caveat', cursive; font-size: 13.44px; line-height: 27.92px; font-weight: 500; color: #111111">{{ln.t}}</div>
+          </sc-for>
+          <!-- what shows: the typed words, a drawn caret while the keyboard is up (an empty page stays blank) -->
+          <div aria-hidden="true" style="box-sizing: border-box; min-height: 100%; padding: {{textTop}}px 20px 28px 20px; font-family: {{ff}}; font-size: {{fs}}px; line-height: 27.92px; color: #1E2B4A; white-space: pre-wrap; overflow-wrap: break-word">{{text}}<sc-if value="{{fakeCaret}}" hint-placeholder-val="{{ false }}"><span class="jk-caret" style="display: inline-block; width: 2px; height: 20px; margin: 0 0 -4px 1px; background: #2B4C9B"></span></sc-if></div>
+          <!-- the real text box, laid exactly over it: its own letters are clear, so only its caret and selection show -->
+          <label for="jk-text" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{dayLabel}}, journal</label>
+          <textarea id="jk-text" class="jk-area" value="{{text}}" onChange="{{onText}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" spellcheck="true" style="position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: {{textTop}}px 20px 28px 20px; border: none; outline: none; resize: none; overflow: hidden; background: transparent; font-family: {{ff}}; font-size: {{fs}}px; line-height: 27.92px; color: transparent; caret-color: #2B4C9B; white-space: pre-wrap; overflow-wrap: break-word"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- the iPhone's own keyboard (drawn here; in the app it is the system keyboard), 336 tall with its word bar -->
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 336px; box-sizing: border-box; background: {{k.bg}}; transform: translateY({{kbY}}px); transition: transform 0.25s ease-out; display: flex; flex-direction: column; font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; color: {{k.ink}}">
+    <div style="height: 44px; display: flex; align-items: center">
+      <span style="flex: 1; text-align: center; font-size: 16px">“eleven”</span>
+      <span style="width: 1px; height: 24px; background: {{k.sep}}"></span>
+      <span style="flex: 1; text-align: center; font-size: 16px">eleven.</span>
+      <span style="width: 1px; height: 24px; background: {{k.sep}}"></span>
+      <span style="flex: 1; text-align: center; font-size: 16px">elevenses</span>
+    </div>
+    <div style="padding: 8px 3px 0 3px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{row1}}" as="c" hint-placeholder-count="10">
+          <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{c}}</span>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 6px; padding: 0 19px">
+        <sc-for list="{{row2}}" as="c" hint-placeholder-count="9">
+          <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{c}}</span>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <span style="width: 44px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4 4 12h4.5v7h7v-7H20z"></path></svg>
+        </span>
+        <span style="width: 8px"></span>
+        <sc-for list="{{row3}}" as="c" hint-placeholder-count="7">
+          <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{c}}</span>
+        </sc-for>
+        <span style="width: 8px"></span>
+        <span style="width: 44px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 6h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 18H9l-5.5-6z"></path><path d="m11.5 9.5 5 5m0-5-5 5"></path></svg>
+        </span>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <span style="width: 92px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 16px">123</span>
+        <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 16px">space</span>
+        <span style="width: 92px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 16px">return</span>
+      </div>
+    </div>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 22px 18px 22px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["read","typing","mixed","empty"],"default":"read"},"font":{"editor":"enum","options":["print","segoe","marck","labelle","cedarville"],"default":"print"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":402,"height":874}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { typing: null, focused: false, text: null, marks: null };
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ typing: null, focused: false, text: null, marks: null });
+  }
+
+  // The day each state shows. Today is Monday 16 November 2026, as on the Design page's journal boards.
+  static day(state) {
+    const today = {
+      date: 'Monday, 16/11/2026', label: 'Monday, 16 November', month: 'November', today: true, mood: 0, habits: [1], ink: [],
+      text: 'Rain all morning. Walked to the bakery anyway and got the last two croissants. Planned the week over tea.\n\nEarly night with a film, in bed before eleven'
+    };
+    if (state === 'empty') return Object.assign({}, today, { mood: null, habits: [], text: '' });
+    if (state === 'mixed') {
+      // a day written with the Pencil on the iPad: its ink stays as drawn; the typing goes one ruled line under it
+      return {
+        date: 'Friday, 13/11/2026', label: 'Friday, 13 November', month: 'November', today: false, mood: 0, habits: [0, 1],
+        ink: ['Long Friday. Gym after work, legs like jelly.', 'Asleep by ten.'],
+        text: 'Added on the train the next morning: the new playlist got me through the last set.'
+      };
+    }
+    return today;
+  }
+
+  renderVals() {
+    const prop = ['read', 'typing', 'mixed', 'empty'].includes(this.props.state) ? this.props.state : 'read';
+    const st = this.state;
+    const d = Component.day(prop);
+    const typing = st.typing !== null ? st.typing : prop === 'typing';
+    const text = st.text !== null ? st.text : d.text;
+    const marks = st.marks || { mood: d.mood, habits: d.habits };
+    const PITCH = 27.92;
+
+    const THEMES = {
+      light: { desk: '#ECE9E3', ink: '#1E2B4A', boardShadow: '0 18px 40px rgba(40,35,25,0.28)' },
+      dark: { desk: '#1E1C19', ink: '#EFE9DC', boardShadow: '0 24px 56px rgba(0,0,0,0.22)' }
+    };
+    const theme = (this.props.theme ?? 'dark') === 'light' ? 'light' : 'dark';
+    // the system keyboard follows the phone's appearance
+    const KB = {
+      light: { bg: '#D1D3D9', key: '#FFFFFF', fn: '#ABB0BA', ink: '#000000', shadow: 'rgba(0,0,0,0.3)', sep: 'rgba(0,0,0,0.18)' },
+      dark: { bg: '#2B2B2D', key: '#6B6B6E', fn: '#46464A', ink: '#FFFFFF', shadow: 'rgba(0,0,0,0.6)', sep: 'rgba(255,255,255,0.18)' }
+    };
+
+    const setMarks = (m) => this.setState({ marks: m });
+    const M = [['Happy', '16f4d5285a24c726a1a4a4e1647dc07b'], ['Meh', '8b5a95b938dec1d0abf676f80653cd41'], ['Sad', 'e305723a6c92d9113d795c7c0032c6e2'], ['Angry', 'd215835ce83d032c0ccf055f616ebd01'], ['Sick', '3270f2b962389b682b2f3ad3478062be']];
+    const H = [['Exercise', 'f4588e02aa150201b05efab290858ebe'], ['Enough sleep', '98488d6c06bf56bad1baa2fb032e0c0f'], ['Read', 'bf3e5ee8f6f1c5b7eff9eede0736977f'], ['Chores', '4589ce4f98cd283877a3858db5488cf8'], ['Travel', 'f517774f8504c0eff7bfaa5d8e95d877']];
+    const moods = M.map(([label, id], i) => {
+      const faded = marks.mood !== null && marks.mood !== i;
+      return { label, src: '/_blob/' + id, checked: marks.mood === i ? 'true' : 'false', op: faded ? '0.3' : '1', filter: faded ? 'grayscale(1)' : 'none', pick: () => setMarks({ mood: marks.mood === i ? null : i, habits: marks.habits }) };
+    });
+    const habits = H.map(([label, id], i) => {
+      const on = marks.habits.includes(i);
+      return { label, src: '/_blob/' + id, pressed: on ? 'true' : 'false', bg: on ? '#FFF6C7' : 'transparent', op: on ? '1' : '0.3', filter: on ? 'none' : 'grayscale(1)', pick: () => setMarks({ mood: marks.mood, habits: on ? marks.habits.filter((x) => x !== i) : marks.habits.concat(i) }) };
+    });
+
+    // ink lines sit on the ruled lines from the top, as on today's iPhone page (0.28 of a line down)
+    const ink = d.ink.map((t, i) => ({ t, top: Math.round((0.28 * PITCH + i * PITCH) * 100) / 100 }));
+    // typed words: 3 down from a line's top puts their baseline 6 above its rule; after ink, one ruled line is left clear
+    // the typed words' font (canvas proposal 6, 8 December 2026): print as built, Segoe Script for comparison only
+    // (a Windows font: not on the iPhone or iPad, and Windows' copy may not ship in the app), and the three free ones
+    // nearest it (joined, a slight slant, even strokes, wide spacing), each at about Segoe Script's letter height at 16
+    const FONTS = {
+      print: { ff: "'Instrument Sans', system-ui, sans-serif", fs: 16, dy: 3 },
+      segoe: { ff: "'Segoe Script', cursive", fs: 16, dy: 3 },
+      marck: { ff: "'Marck Script', cursive", fs: 19, dy: 3 },
+      labelle: { ff: "'La Belle Aurore', cursive", fs: 19, dy: 5 },
+      cedarville: { ff: "'Cedarville Cursive', cursive", fs: 18, dy: 3 }
+    };
+    const font = FONTS[this.props.font] || FONTS.print;
+    const textTop = Math.round((font.dy + (d.ink.length ? (d.ink.length + 1) * PITCH : 0)) * 100) / 100;
+
+    return {
+      t: THEMES[theme], k: KB[theme],
+      reading: !typing, typing,
+      // keyboard up: the page ends 16 above the 336 keyboard (874 − 336 − 16 − 78 = 444); down: 746, as today
+      ph: typing ? 444 : 746,
+      kbY: typing ? 0 : 336,
+      bandPad: typing ? '8px 14px 8px 14px' : '12px 14px 10px 14px',
+      dateRowH: typing ? 52 : 44,
+      // typing, the date is 18 and starts in line with the typed words (20 in), so the date, Today and Done fit one row
+      dateSize: typing ? 18 : 21,
+      dateIndent: typing ? 6 : 26,
+      dateText: d.date, dayLabel: d.label, monthName: d.month, isToday: d.today,
+      moods, habits, ink, textTop, ff: font.ff, fs: font.fs,
+      text,
+      fakeCaret: typing && !st.focused,
+      onText: (e) => this.setState({ text: e.target.value }),
+      onFocus: () => this.setState({ typing: true, focused: true }),
+      onBlur: () => this.setState({ focused: false }),
+      done: () => {
+        if (typeof document !== 'undefined' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        this.setState({ typing: false, focused: false });
+      },
+      row1: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+      row2: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      row3: ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+    };
+  }
+}
+</script>
+</body>
+</html>

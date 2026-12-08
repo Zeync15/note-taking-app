@@ -12,6 +12,7 @@ import { MonthCalendar } from '@/components/MonthCalendar';
 import { BarChart, Calendar, Close } from '@/components/Icons';
 import { BarContext, JournalPage, ZOOM, dayOfPage, firstPageOf, pageClass, pageCount } from './JournalPage';
 import { InkToolbar } from './InkToolbar';
+import { TypingSheet, type TypingHandle } from './TypingSheet';
 import { BookScene, type BookGeom } from './BookScene';
 import { snapJournal } from '@/lib/shelfMove';
 import { inkTools } from './ink';
@@ -97,15 +98,17 @@ interface ZoomControl {
   enabled: () => boolean;
   isZoomed: (area: HTMLElement) => boolean;
   set: (on: boolean, area: HTMLElement, x: number, y: number) => void;
+  /** A finger tapped the writing at fit (on the iPhone: bring up the keyboard). */
+  tap: (area: HTMLElement, x: number, y: number) => void;
 }
 
 /**
  * Finger drags on the writing. The writing area doesn't scroll natively (page-flip
  * would fight it): a vertical drag (or a wheel) scrolls it in script, with a fling
  * that coasts to a stop, and a sideways drag is left to page-flip to turn the page.
- * On the iPhone a pinch out or a double-tap zooms in (and a pinch in or another
- * double-tap fits the page again); zoomed in, every drag pans the page both ways
- * and never turns it. Listens on the book, inside the host, so touches
+ * On the iPhone a pinch out zooms in (and a pinch in fits the page again); zoomed
+ * in, every drag pans the page both ways and never turns it. A tap at fit brings up
+ * the keyboard (8 December 2026: double-tap no longer zooms, as on text it selects a word). Listens on the book, inside the host, so touches
  * ignoreFingersWhileWriting stops never get here.
  */
 function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
@@ -113,7 +116,7 @@ function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
   const LOCK = 8; // px a finger moves before it counts as scrolling or not
   let drag: { id: number; x: number; y: number; top: number; left: number; t: number; area: HTMLElement; scrolling: boolean; samples: { t: number; y: number }[] } | null = null;
   let pinch: { d0: number; area: HTMLElement; done: boolean } | null = null;
-  let lastTap: { t: number; x: number; y: number } | null = null;
+  let lastTouch = 0;
   let coast = 0;
 
   const areaOf = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('.writing') ?? null;
@@ -187,15 +190,12 @@ function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
     const { scrolling, samples, area } = drag;
     const tap = !scrolling && e.type === 'touchend' && e.timeStamp - drag.t < 300;
     drag = null;
-    if (tap && zoom.enabled()) {
-      // a double-tap on the writing zooms in at that spot, or back out to fit
-      if (lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
-        lastTap = null;
-        claim(e);
-        zoom.set(!zoom.isZoomed(area), area, t.clientX, t.clientY);
-        return;
-      }
-      lastTap = { t: e.timeStamp, x: t.clientX, y: t.clientY };
+    lastTouch = Date.now();
+    if (tap && zoom.enabled() && !zoom.isZoomed(area) && !app.isUserMove) {
+      // a tap on the writing brings up the keyboard there (focused inside the touch, so iOS shows it)
+      claim(e);
+      zoom.tap(area, t.clientX, t.clientY);
+      return;
     }
     if (!scrolling) return;
     e.stopPropagation();
@@ -217,6 +217,12 @@ function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
     };
     coast = requestAnimationFrame(step);
   };
+  // a mouse click does the same on a computer (a finger tap was handled above, and makes no click)
+  const click = (e: MouseEvent) => {
+    const area = areaOf(e.target);
+    if (!area || Date.now() - lastTouch < 800 || e.shiftKey || !zoom.enabled() || zoom.isZoomed(area) || app.isUserMove) return;
+    zoom.tap(area, e.clientX, e.clientY);
+  };
   const wheel = (e: WheelEvent) => {
     const area = areaOf(e.target);
     if (!area || (!e.deltaY && !e.deltaX)) return;
@@ -232,7 +238,9 @@ function dragTheWriting(pf: PageFlip, book: HTMLElement, zoom: ZoomControl) {
   book.addEventListener('touchend', end, true);
   book.addEventListener('touchcancel', end, true);
   book.addEventListener('wheel', wheel, { passive: false });
+  book.addEventListener('click', click);
   return () => {
+    book.removeEventListener('click', click);
     stopCoast();
     book.removeEventListener('touchstart', start, true);
     book.removeEventListener('touchmove', move, true);
@@ -260,6 +268,9 @@ export default function Journal() {
   const fromShelf = !!(location.state as { animate?: boolean } | null)?.animate && !requested && !reducedMotion();
 
   const [phase, setPhase] = useState<Phase>(fromShelf ? 'closed' : 'open');
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const typingRef = useRef<TypingHandle>(null);
   const [scene, setScene] = useState<'opening' | 'closing' | null>(fromShelf ? 'opening' : null);
   // the live book is hidden while the closed book, or one with its leaves turning, lies over it
   const [hostHidden, setHostHidden] = useState(fromShelf);
@@ -353,6 +364,10 @@ export default function Journal() {
         const k = on ? ZOOM : 1 / ZOOM; // everything on the page grows or shrinks by this
         zoomAt.current = { area, left: (area.scrollLeft + x - r.left) * k - (x - r.left), top: (area.scrollTop + y - r.top) * k - (y - r.top) };
         setZoomedDay(on ? dayIndex(parseYmd(area.dataset.day!)!) : null);
+      },
+      tap: (area, x, y) => {
+        const day = area.dataset.day;
+        if (day && phaseRef.current === 'open') typingRef.current?.open(day, { x, y, area });
       },
     });
     pf.on('flip', (e) => setCur(e.data));
@@ -507,6 +522,7 @@ export default function Journal() {
     ),
     zoomedDay,
     onUnzoom: () => setZoomedDay(null),
+    typing: phone,
   };
 
   return (
@@ -544,6 +560,18 @@ export default function Journal() {
           </div>
         )}
       </BarContext.Provider>
+      {phone && (
+        <TypingSheet
+          ref={typingRef}
+          today={ymd(today)}
+          pageRect={() => hostRef.current?.getBoundingClientRect() ?? null}
+          // back on the page, its writing scrolled as the sheet was, so the last line typed is still in view
+          onClose={(day, top) => {
+            const area = hostRef.current?.querySelector<HTMLElement>(`.writing[data-day="${day}"]`);
+            if (area) area.scrollTop = top;
+          }}
+        />
+      )}
     </div>
   );
 }

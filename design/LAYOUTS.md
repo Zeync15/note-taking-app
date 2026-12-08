@@ -56,7 +56,7 @@ Path `/journal`. Designed on the canvas on 16 November 2026 (boards `Journal*`) 
 
 Sizes are on the real devices, after the safe areas (62 top and 34 bottom on the iPhone, 24 and 20 on the iPad). A desktop window uses the iPad sideways layout.
 
-**Ink is a drawing and never re-wraps.** It is measured against the page width, and a day's ink spans the full width (the same span as the old two pages side by side, so writing made before this change keeps its place). Ruled lines are 80 apart for every 1060 of page width. On a narrower page the same lines show smaller, with the same line breaks. On the iPhone a pinch or double-tap zooms in (the canvas shows 250%) and pans across the line; another double-tap returns to fit. Decided on 16 November 2026: the phone fits the width (option A) rather than scrolling sideways at a readable size, so a sideways swipe always turns the page at fit, and only pans the line when zoomed in.
+**Ink is a drawing and never re-wraps.** It is measured against the page width, and a day's ink spans the full width (the same span as the old two pages side by side, so writing made before this change keeps its place). Ruled lines are 80 apart for every 1060 of page width. On a narrower page the same lines show smaller, with the same line breaks. On the iPhone a pinch zooms in (the canvas shows 250%) and pans across the line; a pinch in returns to fit (double-tap no longer zooms since 8 December 2026: on typed words it selects a word). Decided on 16 November 2026: the phone fits the width (option A) rather than scrolling sideways at a readable size, so a sideways swipe always turns the page at fit, and only pans the line when zoomed in.
 
 **The yellow band runs across the whole page.**
 
@@ -67,7 +67,16 @@ Sizes are on the real devices, after the safe areas (62 top and 34 bottom on the
 
 Band heights: 122 sideways, 178 on the iPad upright, 230 on the iPhone.
 
-**The iPhone reads; the iPad writes.** An iPhone has no Apple Pencil and only the Pencil writes, so the phone has no Pencil tools and no undo or redo: its top row has overview, calendar, ⋯ and X on the right and nothing on the left. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad.
+**The iPhone types; the iPad writes** (decided and built 8 December 2026; canvas, Proposed changes, row 5). An iPhone has no Apple Pencil, so the phone has no Pencil tools and no undo or redo: its top row has overview, calendar, ⋯ and X on the right and nothing on the left. Turning pages, the calendar, the menu and the mood and habit buttons work as on the iPad. On the iPhone each tracker row spans the page: the five moods, and under them the five habits, spread evenly, the first icon in line with the date (40 in from the page) and the last in line with the X.
+
+**Typing on the iPhone.** A tap on the paper brings up the keyboard with the caret where the finger landed (after the last word if it landed below them). An empty day stays blank. The words are in Cedarville Cursive, so they look handwritten (canvas, Proposed changes, row 6; only the typed words use it, everything else keeps its print), in the ink colour, 18 on the iPhone's 27.92 line, 3 below the line's top (so they sit just above the rule), 20 in from each side; they start on the first line, or one ruled line clear under the lowest Pencil ink of a day written on the iPad. They are saved as they are typed, with no Saved notice. While typing:
+
+- The page stays where it is (16, 78) and ends 16 above the keyboard (370 × 444 with the iPhone 17's 336 keyboard), so the line being typed never hides; the desk shows around it as usual.
+- The band is one row, 68 tall: the date at 18 (in line with the words, 20 in) with its Today tag, and Done at the right (44 tall, a soft brown tint). The moods, habits and the four buttons come back with Done, or when anything else takes the focus.
+- The page doesn't turn while the keyboard is up.
+- A day's Pencil ink shows above the words, as it is.
+
+**Typed words on the iPad** show on the same ruled lines in the same Cedarville Cursive, measured against the page width like ink (18 for every 370 of page width, so about 52 sideways), so their lines break where they did on the phone. The iPad doesn't type.
 
 **Turning.** A finger swipe turns the whole page over, sideways as well as upright; there is no half-page leaf.
 
