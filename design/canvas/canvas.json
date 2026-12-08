@@ -1366,7 +1366,7 @@
       "y": 8480,
       "w": 402,
       "h": 874,
-      "title": "After (proposed): iPhone, a new day: tap to write"
+      "title": "After (proposed): iPhone, a new day, left blank"
     },
     "P-journal-mixed-phone.dc.html": {
       "is_interactive": true,
@@ -1397,6 +1397,56 @@
       "h": 874,
       "title": "iPhone: Daily journal, a day written on the iPad, typed under its ink",
       "page": "design"
+    },
+    "P-font-print-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 0,
+      "y": 9954,
+      "w": 402,
+      "h": 874,
+      "title": "Now (built, on the branch): iPhone, typed words in print (Instrument Sans)"
+    },
+    "P-font-segoe-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 482,
+      "y": 9954,
+      "w": 402,
+      "h": 874,
+      "title": "For comparison only: iPhone, Segoe Script (not on the iPhone or iPad; shows on your PC)"
+    },
+    "P-font-marck-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 964,
+      "y": 9954,
+      "w": 402,
+      "h": 874,
+      "title": "Option A (proposed): iPhone, Marck Script (free)"
+    },
+    "P-font-labelle-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 1446,
+      "y": 9954,
+      "w": 402,
+      "h": 874,
+      "title": "Option B (proposed): iPhone, La Belle Aurore (free)"
+    },
+    "P-font-cedarville-phone.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "x": 1928,
+      "y": 9954,
+      "w": 402,
+      "h": 874,
+      "title": "Option C (proposed): iPhone, Cedarville Cursive (free)"
     }
   },
   "createdOnFiles": {
@@ -1851,7 +1901,24 @@
       "w": 520,
       "size": 24,
       "fill": "orange",
-      "text": "Approved and built 8 December 2026 (src/pages/journal/TypingSheet.tsx, not committed yet), now also on the Design page. Before it goes live, the Supabase migration supabase/migrations/20261208120000_journal_text.sql must be run, or the journal will not load. Cost: free (no new service).\n\nWhy: out without the iPad, the phone can only read the journal, because only the Pencil writes.\n\nAfter, on the iPhone only (the iPad keeps the Pencil and doesn't change): tap the paper and the keyboard comes up. Words sit on the page's own ruled lines (27.92 apart), 16 pt print in the ink colour, and save as you type, with no Saved notice. A new day says \"Tap to write\" on its first line.\n\nWhile typing the page ends 16 above the keyboard, so the line you're on never hides. The band shrinks to one row, the date and Done; the moods, habits and the four buttons come back when you tap Done. The page doesn't turn while the keyboard is up.\n\nA day written on the iPad keeps its ink as it is; the typing starts one ruled line under it. On the iPad, typed words show on the same lines in the same print, scaled with the page like ink, so lines break where they did on the phone.\n\nChanges too: pinch still zooms ink, but double-tap no longer zooms (on text it selects a word). Needs one Supabase migration: a typed-text column on each day.\n\nAdded 8 December: on the iPhone the moods and the habits each spread across the page, the first icon in line with the date, the last in line with the X (before, they sat at the left with a gap on the right).\n\nTry it: press Play on the After boards and click the paper to type."
+      "text": "Approved and built 8 December 2026 (src/pages/journal/TypingSheet.tsx, on the branch feature/iphone-journal-typing, not merged yet), now also on the Design page. Before it goes live, the Supabase migration supabase/migrations/20261208120000_journal_text.sql must be run, or the journal will not load. Cost: free (no new service).\n\nWhy: out without the iPad, the phone can only read the journal, because only the Pencil writes.\n\nAfter, on the iPhone only (the iPad keeps the Pencil and doesn't change): tap the paper and the keyboard comes up. Words sit on the page's own ruled lines (27.92 apart), 16 pt print in the ink colour, and save as you type, with no Saved notice. A new day stays blank.\n\nWhile typing the page ends 16 above the keyboard, so the line you're on never hides. The band shrinks to one row, the date and Done; the moods, habits and the four buttons come back when you tap Done. The page doesn't turn while the keyboard is up.\n\nA day written on the iPad keeps its ink as it is; the typing starts one ruled line under it. On the iPad, typed words show on the same lines in the same print, scaled with the page like ink, so lines break where they did on the phone.\n\nChanges too: pinch still zooms ink, but double-tap no longer zooms (on text it selects a word). Needs one Supabase migration: a typed-text column on each day.\n\nAdded 8 December: on the iPhone the moods and the habits each spread across the page, the first icon in line with the date, the last in line with the X (before, they sat at the left with a gap on the right).\n\nTry it: press Play on the After boards and click the paper to type."
+    },
+    "ptFont": {
+      "page": "proposed",
+      "x": 0,
+      "y": 9654,
+      "kind": "title1",
+      "maxW": 2330,
+      "text": "6 · A handwriting font for the typed words: C approved and built"
+    },
+    "pnFont": {
+      "page": "proposed",
+      "x": 2410,
+      "y": 9954,
+      "w": 520,
+      "size": 24,
+      "fill": "orange",
+      "text": "Approved 8 December 2026: C · Cedarville Cursive, now on the Design page's iPhone journal boards. Built 8 December 2026 (src/index.css; \"Tap to write\" removed too), on the branch feature/iphone-journal-typing, not committed yet. It is only for the words typed with the iPhone keyboard, so they look like your handwriting; the dates, buttons and everything else keep their print. Cost: free (all three fonts are free to ship in the app under the SIL Open Font License, from Google Fonts).\n\nWhy: you'd like the typed words in Segoe Script. It's a Windows font: the iPhone and iPad don't have it, and Windows' copy may not be shipped in the app, so the second board shows it for comparison only (it shows here because your PC has it).\n\nThe three free fonts nearest it, picked from 54 handwriting fonts set beside it (joined letters, a slight slant, even strokes, wide spacing), each sized to about Segoe Script's letter height:\nA · Marck Script: the closest shapes (its k, y and joined th); a little lighter.\nB · La Belle Aurore: the same rhythm, a bit more loopy.\nC · Cedarville Cursive: school-style joins, a touch rougher.\nNone is as heavy as Segoe Script.\n\nThe font file goes inside the app, so it works offline. On the iPad the words grow with the page as now, so lines still break where they did on the phone."
     }
   },
   "order": [
@@ -1996,7 +2063,12 @@
     "P-journal-empty-phone.dc.html",
     "P-journal-mixed-phone.dc.html",
     "Journal-typing-phone.dc.html",
-    "Journal-ink-phone.dc.html"
+    "Journal-ink-phone.dc.html",
+    "P-font-print-phone.dc.html",
+    "P-font-segoe-phone.dc.html",
+    "P-font-marck-phone.dc.html",
+    "P-font-labelle-phone.dc.html",
+    "P-font-cedarville-phone.dc.html"
   ],
   "pages": [
     {

@@ -32,17 +32,17 @@ export const BarContext = createContext<{
 } | null>(null);
 
 /**
- * What was typed on the iPhone, on the ruled lines: print in the ink colour, one line clear under any Pencil ink,
- * measured against the page width like ink (16 on the iPhone), so lines break where they did on the phone at every
- * size. An empty day on the iPhone says "Tap to write". In a still copy it is scrolled up by `sy`, as the page was.
+ * What was typed on the iPhone, on the ruled lines: Cedarville Cursive in the ink colour, one line clear under any
+ * Pencil ink, measured against the page width like ink (18 on the iPhone), so lines break where they did on the phone
+ * at every size. An empty day stays blank. In a still copy it is scrolled up by `sy`, as the page was.
  */
-function TypedText({ day, hint, sy }: { day: string; hint: boolean; sy?: number }) {
+function TypedText({ day, sy }: { day: string; sy?: number }) {
   const e = journal.get(day);
-  if (!e.text && !hint) return null;
+  if (!e.text) return null;
   const style = { '--start': typedStartLine(e.strokes), transform: sy ? `translateY(${-sy}px)` : undefined } as CSSProperties;
   return (
     <div className="typed" style={style}>
-      {e.text || (!e.strokes.length && <span className="typed-hint">Tap to write</span>)}
+      {e.text}
     </div>
   );
 }
@@ -160,7 +160,7 @@ export const JournalPage = memo(function JournalPage({
           data-day={copy ? undefined : day}
           style={copy ? ({ '--sy': copy.sy + 'px' } as CSSProperties) : undefined}
         >
-          {near && <TypedText day={day} hint={!!bar?.typing} sy={copy?.sy} />}
+          {near && <TypedText day={day} sy={copy?.sy} />}
           {near && (copy ? <InkSnapshot day={day} sy={copy.sy} /> : <InkCanvas day={day} live={live} />)}
         </div>
         {zoomed && (

@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Marck+Script&amp;family=La+Belle+Aurore&amp;family=Cedarville+Cursive&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
@@ -92,11 +92,11 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <sc-for list="{{ink}}" as="ln" hint-placeholder-count="0">
             <div aria-hidden="true" style="position: absolute; left: 14px; top: {{ln.top}}px; white-space: nowrap; font-family: 'Caveat', cursive; font-size: 13.44px; line-height: 27.92px; font-weight: 500; color: #111111">{{ln.t}}</div>
           </sc-for>
-          <!-- what shows: the typed words, a drawn caret while the keyboard is up, or "Tap to write" on an empty page -->
-          <div aria-hidden="true" style="box-sizing: border-box; min-height: 100%; padding: {{textTop}}px 20px 28px 20px; font-size: 16px; line-height: 27.92px; color: #1E2B4A; white-space: pre-wrap; overflow-wrap: break-word">{{text}}<sc-if value="{{fakeCaret}}" hint-placeholder-val="{{ false }}"><span class="jk-caret" style="display: inline-block; width: 2px; height: 20px; margin: 0 0 -4px 1px; background: #2B4C9B"></span></sc-if><sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><span style="color: rgba(30,43,74,0.42)">Tap to write</span></sc-if></div>
+          <!-- what shows: the typed words, a drawn caret while the keyboard is up (an empty page stays blank) -->
+          <div aria-hidden="true" style="box-sizing: border-box; min-height: 100%; padding: {{textTop}}px 20px 28px 20px; font-family: {{ff}}; font-size: {{fs}}px; line-height: 27.92px; color: #1E2B4A; white-space: pre-wrap; overflow-wrap: break-word">{{text}}<sc-if value="{{fakeCaret}}" hint-placeholder-val="{{ false }}"><span class="jk-caret" style="display: inline-block; width: 2px; height: 20px; margin: 0 0 -4px 1px; background: #2B4C9B"></span></sc-if></div>
           <!-- the real text box, laid exactly over it: its own letters are clear, so only its caret and selection show -->
           <label for="jk-text" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{dayLabel}}, journal</label>
-          <textarea id="jk-text" class="jk-area" value="{{text}}" onChange="{{onText}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" spellcheck="true" style="position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: {{textTop}}px 20px 28px 20px; border: none; outline: none; resize: none; overflow: hidden; background: transparent; font-family: inherit; font-size: 16px; line-height: 27.92px; color: transparent; caret-color: #2B4C9B; white-space: pre-wrap; overflow-wrap: break-word"></textarea>
+          <textarea id="jk-text" class="jk-area" value="{{text}}" onChange="{{onText}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" spellcheck="true" style="position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: {{textTop}}px 20px 28px 20px; border: none; outline: none; resize: none; overflow: hidden; background: transparent; font-family: {{ff}}; font-size: {{fs}}px; line-height: 27.92px; color: transparent; caret-color: #2B4C9B; white-space: pre-wrap; overflow-wrap: break-word"></textarea>
         </div>
       </div>
     </section>
@@ -148,7 +148,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["read","typing","mixed","empty"],"default":"read"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":402,"height":874}}'>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["read","typing","mixed","empty"],"default":"read"},"font":{"editor":"enum","options":["print","segoe","marck","labelle","cedarville"],"default":"print"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":402,"height":874}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -212,7 +212,18 @@ class Component extends DCLogic {
     // ink lines sit on the ruled lines from the top, as on today's iPhone page (0.28 of a line down)
     const ink = d.ink.map((t, i) => ({ t, top: Math.round((0.28 * PITCH + i * PITCH) * 100) / 100 }));
     // typed words: 3 down from a line's top puts their baseline 6 above its rule; after ink, one ruled line is left clear
-    const textTop = Math.round((3 + (d.ink.length ? (d.ink.length + 1) * PITCH : 0)) * 100) / 100;
+    // the typed words' font (canvas proposal 6, 8 December 2026): print as built, Segoe Script for comparison only
+    // (a Windows font: not on the iPhone or iPad, and Windows' copy may not ship in the app), and the three free ones
+    // nearest it (joined, a slight slant, even strokes, wide spacing), each at about Segoe Script's letter height at 16
+    const FONTS = {
+      print: { ff: "'Instrument Sans', system-ui, sans-serif", fs: 16, dy: 3 },
+      segoe: { ff: "'Segoe Script', cursive", fs: 16, dy: 3 },
+      marck: { ff: "'Marck Script', cursive", fs: 19, dy: 3 },
+      labelle: { ff: "'La Belle Aurore', cursive", fs: 19, dy: 5 },
+      cedarville: { ff: "'Cedarville Cursive', cursive", fs: 18, dy: 3 }
+    };
+    const font = FONTS[this.props.font] || FONTS.print;
+    const textTop = Math.round((font.dy + (d.ink.length ? (d.ink.length + 1) * PITCH : 0)) * 100) / 100;
 
     return {
       t: THEMES[theme], k: KB[theme],
@@ -226,9 +237,8 @@ class Component extends DCLogic {
       dateSize: typing ? 18 : 21,
       dateIndent: typing ? 6 : 26,
       dateText: d.date, dayLabel: d.label, monthName: d.month, isToday: d.today,
-      moods, habits, ink, textTop,
+      moods, habits, ink, textTop, ff: font.ff, fs: font.fs,
       text,
-      empty: !typing && !text,
       fakeCaret: typing && !st.focused,
       onText: (e) => this.setState({ text: e.target.value }),
       onFocus: () => this.setState({ typing: true, focused: true }),

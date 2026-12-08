@@ -311,15 +311,16 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .ink-del * { pointer-events: none; }
 
 /*
- * Typed words (the iPhone's keyboard, 8 December 2026): print on the ruled lines, measured against the page width
- * like ink (--tk), so they break in the same places at every size: 16 on a 27.92 line on the iPhone, 3 below the
- * line's top and 20 in from each side there. --start is the line they start on, one clear under any Pencil ink.
+ * Typed words (the iPhone's keyboard, 8 December 2026): on the ruled lines in Cedarville Cursive, to look like the
+ * owner's handwriting (canvas proposal 6; only these words use it), measured against the page width like ink (--tk),
+ * so they break in the same places at every size: 18 on a 27.92 line on the iPhone, 3 below the line's top and 20 in
+ * from each side there. --start is the line they start on, one clear under any Pencil ink.
  */
+:root { --font-typed: 'Cedarville Cursive', cursive; }
 .writing, .ts-writing { --tk: var(--k, 1); }
 .writing.zoomed { --tk: calc(var(--k, 1) * var(--z, 1)); }
-.typed { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; margin: 0; padding: calc(var(--pitch) * var(--start, 0) + 8.6px * var(--tk)) calc(57.3px * var(--tk)) var(--pitch); font-family: inherit; font-size: calc(45.85px * var(--tk)); line-height: var(--pitch); color: var(--ink); white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
+.typed { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; margin: 0; padding: calc(var(--pitch) * var(--start, 0) + 8.6px * var(--tk)) calc(57.3px * var(--tk)) var(--pitch); font-family: var(--font-typed); font-size: calc(51.58px * var(--tk)); line-height: var(--pitch); color: var(--ink); white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
 .writing.zoomed .typed { width: calc(100% * var(--z, 1)); }
-.typed-hint { color: rgba(30, 43, 74, 0.42); }
 
 /*
  * Typing on the iPhone: the same page at the same place over the book, its band one row (the date at 18, in line
