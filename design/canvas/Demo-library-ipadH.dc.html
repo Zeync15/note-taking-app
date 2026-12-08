@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Before: iPhone, a visitor stops at sign in</title>
+<title>iPad sideways: Library in the demo (built with VITE_DEMO=1)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,11 +14,11 @@ body{margin:0}
 a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
-<div style="width: 402px; height: 874px">
-  <dc-import name="SignIn" theme="{{theme}}" size="phone" hint-size="402px,874px"></dc-import>
+<div style="width: 1180px; height: 820px">
+  <dc-import name="P-demo-after" theme="{{theme}}" size="ipadH" hint-size="1180px,820px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":402,"height":874}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   renderVals() {
     return { theme: this.props.theme ?? 'dark' };

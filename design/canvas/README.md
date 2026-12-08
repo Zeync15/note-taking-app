@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 8 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1796727395-bf35). The live canvas stays there and is where designing happens; this folder is a snapshot so the design can be read and compared from the repo.
+A copy of the "Notebook App" design canvas, taken on 8 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1796734621-bab7). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. Its Proposed changes page holds proposals that are not approved yet, each as a numbered row with an orange note (see below). A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -20,7 +20,8 @@ Each area is one component board that draws every state at every size, chosen by
 | Library | `Main.dc.html` | `size`; `hide` (overview, goals: that notebook's spot is empty, set by the opening boards) | iPad sideways (four notebooks) |
 | Starting the app | `Launch.dc.html` (mounts `Main`, fading in once loaded) | `size`, `frame` (0 to 1, how far through a start that takes 2.6 s). Click the board to play it | iPad sideways, the cover breathing |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
-| Daily journal on the iPhone, typed (8 December 2026) | `P-journal-after-phone.dc.html` (the Design page's `Journal-day-phone`, `Journal-typing-phone` and `Journal-ink-phone` mount it, as do the Proposed changes boards of rows 5 and 6) | `state` (read, typing, mixed: a day written on the iPad, typed under its ink; empty); `font` (print, segoe, marck, labelle, cedarville: proposal 6). Click the paper to type | iPhone, a typed day's page |
+| Daily journal on the iPhone, typed (8 December 2026) | `P-journal-after-phone.dc.html` (the Design page's `Journal-day-phone`, `Journal-typing-phone` and `Journal-ink-phone` mount it, with `font` cedarville) | `state` (read, typing, mixed: a day written on the iPad, typed under its ink; empty); `font` (print, segoe, marck, labelle, cedarville; cedarville is the approved one). Click the paper to type | iPhone, a typed day's page |
+| Library in the demo (4 December 2026) | `P-demo-after.dc.html` (mounts `Main` with the DEMO pill under the shelf) | `size` | iPad sideways |
 | Turning the page | `Turn.dc.html` | `size`, `dir` (next, prev), `frame` (0 to 1, how far through the turn) | iPad sideways, to the next day, part way |
 | Overview | `Overview.dc.html` | `size`, `range` (week, month, quarter, year); `offset`, `bare`, `onPrev`, `onNext` (set by `OverviewSwipe`) | iPad sideways, week |
 | Turning between periods | `OverviewSwipe.dc.html` (mounts `Overview` three times: the period on show, the one under the turning page, and sideways the back of the turning page) | `size`, `range`, `dir` (prev, next), `frame` (0 to 1, how far through the turn) | iPad sideways, month, part way back to October |
@@ -37,6 +38,7 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 |---|---|---|---|
 | Sign in | `SignIn-phone` | `SignIn-ipadV` | `SignIn` |
 | Library | `Library-phone` | `Library-ipadV` | `Main` |
+| Library in the demo (built with `VITE_DEMO=1`) | `Demo-library-phone` | `Demo-library-ipadV` | `Demo-library-ipadH` (all three mount `P-demo-after`) |
 | Starting the app | `Start-phone` | `Start-ipadV` | `Start` (all three mount `Launch`) |
 | Journal, a day's page | `Journal-day-phone` | `Journal-day-ipadV` | `Journal` |
 | Journal, pinch-zoomed | `Journal-zoom-phone` | | |
@@ -70,11 +72,7 @@ The sections run top to bottom: Sign in, Library, Opening the journal, Daily jou
 
 ## Proposed changes page
 
-Every proposal goes here first, the way the financial app's canvas does it: a numbered title per row, a Before board (how it is now) beside the After boards (the proposal) where there is a Before to show, and an orange note saying what changes, its date and whether it is approved or built. Once a proposal is approved it is drawn on the Design page too, and once it is built its note says so.
-
-1. Starting the app: `Launch-phone`, `Launch-ipadV`, `Launch` (After only; it replaced the "Opening…" text). Approved and built 3 December 2026, and drawn on the Design page.
-2. Overview opening and closing back to 1640 ms with no pages turning: `P-overview-before` (this branch, 1360 ms) beside `P-overview-after`, `P-overview-after-phone`, `P-overview-after-ipadV` (the circle over 1130 ms). Approved and built 3 December 2026.
-3. A new long term goals opening and closing, no book. Approved 3 December 2026: option A, the cover's rectangle growing into the screen (`P-goals-after-phone`, `P-goals-after-ipadV`, `GoalsOpenNew`), now also drawn on the Design page; built 3 December 2026. Beside it the Before boards (`P-goals-before-phone`, `P-goals-before`, which mount `GoalsOpenOld`) and, under it, option B, zooming through the cover (`P-goals-zoom-phone`, `P-goals-zoom-ipadV`, `P-goals-zoom`), kept for reference.
+Every proposal goes on the live canvas's Proposed changes page first, the way the financial app's canvas does it: a numbered title per row, a Before board beside the After boards, and an orange note saying what changes, its date and whether it is approved or built. Once a proposal is approved it is drawn on the Design page, and that is what this copy keeps. The proposal boards themselves are not copied (decided 8 December 2026); look at them on the live canvas. The only files from that page kept here are the four that Design boards mount: `Launch`, `GoalsOpenNew`, `P-journal-after-phone` and `P-demo-after`. Their entries stay in `canvas.json`; the other proposal boards and notes are left out of it.
 
 ## Old designs page
 
