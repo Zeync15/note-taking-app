@@ -6,8 +6,8 @@ import { MOVE_EASE, shelfRects } from '@/lib/viewport';
 import { reducedMotion } from '@/lib/assets';
 
 /*
- * Opening and closing the Overview, Long term goals and Recipes (design canvas, "Opening and closing the overview" and
- * "Opening and closing long term goals"; Recipes opens as goals does). While one plays, what the notebook was opened from is drawn behind it
+ * Opening and closing the Overview, Long term goals and Recipes (design canvas, "Opening and closing the overview",
+ * "Opening and closing long term goals" and "Opening and closing recipes"). While one plays, what the notebook was opened from is drawn behind it
  * and darkens where it is, without shrinking (3 December 2026): the Library itself, or a still copy of the journal's
  * screen.
  */
@@ -249,7 +249,7 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
   );
   return { layer, close, moving: !!layer };
 }
-/** Long term goals and Recipes: 1640 ms at every size. The cover lands in the middle at 510 ms, then its rectangle grows to the end. */
+/** Long term goals: 1640 ms at every size. The cover lands in the middle at 510 ms, then its rectangle grows to the end. */
 const GOALS_MS = 1640;
 const LANDED = 510;
 const GROW_MS = GOALS_MS - LANDED;
@@ -284,16 +284,13 @@ function screenClip(W: number, H: number, lw: number, lh: number, fromScale: num
  * cover is only ever moved and scaled, never resized (resizing it every frame is what made it shake on the iPhone).
  * The X plays it exactly backwards.
  *
- * Recipes opens and closes the same way (24 December 2026): `which` says whose cover it is. The cover's corners are
- * 14 round on the shelf, 10 on the iPhone's smaller covers, and the rectangle starts from the same corners.
+ * The cover's corners are 14 round on the shelf, 10 on the iPhone's smaller covers, and the rectangle starts from the
+ * same corners. (Recipes opened this way too until it became a pot, 24 December 2026: see usePotMove.)
  */
-const COVERS = {
-  goals: { Cover: LibraryGoals, face: '.goals-cover' },
-  recipes: { Cover: LibraryRecipes, face: '.recipes-cover' },
-} as const;
-
-export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boolean, which: keyof typeof COVERS = 'goals') {
-  const { Cover, face } = COVERS[which];
+export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boolean) {
+  const Cover = LibraryGoals;
+  const face = '.goals-cover';
+  const which = 'goals';
   const [on, setOn] = useState(() => enabled && !!shelfRects[which] && !reducedMotion());
   const dimRef = useRef<HTMLDivElement>(null);
   // the cover in flight (it stays where it landed, under the screen, as its shadow fades)
@@ -378,6 +375,147 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
           <Cover />
         </div>
       </div>
+    </>
+  );
+  return { layer, close, moving: !!layer };
+}
+
+/** Recipes: 1640 ms at every size, like the other two. The pot lands in the middle at 150%. */
+const POT_MS = 1640;
+const POT_LIFT = 1.5;
+/** The lid comes off 510–900 ms; the recipes screen comes out of the pot 760–1640 ms, its bottom edge from 900 ms. */
+const LID_AT = 510;
+const LID_MS = 390;
+const OUT_AT = 760;
+const OUT_MS = POT_MS - OUT_AT;
+const BOTTOM_AT = 900;
+
+/** The lid lifting and swinging off to the right, tilting 22°, sampled: it rises on an arc, so it is not one straight move. */
+function lidOff(): Keyframe[] {
+  const out: Keyframe[] = [];
+  for (let i = 0; i <= 20; i++) {
+    const k = bez(0.4, 0, 0.6, 1, i / 20);
+    out.push({ offset: i / 20, transform: `translate(${66 * k}%, ${-(10 * k + 16 * Math.sin(Math.PI * k))}%) rotate(${22 * k}deg)` });
+  }
+  return out;
+}
+
+/**
+ * The recipes screen coming out of the pot, sampled: the rectangle it is seen through starts as the pot's mouth and
+ * grows to the whole screen, its top and sides on the page-turn curve and its bottom edge the same but starting later,
+ * so the pot stays in view under it for a moment. The screen is scaled evenly to fill the rectangle and centred on
+ * it; a clip is scaled with its element, so the clip is drawn in the screen's own (unscaled) terms. `edge` is the
+ * same rectangle for the shadow under the screen's edge, which comes in with the screen and fades by 1500 ms.
+ */
+function outOfPot(el: HTMLElement | null, W: number, H: number, P: number) {
+  const u = P / 200;
+  const lx = (W - P) / 2;
+  const ly = (H - P) / 2;
+  // the pot's mouth, in the square the pot is drawn in (200 units a side)
+  const m = { x: lx + 34 * u, y: ly + 94 * u, w: 132 * u, h: 10 * u };
+  const offL = el?.offsetLeft ?? 0;
+  const offT = el?.offsetTop ?? 0;
+  const elW = el?.offsetWidth ?? W;
+  const elH = el?.offsetHeight ?? H;
+  const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+  const soft = (x: number) => bez(0.4, 0, 0.6, 1, x);
+  const screen: Keyframe[] = [];
+  const edge: Keyframe[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const ms = OUT_AT + (OUT_MS * i) / 40;
+    const e = bez(0.35, 0.1, 0.2, 1, i / 40);
+    const eb = bez(0.35, 0.1, 0.2, 1, (ms - BOTTOM_AT) / (POT_MS - BOTTOM_AT));
+    const wl = lerp(m.x, 0, e);
+    const wr = lerp(m.x + m.w, W, e);
+    const wt = lerp(m.y, 0, e);
+    const wb = lerp(m.y + m.h, H, eb);
+    const ww = wr - wl;
+    const wh = wb - wt;
+    const rad = 16 * (1 - e);
+    // the screen at scale k, the middle of the viewport's worth of it on the middle of the rectangle
+    const k = Math.max(ww / W, wh / H);
+    const tx = wl + ww / 2 - (W * k) / 2 + offL * (k - 1);
+    const ty = wt + wh / 2 - (H * k) / 2 + offT * (k - 1);
+    const top = Math.max(0, (wt - offT - ty) / k);
+    const left = Math.max(0, (wl - offL - tx) / k);
+    const right = Math.max(0, elW - (wr - offL - tx) / k);
+    const bottom = Math.max(0, elH - (wb - offT - ty) / k);
+    screen.push({ offset: i / 40, transform: `translate(${tx}px, ${ty}px) scale(${k})`, clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${rad / k}px)` });
+    const shade = soft((ms - OUT_AT) / 180) * (1 - soft((ms - 1000) / 500));
+    edge.push({ offset: i / 40, left: wl + 'px', top: wt + 'px', width: ww + 'px', height: wh + 'px', borderRadius: rad + 'px', opacity: shade });
+  }
+  return { screen, edge };
+}
+
+/**
+ * Recipes (design canvas, "Opening and closing recipes", approved 24 December 2026), 1640 ms at every size. 0–450 ms
+ * the pot lifts off the shelf and flies to the middle of the screen, growing to 150%, while the Library darkens where
+ * it is. 510–900 ms its lid lifts and swings off to the right, tilting 22°, and stays there; the steam fades
+ * (510–700 ms) and the pot's dark mouth shows. 760–1640 ms the recipes screen comes out of the open pot: it starts as
+ * the pot's mouth and grows to the whole screen, its top and sides first and its bottom edge from 900 ms. The pot and
+ * its lid are only ever moved, turned and scaled as whole pieces. The X plays it exactly backwards.
+ */
+export function usePotMove(screen: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [on, setOn] = useState(() => enabled && !!shelfRects.recipes && !reducedMotion());
+  const dimRef = useRef<HTMLDivElement>(null);
+  // the pot in flight (it stays where it landed, lid off, as the screen grows over it)
+  const potRef = useRef<HTMLDivElement>(null);
+  // the shadow under the edge of the screen as it grows (the screen's own clip would cut a shadow off)
+  const edgeRef = useRef<HTMLDivElement>(null);
+
+  const steps = (s: DOMRect): Step[] => {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const fly = `translate(${W / 2 - (s.left + s.width / 2)}px, ${H / 2 - (s.top + s.height / 2)}px) scale(${POT_LIFT})`;
+    const el = screen.current;
+    if (el) el.style.transformOrigin = '0 0';
+    const grow = outOfPot(el, W, H, s.width * POT_LIFT);
+    return [
+      // the Library darkens where it is; it doesn't shrink
+      { el: dimRef.current, kf: [{ opacity: 0 }, { opacity: 0.35 }], duration: 450, easing: MOVE_EASE },
+      // off the shelf to the middle: one move and one even scale
+      { el: potRef.current, kf: [{ transform: 'none' }, { transform: fly }], duration: 450, easing: MOVE_EASE },
+      // the lid off to the right, and the steam gone
+      { el: potRef.current?.querySelector('.pot-lid'), kf: lidOff(), delay: LID_AT, duration: LID_MS },
+      { el: potRef.current?.querySelector('.pot-steam'), kf: [{ opacity: 1 }, { opacity: 0 }], delay: LID_AT, duration: 190, easing: SOFT_EASE },
+      // the recipes screen: hidden until it starts out of the pot, then in over 180 ms as its rectangle grows
+      { el, kf: [{ opacity: 0, offset: 0 }, { opacity: 0, offset: OUT_AT / (OUT_AT + 180), easing: SOFT_EASE }, { opacity: 1, offset: 1 }], duration: OUT_AT + 180 },
+      { el, kf: grow.screen, delay: OUT_AT, duration: OUT_MS },
+      { el: edgeRef.current, kf: grow.edge, delay: OUT_AT, duration: OUT_MS },
+    ];
+  };
+
+  const done = () => {
+    if (screen.current) screen.current.style.transformOrigin = '';
+  };
+
+  useLayoutEffect(() => {
+    const s = shelfRects.recipes;
+    if (!enabled || !s) return;
+    if (reducedMotion()) return fadeIn(screen.current);
+    void run(steps(s), POT_MS, false).then((anims) => {
+      finish(anims, () => setOn(false));
+      done();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** The X: the screen sinks back into the pot, the lid goes back on and the pot flies home to the shelf. */
+  const close = (then: (moved: boolean) => void) => {
+    const s = shelfRects.recipes;
+    if (!s || reducedMotion()) return then(false);
+    flushSync(() => setOn(true));
+    void run(steps(s), POT_MS, true).then(() => then(true));
+  };
+
+  const s = on ? shelfRects.recipes : undefined;
+  const layer = s && (
+    <>
+      <Backdrop from="library" hide="recipes" dimRef={dimRef} />
+      <div className="fly-pot" ref={potRef} aria-hidden="true" style={{ left: s.left, top: s.top, width: s.width, height: s.height }}>
+        <LibraryRecipes />
+      </div>
+      <div className="fly-edge" ref={edgeRef} aria-hidden="true" />
     </>
   );
   return { layer, close, moving: !!layer };

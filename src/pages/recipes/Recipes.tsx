@@ -7,7 +7,7 @@ import { photoSrc, recipes, useStore, type RecipeList } from '@/lib/stores';
 import { flushAll } from '@/lib/save';
 import { usePhone, usePortrait } from '@/lib/viewport';
 import { useScrollIndicator } from '@/lib/scroll';
-import { useCoverMove } from '@/lib/shelfMove';
+import { usePotMove } from '@/lib/shelfMove';
 import type { Recipe, RecipeStatus } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
 import { Camera, Close, More, Plate, Plus, Star } from '@/components/Icons';
@@ -54,9 +54,9 @@ export default function Recipes() {
   const cardsRef = useScrollIndicator<HTMLDivElement>('desk');
   // where the list was scrolled to, so the X on a recipe comes back to the same cards
   const listTop = useRef(0);
-  // Opened from the Library, the cover grows into this screen, as Long term goals does; the X plays it backwards.
+  // Opened from the Library, the pot flies to the middle, its lid comes off and this screen comes out of it; the X plays it backwards.
   const screenRef = useRef<HTMLDivElement>(null);
-  const cover = useCoverMove(screenRef, !!(useLocation().state as { animate?: boolean } | null)?.animate, 'recipes');
+  const cover = usePotMove(screenRef, !!(useLocation().state as { animate?: boolean } | null)?.animate);
   const leave = () => cover.close((moved) => navigate('/', moved ? undefined : { back: 'recipes' }));
 
   useEffect(() => () => flushAll(), []);

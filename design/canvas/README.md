@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 24 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1798100270-c99b). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
+A copy of the "Notebook App" design canvas, taken on 24 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1798106756-85a6). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. Its Proposed changes page holds proposals that are not approved yet, each as a numbered row with an orange note (see below). A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -17,7 +17,7 @@ Each area is one component board that draws every state at every size, chosen by
 | Area | Component | Its own props | Shows by default |
 |---|---|---|---|
 | Sign in | `SignIn.dc.html` | `size` | iPad sideways |
-| Library | `Main.dc.html` | `size`; `hide` (overview, goals, recipes: that notebook's spot is empty, set by the opening boards) | iPad sideways (five notebooks since 24 December 2026) |
+| Library | `Main.dc.html` | `size`; `hide` (overview, goals, recipes: that notebook's spot is empty, set by the opening boards); `cover` (book: the cookbook Recipes was before it became a pot; picture: a cover that was tried and set aside; set only by boards on the Proposed changes page); `shelf` (two: the iPhone with two notebooks in a row, a proposal that is not approved) | iPad sideways (five notebooks since 24 December 2026; Recipes a pot since the same day) |
 | Starting the app | `Launch.dc.html` (mounts `Main`, fading in once loaded) | `size`, `frame` (0 to 1, how far through a start that takes 2.6 s). Click the board to play it | iPad sideways, the cover breathing |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
 | Daily journal on the iPhone, typed (8 December 2026) | `P-journal-after-phone.dc.html` (the Design page's `Journal-day-phone`, `Journal-typing-phone` and `Journal-ink-phone` mount it, with `font` cedarville) | `state` (read, typing, mixed: a day written on the iPad, typed under its ink; empty); `font` (print, segoe, marck, labelle, cedarville; cedarville is the approved one). Click the paper to type | iPhone, a typed day's page |
@@ -27,6 +27,7 @@ Each area is one component board that draws every state at every size, chosen by
 | Turning between periods | `OverviewSwipe.dc.html` (mounts `Overview` three times: the period on show, the one under the turning page, and sideways the back of the turning page) | `size`, `range`, `dir` (prev, next), `frame` (0 to 1, how far through the turn) | iPad sideways, month, part way back to October |
 | Opening and closing the overview | `OverviewOpen.dc.html` (mounts `Main` or `Journal` behind, and `Overview` in the growing circle) | `size`, `from` (library, journal), `circle` (how long the circle takes in ms, 1130 by default; the Before board on the Proposed changes page sets 850), `frame` (0 to 1, how far through the opening; closing is the same played backwards). Click the board to play it | iPad sideways, from the Library, part way |
 | Opening and closing long term goals | `GoalsOpenNew.dc.html` (mounts `Main` behind and `Goals` in the growing rectangle; `GoalsOpen.dc.html` is the iPad sideways board that mounts it) | `size`, `kind` (grow, the approved one; zoom, option B), `frame` (0 to 1, as above). Click the board to play it | iPad sideways, the rectangle part way grown |
+| Opening and closing recipes (24 December 2026) | `P-pot-open.dc.html` (mounts `Main` behind, and `Recipes` in the rectangle that grows out of the pot; `RecipesOpen.dc.html` is the iPad sideways board that mounts it) | `size`, `frame` (0 to 1, as above). Click the board to play it | iPad sideways, the lid off, the screen starting out of the pot |
 | To Do | `Todo.dc.html` | `size`, `horizon` (week, month, quarter, year), `picker` (none, jump), `closing` (none, cover, shrink) | iPad sideways, week |
 | Long term goals | `Goals.dc.html` | `size`, `view` (list, goal, checklist, new) | iPad sideways, the list and the first goal |
 | Recipes (24 December 2026) | `Recipes.dc.html` | `size`, `view` (list; recipe; lower: the same recipe scrolled down; typing: an ingredient being typed, the iPhone's keyboard up; new: a recipe just named; picker: choosing a photo from Unsplash; picked: the recipe with that photo and its credit) | iPad sideways, the list |
@@ -70,6 +71,7 @@ Sizes: iPhone 17 upright 402 × 874, iPad 11 upright 820 × 1180, iPad 11 sidewa
 | Recipes, a recipe | `Recipes-recipe-phone`; scrolled down, `Recipes-lower-phone` | `Recipes-recipe-ipadV` | `Recipes-recipe-ipadH` |
 | Recipes, a recipe just named; typing an ingredient | `Recipes-new-phone`; `Recipes-typing-phone` | | |
 | Recipes, choosing a photo; the recipe with it chosen | `Recipes-picker-phone`; `Recipes-picked-phone` | | `Recipes-picker-ipadH` |
+| Opening and closing recipes | `Recipes-open-phone` | `Recipes-open-ipadV` | `RecipesOpen` |
 
 The sample data is one consistent story: "today" is Monday 16 November 2026, the journal starts on 1 October 2026, and the habits are the app's five defaults. The Recipes boards use the owner's Notion recipes; their pictures of food are drawings standing in for photos from Unsplash.
 
@@ -77,7 +79,7 @@ The sections run top to bottom: Sign in, Library, Opening the journal, Daily jou
 
 ## Proposed changes page
 
-Every proposal goes on the live canvas's Proposed changes page first, the way the financial app's canvas does it: a numbered title per row, a Before board beside the After boards, and an orange note saying what changes, its date and whether it is approved or built. Once a proposal is approved it is drawn on the Design page, and that is what this copy keeps. The proposal boards themselves are not copied (decided 8 December 2026); look at them on the live canvas. The only files from that page kept here are the four that Design boards mount: `Launch`, `GoalsOpenNew`, `P-journal-after-phone` and `P-demo-after`. Their entries stay in `canvas.json`; the other proposal boards and notes are left out of it.
+Every proposal goes on the live canvas's Proposed changes page first, the way the financial app's canvas does it: a numbered title per row, a Before board beside the After boards, and an orange note saying what changes, its date and whether it is approved or built. Once a proposal is approved it is drawn on the Design page, and that is what this copy keeps. The proposal boards themselves are not copied (decided 8 December 2026); look at them on the live canvas. The only files from that page kept here are the five that Design boards mount: `Launch`, `GoalsOpenNew`, `P-journal-after-phone`, `P-demo-after` and `P-pot-open`. Their entries stay in `canvas.json`; the other proposal boards and notes are left out of it.
 
 ## Old designs page
 
@@ -85,5 +87,4 @@ The October boards, drawn before the fix lists and audit rounds changed the desi
 
 ## What the canvas does not cover
 
-- **Recipes' opening.** It has no boards of its own: it opens and closes as Long term goals does, with the Recipes cover.
-- **Little motion.** The page turn, the book opening and closing, and the sticky-note peel are described in `../SPEC.md` and timed in `../prototype/notebook-prototype.html`. The exceptions are the overview turn and the Overview and Long term goals opening boards, which play in Play mode, with their timings in their notes and in `../LAYOUTS.md`.
+- **Little motion.** The page turn, the book opening and closing, and the sticky-note peel are described in `../SPEC.md` and timed in `../prototype/notebook-prototype.html`. The exceptions are the overview turn and the Overview, Long term goals and Recipes opening boards, which play in Play mode, with their timings in their notes and in `../LAYOUTS.md`.

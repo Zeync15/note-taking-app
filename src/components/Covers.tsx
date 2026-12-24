@@ -89,20 +89,47 @@ export function LibraryGoals() {
   );
 }
 
-/** Recipes: a cookbook in tomato red, a plate with a sprig on it between a fork and a knife; a darker spine, like the journal's. */
+/**
+ * Recipes: a tomato-red cooking pot standing on the shelf by itself, not a book (design canvas, Proposed changes, row
+ * 10, 24 December 2026). A square, like the pad and the pie: a lid with a knob, a handle each side, three wisps of
+ * steam in the journal's gold and a green sprig on its front. It is three layers of the same square, so the opening
+ * can take the lid off and let the steam fade: the pot (with its mouth, hidden under the lid), the steam, the lid.
+ */
 export function LibraryRecipes() {
   return (
     <span className="holder">
-      <span className="lib-cover-shadow" />
-      <span className="recipes-cover">
-        <svg viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect x="0" y="0" width="5" height="146.67" fill="rgba(0,0,0,0.2)" />
-          <circle cx="57.5" cy="73" r="30" fill="#FBF1E4" />
-          <circle cx="57.5" cy="73" r="21" fill="none" stroke="#E6D3B6" strokeWidth="1.6" />
-          <path d="M57 77c-10-2-13-10-11-17 8 1 13 8 11 17z" fill="#5F6B38" />
-          <path d="M58 77c0-9 6-15 14-14 0 8-6 14-14 14z" fill="#8C8E4F" />
-          <path d="M15 46v10a4 4 0 0 0 8 0V46M19 46v54" fill="none" stroke="#FBF1E4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M98 100V46c-5 4-7 14-6 26h6" fill="#FBF1E4" stroke="#FBF1E4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <span className="pot">
+        <svg className="pot-body" viewBox="0 0 200 200" aria-hidden="true">
+          <g transform="translate(0 8)">
+            <rect x="8" y="108" width="34" height="16" rx="8" fill="#8E2E20" />
+            <rect x="158" y="108" width="34" height="16" rx="8" fill="#8E2E20" />
+            {/* the mouth, seen once the lid is off: the far rim and the dark inside */}
+            <ellipse cx="100" cy="91" rx="72" ry="8" fill="#8E2E20" />
+            <ellipse cx="100" cy="91" rx="66" ry="5.5" fill="#4A160F" />
+            <path d="M32 96H168V146C168 164 154 176 136 176H64C46 176 32 164 32 146Z" fill="#B8402E" />
+            <path d="M39 160C44 170 53 176 64 176H136C147 176 156 170 161 160Z" fill="rgba(0,0,0,0.16)" />
+            <path d="M46 110V144C46 152 49 158 54 162" fill="none" stroke="#D2634E" strokeWidth="6" strokeLinecap="round" />
+            <rect x="26" y="88" width="148" height="11" rx="5.5" fill="#8E2E20" />
+            <g transform="translate(100 134) scale(1.6) translate(-59 -68.5)">
+              <path d="M57 77c-10-2-13-10-11-17 8 1 13 8 11 17z" fill="#8FC456" />
+              <path d="M58 77c0-9 6-15 14-14 0 8-6 14-14 14z" fill="#B9DD7A" />
+            </g>
+          </g>
+        </svg>
+        <svg className="pot-steam" viewBox="0 0 200 200" aria-hidden="true">
+          <g transform="translate(0 8)" fill="none" stroke="#C9A85A" strokeWidth="5" strokeLinecap="round">
+            <path d="M76 44c-7-6 7-11 0-17s7-11 0-17" />
+            <path d="M100 44c-7-7 7-12 0-19s7-12 0-19" />
+            <path d="M124 44c-7-6 7-11 0-17s7-11 0-17" />
+          </g>
+        </svg>
+        <svg className="pot-lid" viewBox="0 0 200 200" aria-hidden="true">
+          <g transform="translate(0 8)">
+            <rect x="88" y="52" width="24" height="14" rx="6" fill="#8E2E20" />
+            <path d="M30 92C30 72 60 62 100 62S170 72 170 92Z" fill="#C9503C" />
+            <path d="M54 80C62 73 76 69 92 68" fill="none" stroke="#E07B66" strokeWidth="4" strokeLinecap="round" />
+            <rect x="26" y="88" width="148" height="6" rx="3" fill="#8E2E20" />
+          </g>
         </svg>
       </span>
     </span>
