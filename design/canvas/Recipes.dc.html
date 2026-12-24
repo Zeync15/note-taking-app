@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: Recipes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+.ios-scroll{scrollbar-width:none}.ios-scroll::-webkit-scrollbar{display:none}
+.rc-field::placeholder{color:currentColor;opacity:0.42}
+@keyframes rc-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: {{z.W}}px; height: {{z.H}}px; box-sizing: border-box; padding-top: {{z.top}}px; padding-bottom: {{padBot}}px; background: {{T.desk}}; color: {{T.ink}}; font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column">
+  <!-- Recipes: a fifth notebook (approved and built 24 December 2026). No top bar and no system back, like the other notebooks:
+       the X on the list closes to the Library, the X on a recipe goes back to the list. -->
+  <h1 style="position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Recipes</h1>
+
+  <!-- ═══ the list: every recipe as a card (its photo, its name, its status), newest first ═══ -->
+  <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+    <section aria-label="Your recipes" style="flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: {{z.pad}}">
+      <div style="flex-shrink: 0; display: flex; align-items: center; gap: 2px; margin-right: -8px">
+        <!-- All, To try, Tried, Perfected: one tap filters the cards -->
+        <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+          <button type="button" aria-pressed="{{tb.pressed}}" onClick="{{tb.pick}}" style="height: 44px; padding: 0 {{z.tabPad}}px; border: none; border-radius: 22px; background: {{tb.bg}}; color: {{tb.color}}; font-family: inherit; font-size: 15px; font-weight: {{tb.weight}}; white-space: nowrap; cursor: pointer">{{tb.label}}</button>
+        </sc-for>
+        <span style="flex: 1"></span>
+        <a href="{{libraryHref}}" aria-label="Close recipes" style="flex-shrink: 0; width: 44px; height: 44px; color: {{T.ink}}; display: inline-flex; align-items: center; justify-content: center; text-decoration: none">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </a>
+      </div>
+
+      <!-- a gallery of cards -->
+        <div class="ios-scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{cardCols}}; grid-auto-rows: max-content; gap: {{z.gap}}px; align-content: start; padding: 2px">
+          <sc-for list="{{cards}}" as="c" hint-placeholder-count="8">
+            <button type="button" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="box-sizing: border-box; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: {{T.card}}; color: {{T.ink}}; box-shadow: {{T.cardRing}}; font-family: inherit; text-align: left; display: flex; flex-direction: column; cursor: pointer">
+              <!-- the recipe's photo (on this board, a drawing standing in for it); no photo: a plain tinted block -->
+              <span aria-hidden="true" style="position: relative; flex: 0 0 auto; display: block; width: 100%; aspect-ratio: 3 / 2; background: {{c.table}}; overflow: hidden">
+                <sc-for list="{{c.shapes}}" as="s" hint-placeholder-count="0">
+                  <span style="position: absolute; left: {{s.l}}%; top: {{s.t}}%; width: {{s.w}}; height: {{s.h}}; aspect-ratio: {{s.ar}}; box-sizing: border-box; border-radius: {{s.r}}; background: {{s.c}}; border: {{s.bd}}; opacity: {{s.o}}; transform: translate(-50%, -50%) rotate({{s.rot}}deg)"></span>
+                </sc-for>
+                <sc-if value="{{c.noPhoto}}" hint-placeholder-val="{{ false }}">
+                  <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: {{T.blankInk}}">
+                    <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="25" r="11"></circle><circle cx="24" cy="25" r="5.5"></circle><path d="M6 12v8a3 3 0 0 0 6 0v-8M9 12v26"></path><path d="M41 38V12c-3.2 2.6-4.4 8-3.6 14H41"></path></svg>
+                  </span>
+                </sc-if>
+              </span>
+              <span style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px">
+                <span style="font-size: 16px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{c.name}}</span>
+                <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; background: {{c.pillBg}}; color: {{c.pillInk}}; font-size: 13px; font-weight: 500">
+                  <span style="width: 8px; height: 8px; border-radius: 4px; background: {{c.dot}}"></span>{{c.status}}
+                </span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+      <!-- a new recipe: type its name, press Return, and its page opens with the cursor on the first ingredient -->
+      <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; background: {{T.card}}; box-shadow: {{T.cardRing}}">
+        <label for="recipes-new" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">New recipe</label>
+        <input id="recipes-new" class="rc-field" type="text" value="{{draftNew}}" onChange="{{onDraftNew}}" onKeyDown="{{onNewKey}}" placeholder="New recipe" enterkeyhint="done" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 4px; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 17px; outline: none">
+        <button type="button" aria-label="Add recipe" onClick="{{addRecipe}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 12px; background: #C8392F; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- ═══ one recipe: its photo, name and four details, then Ingredients, Instructions and Tweak next time ═══ -->
+  <sc-if value="{{showRecipe}}" hint-placeholder-val="{{ false }}">
+    <section aria-label="{{r.name}}" style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+      <div style="flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: {{z.topPad}}">
+        <div style="position: relative">
+          <button type="button" aria-label="Recipe options" aria-expanded="{{menuStr}}" onClick="{{toggleMenu}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: {{menuBtnBg}}; color: {{T.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+          </button>
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+            <div role="dialog" aria-label="Recipe options" style="position: absolute; z-index: 60; top: 50px; right: 0; min-width: 220px; box-sizing: border-box; padding: 10px; border-radius: 16px; background: {{T.chip}}; color: {{T.ink}}; box-shadow: {{T.popShadow}}; display: flex; flex-direction: column; gap: 4px">
+                <button type="button" onClick="{{r.addPhoto}}" style="width: 100%; min-height: 44px; border: none; background: transparent; text-align: left; padding: 0 10px; border-radius: 10px; font-family: inherit; font-size: 15px; color: {{T.ink}}; cursor: pointer">{{r.photoLabel}}</button>
+              <sc-if value="{{r.hasPhoto}}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{r.removePhoto}}" style="width: 100%; min-height: 44px; border: none; background: transparent; text-align: left; padding: 0 10px; border-radius: 10px; font-family: inherit; font-size: 15px; color: {{T.ink}}; cursor: pointer">Remove photo</button>
+              </sc-if>
+              <button type="button" onClick="{{r.remove}}" style="width: 100%; min-height: 44px; border: none; background: transparent; text-align: left; padding: 0 10px; border-radius: 10px; font-family: inherit; font-size: 15px; color: {{T.danger}}; cursor: pointer">Delete recipe</button>
+            </div>
+          </sc-if>
+        </div>
+        <button type="button" aria-label="Back to your recipes" onClick="{{backToList}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: {{T.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+
+      <div class="ios-scroll" ref="{{scRef}}" style="position: relative; flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: {{z.pagePad}}">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: {{z.colGap}}">
+
+          <!-- the photo, the name and the four details -->
+          <div style="flex: {{z.aFlex}}; min-width: 0; display: flex; flex-direction: {{z.aDir}}; align-items: flex-start; gap: {{z.aGap}}px">
+            <sc-if value="{{r.hasPhoto}}" hint-placeholder-val="{{ true }}">
+              <div style="flex: 0 0 auto; width: {{z.photoW}}; display: flex; flex-direction: column; gap: 6px">
+              <div aria-hidden="true" style="position: relative; width: 100%; aspect-ratio: {{z.photoAr}}; border-radius: 14px; overflow: hidden; background: {{r.table}}">
+                <sc-for list="{{r.shapes}}" as="s" hint-placeholder-count="0">
+                  <span style="position: absolute; left: {{s.l}}%; top: {{s.t}}%; width: {{s.w}}; height: {{s.h}}; aspect-ratio: {{s.ar}}; box-sizing: border-box; border-radius: {{s.r}}; background: {{s.c}}; border: {{s.bd}}; opacity: {{s.o}}; transform: translate(-50%, -50%) rotate({{s.rot}}deg)"></span>
+                </sc-for>
+              </div>
+              <!-- a photo chosen from Unsplash carries its credit (Unsplash's rule): the photographer's name and Unsplash, both links -->
+              <sc-if value="{{r.credit}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 12px; line-height: 1.3; color: {{T.muted}}">Photo by [photographer] on Unsplash</span>
+              </sc-if>
+              </div>
+            </sc-if>
+            <div style="flex: 1 1 0; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <label for="recipe-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Recipe name</label>
+              <input id="recipe-title" class="rc-field" type="text" value="{{r.name}}" onChange="{{r.onName}}" placeholder="Recipe name" autocomplete="off" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.title}}px; font-weight: 700; letter-spacing: -0.01em; outline: none; text-overflow: ellipsis">
+              <!-- no photo yet: one button, where the photo will sit; it opens the Unsplash picker -->
+              <sc-if value="{{r.offerPhoto}}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{r.addPhoto}}" style="align-self: flex-start; min-height: 44px; box-sizing: border-box; margin: 2px 0 6px; padding: 0 16px 0 12px; border: 1.5px dashed {{T.dash}}; border-radius: 22px; background: transparent; color: {{T.muted}}; font-family: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.6-2.2h4.8L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"></path><circle cx="12" cy="13" r="3.4"></circle></svg>
+                  Add a photo
+                </button>
+              </sc-if>
+
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <span style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Status</span>
+                <div role="group" aria-label="Status" style="flex: 1; min-width: 0; max-width: 320px; display: flex; border-radius: 12px; background: {{T.field}}">
+                  <sc-for list="{{r.statuses}}" as="s" hint-placeholder-count="3">
+                    <button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="flex: 1; min-width: 0; height: 44px; padding: 4px; border: none; background: transparent; font-family: inherit; cursor: pointer; display: flex">
+                      <span style="flex: 1; border-radius: 9px; background: {{s.bg}}; color: {{s.color}}; font-size: 14px; font-weight: {{s.weight}}; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap">
+                        <span style="width: 8px; height: 8px; border-radius: 4px; background: {{s.dot}}"></span>{{s.label}}
+                      </span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <span style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Rating</span>
+                <div role="group" aria-label="Rating" style="display: flex; margin-left: -10px">
+                  <sc-for list="{{r.stars}}" as="s" hint-placeholder-count="5">
+                    <button type="button" aria-label="{{s.aria}}" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: {{s.color}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1-4.5-4.3 6.1-.8z"></path></svg>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <label for="recipe-portion" style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Portion</label>
+                <input id="recipe-portion" class="rc-field" type="text" value="{{r.portion}}" onChange="{{r.onPortion}}" placeholder="How much it makes" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 16px; outline: none">
+              </div>
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <label for="recipe-cuisine" style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Cuisine</label>
+                <input id="recipe-cuisine" class="rc-field" type="text" value="{{r.cuisine}}" onChange="{{r.onCuisine}}" placeholder="Type, or tap one below" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 16px; outline: none">
+              </div>
+              <!-- the cuisines already used, to tap instead of typing: always ONE line that slides sideways, however many there are
+                   (decided 24 December 2026). The most used come first; typing in Cuisine narrows the line to the ones that match.
+                   It shows while Cuisine is empty or half typed, and goes once the cuisine is one of them. -->
+              <sc-if value="{{r.offerCuisines}}" hint-placeholder-val="{{ false }}">
+                <div class="ios-scroll" role="group" aria-label="Cuisines you have used" onPointerDown="{{slide.down}}" onPointerMove="{{slide.move}}" onPointerUp="{{slide.up}}" onPointerLeave="{{slide.up}}" style="display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin: 0 -{{z.bleed}}px 4px {{z.labelW}}px; padding-right: 28px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent)">
+                  <sc-for list="{{r.cuisines}}" as="cu" hint-placeholder-count="4">
+                    <button type="button" onClick="{{cu.pick}}" style="flex: 0 0 auto; height: 44px; padding: 5px 0; border: none; background: transparent; font-family: inherit; cursor: pointer; display: flex">
+                      <span style="padding: 0 12px; border-radius: 17px; background: {{T.field}}; color: {{T.ink}}; font-size: 14px; white-space: nowrap; display: flex; align-items: center">{{cu.label}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+
+          <!-- Ingredients: one line each. There is always an empty line at the end: type, press Return, type the next. -->
+          <div ref="{{ingRef}}" style="flex: {{z.bFlex}}; min-width: 0">
+            <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Ingredients</h2>
+            <ul data-list="ing" style="list-style: none; margin: 0; padding: 0">
+              <sc-for list="{{r.ing}}" as="row" hint-placeholder-count="3">
+                <li style="display: flex; align-items: flex-start; min-height: 44px">
+                  <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{T.muted}}"></span></span>
+                  <textarea class="rc-field" rows="1" data-row="{{row.id}}" aria-label="{{row.aria}}" value="{{row.text}}" onChange="{{row.onChange}}" onKeyDown="{{row.onKey}}" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                </li>
+              </sc-for>
+              <li ref="{{addRef}}" style="display: flex; align-items: flex-start; min-height: 44px">
+                <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{T.faint}}"></span></span>
+                <!-- on the typing board: what is being typed, with its caret (click it to type for real) -->
+                <sc-if value="{{fake}}" hint-placeholder-val="{{ false }}">
+                  <button type="button" aria-label="Keep typing this ingredient" onClick="{{unfake}}" style="flex: 1; min-width: 0; min-height: 44px; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; text-align: left; display: flex; align-items: center; cursor: text">
+                    <span>{{drafts.ing}}</span><span aria-hidden="true" style="width: 2px; height: 22px; margin-left: 1px; border-radius: 1px; background: #4A90F7; animation: rc-blink 1.1s steps(1) infinite"></span>
+                  </button>
+                </sc-if>
+                <sc-if value="{{real}}" hint-placeholder-val="{{ true }}">
+                  <textarea class="rc-field" rows="1" data-add="ing" aria-label="Add an ingredient" value="{{drafts.ing}}" onChange="{{add.ing.onChange}}" onKeyDown="{{add.ing.onKey}}" onBlur="{{add.ing.onBlur}}" onPaste="{{add.ing.onPaste}}" placeholder="Add an ingredient" enterkeyhint="enter" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                </sc-if>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Instructions (numbered by themselves) and Tweak next time -->
+          <div style="flex: {{z.cFlex}}; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+            <div>
+              <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Instructions</h2>
+              <ol data-list="steps" style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{r.steps}}" as="row" hint-placeholder-count="5">
+                  <li style="display: flex; align-items: flex-start; min-height: 44px">
+                    <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; box-sizing: border-box; padding-right: 6px; display: flex; align-items: center; justify-content: flex-end; color: {{T.muted}}; font-size: {{z.text}}px; font-variant-numeric: tabular-nums">{{row.mark}}</span>
+                    <textarea class="rc-field" rows="1" data-row="{{row.id}}" aria-label="{{row.aria}}" value="{{row.text}}" onChange="{{row.onChange}}" onKeyDown="{{row.onKey}}" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                  </li>
+                </sc-for>
+                <li style="display: flex; align-items: flex-start; min-height: 44px">
+                  <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; box-sizing: border-box; padding-right: 6px; display: flex; align-items: center; justify-content: flex-end; color: {{T.faint}}; font-size: {{z.text}}px; font-variant-numeric: tabular-nums">{{r.nextStep}}</span>
+                  <textarea class="rc-field" rows="1" data-add="steps" aria-label="Add a step" value="{{drafts.steps}}" onChange="{{add.steps.onChange}}" onKeyDown="{{add.steps.onKey}}" onBlur="{{add.steps.onBlur}}" onPaste="{{add.steps.onPaste}}" placeholder="Add a step" enterkeyhint="enter" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                </li>
+              </ol>
+            </div>
+            <div>
+              <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Tweak next time</h2>
+              <ul data-list="tweaks" style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{r.tweaks}}" as="row" hint-placeholder-count="1">
+                  <li style="display: flex; align-items: flex-start; min-height: 44px">
+                    <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{T.muted}}"></span></span>
+                    <textarea class="rc-field" rows="1" data-row="{{row.id}}" aria-label="{{row.aria}}" value="{{row.text}}" onChange="{{row.onChange}}" onKeyDown="{{row.onKey}}" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                  </li>
+                </sc-for>
+                <li style="display: flex; align-items: flex-start; min-height: 44px">
+                  <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{T.faint}}"></span></span>
+                  <textarea class="rc-field" rows="1" data-add="tweaks" aria-label="Add a note for next time" value="{{drafts.tweaks}}" onChange="{{add.tweaks.onChange}}" onKeyDown="{{add.tweaks.onKey}}" onBlur="{{add.tweaks.onBlur}}" onPaste="{{add.tweaks.onPaste}}" placeholder="Add a note for next time" enterkeyhint="enter" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- Choosing a photo from Unsplash, as Notion does (proposed 24 December 2026). It opens from "Add a photo" or "Change photo",
+       already searching for the recipe's name. Tap a photo and it becomes the recipe's photo, with its credit under it.
+       iPhone: a sheet from the bottom. iPad: a panel in the middle. Tapping outside it, or its X, closes it with nothing chosen. -->
+  <sc-if value="{{picker}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 80">
+      <button type="button" aria-label="Close without choosing" onClick="{{closePicker}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 0; border: none; background: rgba(0,0,0,0.5); cursor: default"></button>
+      <div role="dialog" aria-label="Choose a photo" style="position: absolute; left: {{z.sheet.left}}px; top: {{z.sheet.top}}px; width: {{z.sheet.w}}px; height: {{z.sheet.h}}px; box-sizing: border-box; padding: {{z.sheet.pad}}; border-radius: {{z.sheet.rad}}; background: {{T.chip}}; color: {{T.ink}}; box-shadow: {{T.popShadow}}; display: flex; flex-direction: column; gap: 10px">
+        <div style="flex-shrink: 0; display: flex; align-items: center; margin-right: -10px">
+          <h2 style="flex: 1; margin: 0; font-size: 18px; font-weight: 700">Choose a photo</h2>
+          <button type="button" aria-label="Close without choosing" onClick="{{closePicker}}" style="flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: {{T.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: {{T.field}}; color: {{T.muted}}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <label for="photo-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Search Unsplash</label>
+          <input id="photo-search" class="rc-field" type="text" value="{{query}}" onChange="{{onQuery}}" placeholder="Search photos" enterkeyhint="search" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 16px; outline: none">
+        </div>
+        <div class="ios-scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{sheetCols}}; grid-auto-rows: max-content; gap: 8px; align-content: start">
+          <sc-for list="{{results}}" as="p" hint-placeholder-count="8">
+            <button type="button" aria-label="{{p.aria}}" onClick="{{p.pick}}" style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; padding: 0; border: none; border-radius: 10px; overflow: hidden; background: {{p.table}}; cursor: pointer">
+              <sc-for list="{{p.shapes}}" as="s" hint-placeholder-count="0">
+                <span aria-hidden="true" style="position: absolute; left: {{s.l}}%; top: {{s.t}}%; width: {{s.w}}; height: {{s.h}}; aspect-ratio: {{s.ar}}; box-sizing: border-box; border-radius: {{s.r}}; background: {{s.c}}; border: {{s.bd}}; opacity: {{s.o}}; transform: translate(-50%, -50%) rotate({{s.rot}}deg)"></span>
+              </sc-for>
+            </button>
+          </sc-for>
+        </div>
+        <p style="flex-shrink: 0; margin: 0; text-align: center; font-size: 13px; color: {{T.muted}}">Photos from Unsplash</p>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- the iPhone's own keyboard (drawn here; in the app it is the system keyboard), 336 tall with its word bar -->
+  <sc-if value="{{kb}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 336px; box-sizing: border-box; background: {{k.bg}}; display: flex; flex-direction: column; font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; color: {{k.ink}}">
+      <div style="height: 44px; display: flex; align-items: center">
+        <span style="flex: 1; text-align: center; font-size: 16px">“sy”</span>
+        <span style="width: 1px; height: 24px; background: {{k.sep}}"></span>
+        <span style="flex: 1; text-align: center; font-size: 16px">syrup</span>
+        <span style="width: 1px; height: 24px; background: {{k.sep}}"></span>
+        <span style="flex: 1; text-align: center; font-size: 16px">system</span>
+      </div>
+      <div style="padding: 8px 3px 0 3px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; gap: 6px">
+          <sc-for list="{{row1}}" as="c" hint-placeholder-count="10">
+            <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{c}}</span>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 6px; padding: 0 19px">
+          <sc-for list="{{row2}}" as="c" hint-placeholder-count="9">
+            <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{c}}</span>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <span style="width: 44px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4 4 12h4.5v7h7v-7H20z"></path></svg>
+          </span>
+          <span style="width: 8px"></span>
+          <sc-for list="{{row3}}" as="c" hint-placeholder-count="7">
+            <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 22px">{{c}}</span>
+          </sc-for>
+          <span style="width: 8px"></span>
+          <span style="width: 44px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 6h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 18H9l-5.5-6z"></path><path d="m11.5 9.5 5 5m0-5-5 5"></path></svg>
+          </span>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <span style="width: 92px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 16px">123</span>
+          <span style="flex: 1; height: 42px; border-radius: 5px; background: {{k.key}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 16px">space</span>
+          <span style="width: 92px; height: 42px; border-radius: 5px; background: {{k.fn}}; box-shadow: 0 1px 0 {{k.shadow}}; display: flex; align-items: center; justify-content: center; font-size: 16px">return</span>
+        </div>
+      </div>
+      <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 22px 18px 22px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","recipe","lower","typing","new","picker","picked"],"default":"list"},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Component.init(props);
+  }
+
+  componentDidMount() { this.snap(); }
+
+  componentDidUpdate(prev) {
+    if (prev.view !== this.props.view || prev.size !== this.props.size) {
+      this.setState(Component.init(this.props), () => this.snap());
+    }
+  }
+
+  // The typing board: the page sits where the iPhone leaves it, the line being typed 16 above the keyboard.
+  snap() {
+    const lower = this.props.view === 'lower';
+    if (!this.state.kb && !lower) return;
+    const go = () => {
+      if (!this._sc || !this._add || !this._ing) return;
+      // "lower": the same recipe scrolled until Ingredients is at the top
+      this._sc.scrollTop = lower ? Math.max(0, this._ing.offsetTop - 4) : Math.max(0, this._add.offsetTop + this._add.offsetHeight - this._sc.clientHeight + 16);
+    };
+    [0, 150, 700].forEach((ms) => setTimeout(go, ms));
+  }
+
+  static init(props) {
+    const view = ['list', 'recipe', 'lower', 'typing', 'new', 'picker', 'picked'].includes(props.view) ? props.view : 'list';
+    const phone = props.size === 'phone';
+    let recipes = Component.sample();
+    let sel = recipes.findIndex((x) => x.name === 'Whiskey Sour');
+    const drafts = { ing: '', steps: '', tweaks: '' };
+    if (view === 'typing') {
+      // a recipe being typed for the first time: named on the list, now on its third ingredient
+      recipes = recipes.filter((x) => x.name !== 'Whiskey Sour');
+      recipes.unshift({ name: 'Whiskey Sour', status: 'try', rating: 0, portion: '', cuisine: '', ing: ['60ml whiskey', '25ml lemon juice'], steps: [], tweaks: [], art: null });
+      sel = 0;
+      drafts.ing = '25ml simple sy';
+    }
+    if (view === 'new') {
+      // a recipe just named on the list: everything else still empty
+      recipes.unshift({ name: 'Negroni', status: 'try', rating: 0, portion: '', cuisine: '', ing: [], steps: [], tweaks: [], art: null });
+      sel = 0;
+    }
+    // choosing a photo for a recipe that has none, and the same recipe once one is chosen
+    if (view === 'picker') recipes[sel] = Object.assign({}, recipes[sel], { art: null });
+    if (view === 'picked') { const g = Component.glasses()[0]; recipes[sel] = Object.assign({}, recipes[sel], { art: { table: g.table, shapes: g.shapes, credit: true } }); }
+    return { recipes, sel, open: view !== 'list', tab: 'all', draftNew: '', drafts, menu: false, kb: view === 'typing' && phone, fake: view === 'typing', picker: view === 'picker', query: view === 'picker' ? 'Whiskey Sour' : '' };
+  }
+
+  static kit() {
+    const C = (x, y, d, c, o) => ({ l: x, t: y, w: 'auto', h: d + '%', ar: '1 / 1', r: '50%', c, bd: 'none', rot: 0, o: o == null ? 1 : o });
+    const O = (x, y, d, c, bw) => ({ l: x, t: y, w: 'auto', h: d + '%', ar: '1 / 1', r: '50%', c: 'transparent', bd: bw + 'px solid ' + c, rot: 0, o: 1 });
+    const R = (x, y, w, h, c, rot, r, o) => ({ l: x, t: y, w: w + '%', h: h + '%', ar: 'auto', r: r || '3px', c, bd: 'none', rot: rot || 0, o: o == null ? 1 : o });
+    return { C, O, R };
+  }
+
+  // eight more cuisines for the demo of the cuisine line
+  static more() { return ['Japanese', 'Thai', 'Malaysian', 'Chinese', 'Indian', 'Korean', 'Mexican', 'breakfast']; }
+
+  // Stand-ins for what an Unsplash search for a drink would return: eight glasses seen from above.
+  static glasses() {
+    const { C, O, R } = Component.kit();
+    const G = (table, band, x, y, liquid, foam, ice, rot, gx, gy, g, gi) => ({ table, shapes: [
+      R(50, 86, 100, 30, band, 0, '0'), C(x, y, 78, 'rgba(255,255,255,0.1)'), C(x, y, 66, liquid), O(x, y, 60, foam, 5),
+      R(x - 6, y - 4, 15, 24, ice, rot, '5px', 0.8), C(x + gx, y + gy, 26, g), O(x + gx, y + gy, 18, gi, 2), C(x + gx, y + gy, 4, gi),
+      O(x, y, 78, 'rgba(255,255,255,0.32)', 2)
+    ] });
+    return [
+      G('#2A2430', '#332C3A', 42, 50, '#E3A53B', '#F4D592', '#F6D58A', -14, 12, -10, '#F7DC5A', '#FBEFA6'),
+      G('#231C17', '#2E251E', 50, 50, '#E3A53B', '#F4D592', '#F6D58A', 18, 11, -12, '#F7DC5A', '#FBEFA6'),
+      G('#D9D3C7', '#CDC6B8', 58, 48, '#D9912B', '#EFC77A', '#F3D79A', 30, -12, 10, '#F2A23A', '#F9D08C'),
+      G('#3B2A22', '#463229', 36, 54, '#C9772A', '#E8B36A', '#EDC58A', 8, 13, 9, '#F7DC5A', '#FBEFA6'),
+      G('#1E2B2A', '#263634', 62, 52, '#EDB84A', '#F8E3A8', '#F8E0A0', -24, -11, -11, '#B9D65A', '#DDEB9E'),
+      G('#E6DED0', '#D9D0C0', 46, 50, '#E0A040', '#F3D08A', '#F5DC9E', 40, 12, 10, '#C9382F', '#E46A5E'),
+      G('#151A26', '#1D2433', 54, 48, '#D98E2E', '#F0C676', '#F2D494', -6, -13, 8, '#F7DC5A', '#FBEFA6'),
+      G('#4A3B33', '#55453C', 40, 52, '#E8B04A', '#F6DFA0', '#F7DFA4', 22, 12, -11, '#F2A23A', '#F9D08C')
+    ];
+  }
+
+  // The sample recipes are the owner's own Notion recipe book. Each "photo" is a small drawing standing in for a
+  // real one: a table colour and a few shapes, placed in % of the picture (circles are sized by its height).
+  static sample() {
+    const C = (x, y, d, c, o) => ({ l: x, t: y, w: 'auto', h: d + '%', ar: '1 / 1', r: '50%', c, bd: 'none', rot: 0, o: o == null ? 1 : o });
+    const O = (x, y, d, c, bw) => ({ l: x, t: y, w: 'auto', h: d + '%', ar: '1 / 1', r: '50%', c: 'transparent', bd: bw + 'px solid ' + c, rot: 0, o: 1 });
+    const R = (x, y, w, h, c, rot, r, o) => ({ l: x, t: y, w: w + '%', h: h + '%', ar: 'auto', r: r || '3px', c, bd: 'none', rot: rot || 0, o: o == null ? 1 : o });
+    const L = (x, y, w, h, c, rot) => R(x, y, w, h, c, rot, '70% 0 70% 0');
+    const A = {
+      mudslide: { table: '#2B211C', shapes: [C(34, 62, 150, '#1D2024'), C(40, 44, 52, '#D9CDBA'), C(40, 44, 43, '#F4ECDF'), C(63, 60, 48, '#D9CDBA'), C(63, 60, 39, '#F4ECDF'), R(38, 42, 3, 4, '#4A2E1F', 30), R(43, 47, 2.5, 3, '#5A3A28', -20), R(41, 38, 2, 3, '#3A2317', 70), R(62, 58, 3, 4, '#4A2E1F', 10), R(66, 63, 2.5, 3, '#5A3A28', 50), R(60, 64, 2, 3, '#3A2317', -40), R(16, 74, 6, 8, '#5A3A28', 20, '2px'), R(23, 86, 5, 7, '#6B4630', -15, '2px'), R(10, 60, 4, 6, '#4A2E1F', 40, '2px'), R(28, 68, 3, 4, '#6B4630', 65, '2px')] },
+      carbonara: { table: '#B58A62', shapes: [R(14, 52, 2.4, 78, '#E4DFD4', -24, '3px'), C(54, 52, 94, '#F4EFE6'), O(54, 52, 82, '#3E5FA8', 3), C(54, 52, 58, '#EBCB6B'), O(51, 50, 42, '#F6E09A', 3), O(57, 55, 27, '#D7B24C', 3), O(52, 53, 14, '#F6E09A', 2), R(46, 43, 5, 7, '#B5533C', 20), R(61, 47, 5, 7, '#A64A35', -30), R(54, 64, 5, 6, '#B5533C', 50), R(47, 58, 4, 6, '#C96A4F', 10), R(58, 38, 4, 5, '#A64A35', 75), C(51, 40, 3, '#3B2E22'), C(62, 59, 3, '#3B2E22'), C(44, 62, 2.5, '#3B2E22'), C(56, 50, 2.5, '#3B2E22')] },
+      whiskey: { table: '#231C17', shapes: [R(50, 86, 100, 30, '#2E251E', 0, '0'), C(50, 50, 78, '#3A3029'), C(50, 50, 66, '#E3A53B'), O(50, 50, 60, '#F4D592', 5), R(44, 46, 15, 24, '#F6D58A', 18, '5px', 0.8), C(61, 38, 26, '#F7DC5A'), O(61, 38, 18, '#FBEFA6', 2), C(61, 38, 4, '#FBEFA6'), O(50, 50, 78, 'rgba(255,255,255,0.32)', 2)] },
+      coffee: { table: '#DAD6CD', shapes: [R(22, 26, 36, 7, '#C6C1B6', -32, '50%'), R(30, 46, 40, 7, '#C6C1B6', -22, '50%'), R(22, 68, 34, 7, '#C6C1B6', -40, '50%'), R(40, 84, 30, 6, '#CBC6BB', -14, '50%'), C(64, 52, 64, '#F1EDE5'), C(64, 52, 52, '#2A1A12'), R(60, 46, 9, 14, '#5A3A26', 15, '3px'), R(69, 57, 8, 12, '#4A2E1E', -20, '3px'), O(64, 52, 44, 'rgba(255,255,255,0.14)', 2)] },
+      spinach: { table: '#E9E5DC', shapes: [R(8, 50, 1, 100, '#CFC9BC', 0, '0'), R(16, 50, 1, 100, '#CFC9BC', 0, '0'), C(55, 50, 98, '#FFFFFF'), O(55, 50, 86, '#E3DED2', 2), C(55, 50, 64, '#7FA43C'), O(51, 48, 46, '#A3C25C', 3), O(59, 53, 30, '#6B8F2E', 3), O(54, 50, 14, '#A3C25C', 2), L(43, 40, 9, 11, '#3F6B23', 30), L(65, 59, 9, 11, '#3F6B23', -40), L(58, 35, 7, 9, '#4C7A2A', 80), C(48, 57, 3, '#F6F0DC'), C(61, 44, 3, '#F6F0DC'), C(54, 63, 2.5, '#F6F0DC'), C(50, 42, 2.5, '#F6F0DC')] },
+      cookies: { table: '#E4E2DD', shapes: [C(28, 40, 58, '#8A5A34'), C(66, 32, 52, '#7C4F2D'), C(57, 76, 56, '#8A5A34'), C(92, 70, 40, '#7C4F2D'), C(24, 34, 9, '#3A2317'), C(33, 46, 8, '#3A2317'), C(26, 50, 6, '#4A2E1F'), C(63, 26, 8, '#3A2317'), C(70, 38, 7, '#4A2E1F'), C(60, 36, 5, '#3A2317'), C(53, 72, 9, '#3A2317'), C(61, 82, 7, '#4A2E1F'), C(55, 86, 5, '#3A2317'), C(91, 66, 7, '#3A2317'), C(30, 36, 2, '#F4F1EA'), C(66, 30, 2, '#F4F1EA'), C(58, 76, 2, '#F4F1EA')] },
+      pickles: { table: '#D8D4CD', shapes: [R(22, 78, 22, 30, '#F0EEE8', 8, '40%'), C(56, 50, 80, '#C5CFC2'), C(56, 50, 70, '#DCE7C4'), R(50, 46, 4, 40, '#E8873A', 20, '2px'), R(58, 54, 4, 42, '#F3F1E4', -15, '2px'), R(64, 44, 4, 36, '#E8873A', 40, '2px'), R(52, 60, 4, 34, '#7DA348', -50, '2px'), R(60, 48, 3.5, 30, '#7DA348', 70, '2px'), O(56, 50, 80, 'rgba(255,255,255,0.5)', 2)] },
+      bolognese: { table: '#162238', shapes: [C(52, 52, 96, '#22355A'), O(52, 52, 84, '#2E4573', 2), C(52, 52, 62, '#E0B04E'), O(50, 50, 44, '#F0CA72', 3), O(55, 55, 26, '#C99937', 3), C(54, 49, 34, '#A93B24'), C(48, 57, 18, '#8F2F1C'), C(60, 55, 12, '#B9482D'), L(55, 42, 8, 10, '#6C9A36', 25), L(50, 46, 6, 8, '#5E8C2F', -50), C(18, 26, 2, '#EDEAE0'), C(26, 80, 2, '#EDEAE0'), C(84, 30, 2, '#EDEAE0'), C(88, 72, 2.5, '#EDEAE0'), C(12, 56, 1.5, '#EDEAE0'), C(78, 86, 1.5, '#EDEAE0')] },
+      soup: { table: '#6C727B', shapes: [R(88, 20, 3, 46, '#C9CDD2', 38, '2px'), R(80, 40, 8, 16, '#DADDE1', 38, '50%'), C(46, 56, 98, '#F2F0EA'), C(46, 56, 82, '#CFC640'), O(42, 52, 44, '#E0D96C', 2), O(50, 60, 22, '#E0D96C', 2), L(52, 62, 10, 13, '#3F7A2E', 20), L(58, 55, 8, 10, '#4E8C37', 70), L(47, 66, 7, 9, '#4E8C37', -30), C(38, 44, 3, '#E9E3A0'), C(56, 42, 2.5, '#E9E3A0')] },
+      bread: { table: '#33353A', shapes: [R(50, 56, 74, 68, '#CDBB9E', -12, '8px'), R(30, 52, 13, 40, '#9C6A33', -12, '4px'), R(30, 52, 10, 34, '#C9975A', -12, '3px'), R(45, 50, 13, 40, '#9C6A33', -12, '4px'), R(45, 50, 10, 34, '#C9975A', -12, '3px'), R(60, 48, 13, 40, '#9C6A33', -12, '4px'), R(60, 48, 10, 34, '#C9975A', -12, '3px'), C(78, 30, 22, '#E9E4D8'), C(78, 30, 15, '#F3E7B0'), R(72, 78, 2, 34, '#B9BDC2', 60, '2px')] },
+      lasagna: { table: '#1A1310', shapes: [R(50, 52, 78, 78, '#4A2F22', -7, '12px'), R(50, 52, 68, 66, '#D9822B', -7, '8px'), C(40, 44, 26, '#F0B85A'), C(60, 58, 30, '#F0B85A'), C(58, 38, 18, '#E9A445'), C(38, 66, 16, '#E9A445'), C(48, 54, 10, '#7A3A16'), C(64, 46, 7, '#7A3A16'), C(36, 52, 6, '#8F4A1E'), C(56, 70, 6, '#7A3A16'), R(50, 12, 100, 2, '#3A2A20', 0, '0'), R(50, 92, 100, 2, '#3A2A20', 0, '0')] }
+    };
+    const P = (name, status, rating, portion, cuisine, art, ing, steps, tweaks) => ({ name, status, rating, portion, cuisine, art: art || null, ing: ing || [], steps: steps || [], tweaks: tweaks || [] });
+    return [
+      P('Mudslide', 'tried', 3, '2 glasses', 'cocktail', A.mudslide),
+      P('Carbonara', 'perfect', 5, 'Serves 2', 'Italian', A.carbonara,
+        ['200g spaghetti', '100g guanciale, in strips', '2 eggs and 2 extra yolks', '50g pecorino, finely grated', 'Black pepper'],
+        ['Boil the spaghetti in well-salted water', 'Fry the guanciale over a low heat until crisp, then take the pan off the heat', 'Whisk the eggs, yolks, pecorino and plenty of pepper', 'Toss the drained pasta in the pan, then stir in the egg mix off the heat', 'Loosen with pasta water until glossy'],
+        ['Off the heat means off: the eggs scramble fast']),
+      P('Whiskey Sour', 'tried', 4, '1 glass', 'cocktail', A.whiskey,
+        ['60ml whiskey', '25ml lemon juice', '25ml simple syrup'],
+        ['Add whiskey, lemon juice, and simple syrup to a cocktail shaker', 'Fill shaker with ice', 'Shake vigorously for 30 seconds', 'Strain into a rocks glass over fresh ice', 'Garnish with a lemon wheel (optional)'],
+        ['A little sweet: try 20ml syrup']),
+      P('Filter Coffee Recipe', 'tried', 4, '1 cup', 'coffee', A.coffee),
+      P('Bacon and Spinach Pasta', 'try', 0, '', 'Italian', A.spinach),
+      P('Double Chocolate Cookies', 'try', 0, '', 'baking', A.cookies),
+      P('Carrot Cake', 'try', 0, '', 'baking', null),
+      P('Vietnamese Pickles', 'try', 0, '', 'Vietnamese', A.pickles),
+      P('Bolognese', 'tried', 4, 'Serves 4', 'Italian', A.bolognese),
+      P('Basic Veggie Soup', 'try', 0, '', 'soup', A.soup),
+      P('Banana Bread', 'try', 0, '1 loaf', 'baking', A.bread),
+      P('Lasagna', 'try', 0, '', 'Italian', A.lasagna),
+      P('Tiramisu Plant Pots', 'try', 0, '', 'dessert', null)
+    ];
+  }
+
+  renderVals() {
+    const size = this.props.size === 'phone' || this.props.size === 'ipadV' ? this.props.size : 'ipadH';
+    const dark = (this.props.theme ?? 'dark') !== 'light';
+    // the app's theme tokens (src/index.css): desk, ink and the menu chip; cards take the chip colour, as in Notion's gallery
+    const T = dark
+      ? { desk: '#1E1C19', ink: '#EFE9DC', muted: '#B6AE9F', faint: 'rgba(239,233,220,0.3)', chip: '#2C2925', card: '#2C2925', cardRing: 'inset 0 0 0 1px rgba(255,245,220,0.08)', field: 'rgba(255,245,220,0.07)', dash: 'rgba(255,245,220,0.3)', blank: '#37332E', blankInk: 'rgba(255,245,220,0.26)', danger: '#F09595', popShadow: '0 14px 40px rgba(0,0,0,0.4)', tabOn: '#2C2925', star: '#F4A64A', starOff: 'rgba(239,233,220,0.34)' }
+      : { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', faint: 'rgba(30,43,74,0.32)', chip: '#FFFFFF', card: '#FFFFFF', cardRing: '0 1px 3px rgba(40,35,25,0.14)', field: 'rgba(60,50,20,0.07)', dash: 'rgba(60,50,20,0.34)', blank: '#DDD8CE', blankInk: 'rgba(60,50,20,0.3)', danger: '#A32D2D', popShadow: '0 10px 34px rgba(30,25,15,0.22)', tabOn: '#FFFFFF', star: '#C97A10', starOff: 'rgba(30,43,74,0.34)' };
+    // the three statuses, as in the Notion book: grey, green, gold
+    const ST = dark
+      ? { try: { label: 'To try', bg: 'rgba(255,245,220,0.1)', ink: '#D9D2C4', dot: '#9A9387' }, tried: { label: 'Tried', bg: '#1E3A2B', ink: '#BFE6CF', dot: '#4FB37E' }, perfect: { label: 'Perfected', bg: '#4A3812', ink: '#F6DCA6', dot: '#F4A64A' } }
+      : { try: { label: 'To try', bg: '#E4E0D8', ink: '#4A463F', dot: '#8A857B' }, tried: { label: 'Tried', bg: '#D2ECDB', ink: '#1D5636', dot: '#2E8B57' }, perfect: { label: 'Perfected', bg: '#FAE5B8', ink: '#6A4A0A', dot: '#D98A14' } };
+    const KB = {
+      light: { bg: '#D1D3D9', key: '#FFFFFF', fn: '#ABB0BA', ink: '#000000', shadow: 'rgba(0,0,0,0.3)', sep: 'rgba(0,0,0,0.18)' },
+      dark: { bg: '#2B2B2D', key: '#6B6B6E', fn: '#46464A', ink: '#FFFFFF', shadow: 'rgba(0,0,0,0.6)', sep: 'rgba(255,255,255,0.18)' }
+    };
+    // Sizes. The list: two cards across on the iPhone, three on the iPad upright, four sideways.
+    // A recipe: one column on the iPhone; upright, the photo beside the details, then ingredients beside the instructions
+    // (the photo is as wide as the Ingredients column, 300, with the same 36 gap, so the name lines up with Instructions);
+    // sideways (and a desktop window), three columns: photo and details, ingredients, instructions.
+    const Z = {
+      phone: { W: 402, H: 874, top: 62, bot: 34, pad: '6px 18px 14px', tabPad: 12, gap: 12, cols: 2, text: 17, title: 28, labelW: 84, bleed: 18, topPad: '6px 10px 0 18px', pagePad: '6px 18px 28px', colGap: '20px 24px', aFlex: '1 1 100%', aDir: 'column', aGap: 12, photoW: '100%', photoAr: '16 / 9', bFlex: '1 1 100%', cFlex: '1 1 100%', sheet: { left: 0, top: 110, w: 402, h: 764, rad: '20px 20px 0 0', cols: 2, pad: '8px 16px 34px' } },
+      ipadV: { W: 820, H: 1180, top: 24, bot: 20, pad: '14px 36px 22px', tabPad: 16, gap: 16, cols: 3, text: 18, title: 32, labelW: 96, bleed: 0, topPad: '14px 28px 0 36px', pagePad: '8px 36px 36px', colGap: '28px 36px', aFlex: '1 1 100%', aDir: 'row', aGap: 36, photoW: '300px', photoAr: '4 / 3', bFlex: '0 0 300px', cFlex: '1 1 0', sheet: { left: 60, top: 210, w: 700, h: 760, rad: '20px', cols: 3, pad: '8px 20px 20px' } },
+      ipadH: { W: 1180, H: 820, top: 24, bot: 20, pad: '14px 28px 20px', tabPad: 16, gap: 16, cols: 4, text: 18, title: 30, labelW: 96, bleed: 0, topPad: '14px 20px 0 28px', pagePad: '4px 28px 28px', colGap: '28px 40px', aFlex: '0 0 360px', aDir: 'column', aGap: 14, photoW: '100%', photoAr: '3 / 2', bFlex: '0 0 290px', cFlex: '1 1 0', sheet: { left: 210, top: 100, w: 760, h: 620, rad: '20px', cols: 4, pad: '8px 20px 20px' } }
+    };
+    const z = Z[size];
+    const st = this.state;
+    const recipes = st.recipes;
+    const sel = Math.min(st.sel, recipes.length - 1);
+    const showRecipe = st.open && recipes.length > 0;
+    const set = (fn, extra) => {
+      const next = recipes.map((x) => Object.assign({}, x, { ing: x.ing.slice(), steps: x.steps.slice(), tweaks: x.tweaks.slice() }));
+      fn(next);
+      this.setState(Object.assign({ recipes: next }, extra || {}));
+    };
+
+    // ── the list ──
+    const tabs = [['all', 'All'], ['try', 'To try'], ['tried', 'Tried'], ['perfect', 'Perfected']].map(([id, label]) => ({
+      label, pressed: st.tab === id ? 'true' : 'false',
+      bg: st.tab === id ? T.tabOn : 'transparent', color: st.tab === id ? T.ink : T.muted, weight: st.tab === id ? 600 : 500,
+      pick: () => this.setState({ tab: id })
+    }));
+    const cards = recipes.map((x, i) => ({ x, i })).filter((o) => st.tab === 'all' || o.x.status === st.tab).map(({ x, i }) => {
+      const s = ST[x.status] || ST.try;
+      const art = x.art;
+      return {
+        name: x.name, status: s.label, pillBg: s.bg, pillInk: s.ink, dot: s.dot,
+        table: art ? art.table : T.blank, shapes: art ? art.shapes : [], noPhoto: !art,
+        aria: x.name + ', ' + s.label,
+        pick: () => this.setState({ sel: i, open: true, menu: false, drafts: { ing: '', steps: '', tweaks: '' }, fake: false })
+      };
+    });
+    const addRecipe = () => {
+      const t = st.draftNew.trim();
+      if (!t) return;
+      const next = [{ name: t, status: 'try', rating: 0, portion: '', cuisine: '', ing: [], steps: [], tweaks: [], art: null }].concat(recipes);
+      this.setState({ recipes: next, sel: 0, open: true, tab: 'all', draftNew: '', menu: false, drafts: { ing: '', steps: '', tweaks: '' }, fake: false }, () => {
+        // the cursor goes straight to the first ingredient
+        setTimeout(() => { const el = this._add && this._add.querySelector('textarea'); if (el) el.focus(); }, 60);
+      });
+    };
+
+    // ── one recipe ──
+    const cur = recipes[sel] || { name: '', status: 'try', rating: 0, portion: '', cuisine: '', ing: [], steps: [], tweaks: [], art: null };
+    const LABEL = { ing: 'Ingredient', steps: 'Step', tweaks: 'Note' };
+    const focusRow = (list, id) => setTimeout(() => {
+      const el = list && list.querySelector(id === null ? '[data-add]' : '[data-row="' + id + '"]');
+      if (el) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); }
+    }, 40);
+    // Each line is its own field. Return starts a new line under it; Backspace on an empty line removes it.
+    const rows = (key, numbered) => cur[key].map((text, i) => ({
+      id: key + '-' + i, text, mark: numbered ? (i + 1) + '.' : '•',
+      aria: LABEL[key] + ' ' + (i + 1),
+      onChange: (e) => { const v = e.target.value.replace(/\n/g, ' '); set((rs) => { rs[sel][key][i] = v; }); },
+      onKey: (e) => {
+        const list = e.currentTarget.closest('[data-list]');
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (i === cur[key].length - 1) { focusRow(list, null); return; }
+          set((rs) => { rs[sel][key].splice(i + 1, 0, ''); });
+          focusRow(list, key + '-' + (i + 1));
+        } else if (e.key === 'Backspace' && text === '') {
+          e.preventDefault();
+          set((rs) => { rs[sel][key].splice(i, 1); });
+          focusRow(list, i > 0 ? key + '-' + (i - 1) : null);
+        }
+      }
+    }));
+    // The empty line at the end of each list. Return adds what was typed and leaves the cursor there for the next one.
+    // A pasted list (from Notion, a website, a message) becomes one line per row, its bullets and numbers dropped.
+    const clean = (s) => s.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, '').trim();
+    const adder = (key) => {
+      const push = (lines) => {
+        const ok = lines.map(clean).filter(Boolean);
+        if (!ok.length) return;
+        set((rs) => { ok.forEach((t) => rs[sel][key].push(t)); }, { drafts: Object.assign({}, st.drafts, { [key]: '' }) });
+      };
+      return {
+        onChange: (e) => this.setState({ drafts: Object.assign({}, st.drafts, { [key]: e.target.value.replace(/\n/g, ' ') }) }),
+        onKey: (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); push([st.drafts[key]]); }
+          else if (e.key === 'Backspace' && st.drafts[key] === '' && cur[key].length) {
+            e.preventDefault();
+            focusRow(e.currentTarget.closest('[data-list]'), key + '-' + (cur[key].length - 1));
+          }
+        },
+        onBlur: () => push([st.drafts[key]]),
+        onPaste: (e) => {
+          const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
+          if (!/\n/.test(text)) return;
+          e.preventDefault();
+          push((st.drafts[key] + text).split(/\r?\n/));
+        }
+      };
+    };
+    // the cuisines used so far, the most used first; what is typed in Cuisine narrows them
+    const tally = {};
+    recipes.forEach((x, i) => { if (x.cuisine && i !== sel) tally[x.cuisine] = (tally[x.cuisine] || 0) + 1; });
+    const typed = cur.cuisine.trim().toLowerCase();
+    // the demo: eight more cuisines, as if the book had grown, so the line holds fifteen
+    Component.more().forEach((c) => { tally[c] = (tally[c] || 0) + 1; });
+    const used = Object.keys(tally).sort((a, b) => tally[b] - tally[a] || a.localeCompare(b)).filter((c) => c.toLowerCase().includes(typed));
+    const settled = Object.keys(tally).some((c) => c.toLowerCase() === typed);
+    const art = cur.art;
+    // The picker's results. On this board drawings stand in for Unsplash's photos: glasses for a drink, the sample dishes otherwise.
+    const drink = /sour|whisk|negroni|cocktail|mudslide|drink|gin|rum|spritz/i.test(st.query || '');
+    const pool = drink ? Component.glasses() : Component.sample().map((x) => x.art).filter(Boolean);
+    const results = pool.map((a, i) => ({
+      table: a.table, shapes: a.shapes, aria: 'Photo ' + (i + 1),
+      pick: () => set((rs) => { rs[sel].art = { table: a.table, shapes: a.shapes, credit: true }; }, { picker: false })
+    }));
+    const r = {
+      name: cur.name, portion: cur.portion, cuisine: cur.cuisine,
+      onName: (e) => { const v = e.target.value; set((rs) => { rs[sel].name = v; }); },
+      onPortion: (e) => { const v = e.target.value; set((rs) => { rs[sel].portion = v; }); },
+      onCuisine: (e) => { const v = e.target.value; set((rs) => { rs[sel].cuisine = v; }); },
+      hasPhoto: !!art, offerPhoto: !art,
+      table: art ? art.table : T.blank, shapes: art ? art.shapes : [],
+      photoLabel: art ? 'Change photo' : 'Add a photo',
+      credit: !!(art && art.credit),
+      // opens the Unsplash picker, searching for the recipe's name
+      addPhoto: () => this.setState({ picker: true, query: cur.name, menu: false }),
+      removePhoto: () => set((rs) => { rs[sel].art = null; }, { menu: false }),
+      remove: () => this.setState({ recipes: recipes.filter((_, i) => i !== sel), sel: 0, open: false, menu: false }),
+      statuses: ['try', 'tried', 'perfect'].map((id) => {
+        const on = cur.status === id;
+        return { label: ST[id].label, pressed: on ? 'true' : 'false', bg: on ? ST[id].bg : 'transparent', color: on ? ST[id].ink : T.muted, dot: on ? ST[id].dot : 'transparent', weight: on ? 600 : 500, pick: () => set((rs) => { rs[sel].status = id; }) };
+      }),
+      // tap a star to set the rating; tap the same star again to clear it
+      stars: [1, 2, 3, 4, 5].map((n) => {
+        const on = cur.rating >= n;
+        return { aria: n + (n === 1 ? ' star' : ' stars'), pressed: cur.rating === n ? 'true' : 'false', color: on ? T.star : T.starOff, fill: on ? T.star : 'none', pick: () => set((rs) => { rs[sel].rating = cur.rating === n ? 0 : n; }) };
+      }),
+      offerCuisines: used.length > 0 && !settled,
+      cuisines: used.map((label) => ({ label, pick: () => { if (this._slid) { this._slid = false; return; } set((rs) => { rs[sel].cuisine = label; }); } })),
+      ing: rows('ing', false), steps: rows('steps', true), tweaks: rows('tweaks', false),
+      nextStep: (cur.steps.length + 1) + '.'
+    };
+
+    return {
+      z, T, k: KB[dark ? 'dark' : 'light'],
+      showList: !showRecipe, showRecipe,
+      tabs, cards, r,
+      cardCols: 'repeat(' + z.cols + ', minmax(0, 1fr))',
+      libraryHref: size === 'ipadH' ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
+      draftNew: st.draftNew,
+      onDraftNew: (e) => this.setState({ draftNew: e.target.value }),
+      onNewKey: (e) => { if (e.key === 'Enter') addRecipe(); },
+      addRecipe,
+      backToList: () => this.setState({ open: false, menu: false, kb: false, fake: false, picker: false }),
+      menuOpen: st.menu, menuStr: st.menu ? 'true' : 'false', menuBtnBg: st.menu ? T.field : 'transparent',
+      toggleMenu: () => this.setState({ menu: !st.menu }),
+      drafts: st.drafts,
+      add: { ing: adder('ing'), steps: adder('steps'), tweaks: adder('tweaks') },
+      fake: st.fake, real: !st.fake,
+      unfake: () => this.setState({ fake: false }, () => setTimeout(() => { const el = this._add && this._add.querySelector('textarea'); if (el) el.focus(); }, 40)),
+      kb: st.kb && showRecipe, padBot: st.kb && showRecipe ? 336 : z.bot,
+      // choosing a photo
+      picker: !!st.picker && showRecipe, query: st.query || '', results,
+      sheetCols: 'repeat(' + z.sheet.cols + ', minmax(0, 1fr))',
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      closePicker: () => this.setState({ picker: false }),
+      // sliding the cuisine line with a mouse: drag it; a drag is not a tap
+      slide: {
+        down: (e) => { if (e.pointerType !== 'mouse') return; const el = e.currentTarget; this._slid = false; this._drag = { el, x: e.clientX, left: el.scrollLeft, k: (el.getBoundingClientRect().width / el.offsetWidth) || 1 }; },
+        move: (e) => { const d = this._drag; if (!d || !e.buttons) return; const dx = (e.clientX - d.x) / d.k; if (Math.abs(dx) > 4) this._slid = true; d.el.scrollLeft = d.left - dx; },
+        up: () => { this._drag = null; }
+      },
+      scRef: (el) => { this._sc = el; },
+      addRef: (el) => { this._add = el; },
+      ingRef: (el) => { this._ing = el; },
+      row1: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+      row2: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      row3: ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+    };
+  }
+}
+</script>
+</body>
+</html>

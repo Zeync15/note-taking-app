@@ -39,6 +39,16 @@ export const Route = (p: P) => <Svg {...p}><circle cx="6" cy="19" r="2" /><circl
 export const ListCheck = (p: P) => <Svg {...p}><path d="m4 7 2 2 3-3M4 16l2 2 3-3M13 8h7M13 17h7" /></Svg>;
 export const Trash = (p: P) => <Svg {...p}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Svg>;
 
+export const Camera = (p: P) => <Svg {...p}><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.6-2.2h4.8L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="13" r="3.4" /></Svg>;
+export const Search = (p: P) => <Svg strokeWidth={2.2} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Svg>;
+export const Star = ({ on, ...p }: P & { on?: boolean }) => <Svg strokeWidth={1.8} fill={on ? 'currentColor' : 'none'} {...p}><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1-4.5-4.3 6.1-.8z" /></Svg>;
+/** A plate between a fork and a knife: a recipe with no photo. */
+export const Plate = ({ size = 44, ...p }: P) => (
+  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <circle cx="24" cy="25" r="11" /><circle cx="24" cy="25" r="5.5" /><path d="M6 12v8a3 3 0 0 0 6 0v-8M9 12v26" /><path d="M41 38V12c-3.2 2.6-4.4 8-3.6 14H41" />
+  </svg>
+);
+
 export const Dots = ({ fill = '#9A927F' }: { fill?: string }) => (
   <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill={fill}>
     <circle cx="4" cy="4" r="1.6" /><circle cx="10" cy="4" r="1.6" /><circle cx="4" cy="9" r="1.6" />

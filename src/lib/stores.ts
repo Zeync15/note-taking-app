@@ -5,7 +5,7 @@ import * as api from './api';
 import { isLocallyChanged, markWritten, scheduleSave } from './save';
 import { uuid } from './uuid';
 import { DAY0, journalLastDay, ymd } from './dates';
-import type { GoalTopic, Habit, Horizon, JournalDay, Mood, Note, NoteItem, PaperStyle, Stroke, UserSettings } from './types';
+import type { GoalTopic, Habit, Horizon, JournalDay, Mood, Note, NoteItem, PaperStyle, Recipe, RecipePhoto, Stroke, UserSettings } from './types';
 
 class Emitter {
   version = 0;
@@ -439,6 +439,131 @@ export function shortLabel(title: string) {
 
 export const planner = new PlannerStore();
 
+// ─── recipes ──────────────────────────────────────────────────────────────────
+/** The three lists a recipe has. */
+export type RecipeList = 'ingredients' | 'steps' | 'tweaks';
+
+/** A recipe's photo at the width it is shown at (the card, or the recipe's own page). Unsplash sizes it. */
+export function photoSrc(p: RecipePhoto, size: 'card' | 'page') {
+  return p.raw + (p.raw.includes('?') ? '&' : '?') + (size === 'card' ? 'w=640&h=427&fit=crop' : 'w=1280&h=853&fit=crop') + '&auto=format&q=75';
+}
+
+class RecipeStore extends Emitter {
+  loaded = false;
+  private rows = new Map<string, Recipe>();
+
+  async load() {
+    this.rows = new Map((await api.listRecipes()).map((r) => [r.id, r]));
+    this.loaded = true;
+    this.emit();
+    this.keepPhotos();
+  }
+
+  reset() {
+    this.loaded = false;
+    this.rows.clear();
+    this.emit();
+  }
+
+  /** Every recipe, the newest first. */
+  get all(): Recipe[] {
+    return [...this.rows.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  }
+
+  get(id: string | undefined): Recipe | undefined {
+    return id ? this.rows.get(id) : undefined;
+  }
+
+  /** Take what another device changed, leaving alone anything this device changed since `since`. */
+  merge(server: Recipe[], since: number) {
+    const m = mergeRows(this.rows, server, (r) => r.id, 'recipe:', since, (a, b) => sameStamp(a.updated_at, b.updated_at), (r) => !r.updated_at);
+    if (!m.changed) return;
+    this.rows = m.rows;
+    this.emit();
+    this.keepPhotos();
+  }
+
+  private save(id: string, delay?: number) {
+    scheduleSave('recipe:' + id, async () => {
+      const r = this.rows.get(id);
+      if (!r) return;
+      const at = await api.saveRecipe(r);
+      const cur = this.rows.get(id);
+      if (cur) cur.updated_at = at;
+    }, delay);
+  }
+
+  /** A new recipe has only its name; it starts as "to try". */
+  add(name: string): Recipe {
+    const r: Recipe = {
+      id: uuid(), name: name.trim(), status: 'try', rating: 0, portion: '', cuisine: '',
+      ingredients: [], steps: [], tweaks: [], photo: null, created_at: new Date().toISOString(),
+    };
+    this.rows.set(r.id, r);
+    this.emit();
+    this.save(r.id, 0);
+    return r;
+  }
+
+  update(id: string, patch: Partial<Recipe>) {
+    const r = this.rows.get(id);
+    if (!r) return;
+    this.rows.set(id, { ...r, ...patch });
+    this.emit();
+    this.save(id);
+  }
+
+  /** Drops the lines left empty in a recipe's lists (an empty line is only ever a place to type). */
+  tidy(id: string) {
+    const r = this.rows.get(id);
+    if (!r) return;
+    const patch: Partial<Recipe> = {};
+    for (const key of ['ingredients', 'steps', 'tweaks'] as const) {
+      const kept = r[key].map((s) => s.trim()).filter(Boolean);
+      if (kept.length !== r[key].length || kept.some((s, i) => s !== r[key][i])) patch[key] = kept;
+    }
+    if (Object.keys(patch).length) this.update(id, patch);
+  }
+
+  remove(id: string) {
+    if (!this.rows.delete(id)) return;
+    this.emit();
+    scheduleSave('recipe:' + id, () => api.deleteRecipe(id), 0);
+  }
+
+  /** The cuisines in use, the most used first, leaving out one recipe's own (the one being edited). */
+  cuisines(except?: string): string[] {
+    const n = new Map<string, number>();
+    for (const r of this.rows.values()) {
+      const c = r.cuisine.trim();
+      if (c && r.id !== except) n.set(c, (n.get(c) ?? 0) + 1);
+    }
+    return [...n.keys()].sort((a, b) => n.get(b)! - n.get(a)! || a.localeCompare(b));
+  }
+
+  /**
+   * Fetches every recipe's photo once while online, so they all show offline: the installed app's
+   * service worker keeps what is fetched (vite.config.ts, 'recipe-photos'). Without a service worker
+   * (the dev server) there is nothing to keep them in, so it does nothing.
+   */
+  private kept = new Set<string>();
+  private keepPhotos() {
+    if (typeof navigator === 'undefined' || !navigator.onLine || !navigator.serviceWorker?.controller) return;
+    const urls = this.all.flatMap((r) => (r.photo ? [photoSrc(r.photo, 'card'), photoSrc(r.photo, 'page')] : [])).filter((u) => !this.kept.has(u));
+    if (!urls.length) return;
+    urls.forEach((u) => this.kept.add(u));
+    const next = () => {
+      const u = urls.shift();
+      if (!u) return;
+      // the same kind of request an <img crossorigin> makes, so the kept copy answers it later
+      fetch(u, { mode: 'cors', credentials: 'omit' }).catch(() => this.kept.delete(u)).finally(() => setTimeout(next, 150));
+    };
+    setTimeout(next, 3000);
+  }
+}
+
+export const recipes = new RecipeStore();
+
 // ─── bootstrap ────────────────────────────────────────────────────────────────
 let booting: Promise<void> | null = null;
 
@@ -447,7 +572,7 @@ export function bootstrap() {
   if (!booting) {
     booting = (async () => {
       const { habits, topics } = await api.ensureDefaults();
-      await Promise.all([journal.load(habits), planner.load(topics)]);
+      await Promise.all([journal.load(habits), planner.load(topics), recipes.load()]);
     })().catch((e) => {
       booting = null;
       throw e;
@@ -461,6 +586,7 @@ export function resetStores() {
   generation++;
   journal.reset();
   planner.reset();
+  recipes.reset();
 }
 
 // ─── refresh: pick up what the other device saved ─────────────────────────────
@@ -471,23 +597,25 @@ let refreshing: Promise<void> | null = null;
 let lastRefresh = -Infinity;
 
 export function refresh() {
-  if (!journal.loaded || !planner.loaded || refreshing) return refreshing;
+  if (!journal.loaded || !planner.loaded || !recipes.loaded || refreshing) return refreshing;
   if (performance.now() - lastRefresh < 2000) return null;
   const since = performance.now();
   const gen = generation;
   lastRefresh = since;
   refreshing = (async () => {
-    const [habits, topics, days, settings, notes, items] = await Promise.all([
+    const [habits, topics, days, settings, notes, items, recipeRows] = await Promise.all([
       api.listHabits(),
       api.listGoalTopics(),
       api.listJournalDays(ymd(DAY0), ymd(journalLastDay())),
       api.getSettings(),
       api.listNotes(),
       api.listNoteItems(),
+      api.listRecipes(),
     ]);
     if (gen !== generation) return; // signed out meanwhile
     journal.merge(habits, days, settings, since);
     planner.merge(topics, notes, items, since);
+    recipes.merge(recipeRows, since);
   })()
     .catch((e) => console.warn('Refresh failed', e))
     .finally(() => {

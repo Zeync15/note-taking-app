@@ -9,6 +9,7 @@ import Journal from '@/pages/journal/Journal';
 import Overview from '@/pages/overview/Overview';
 import Planner from '@/pages/planner/Planner';
 import Goals from '@/pages/goals/Goals';
+import Recipes from '@/pages/recipes/Recipes';
 import Launch from '@/components/Launch';
 
 /** Signs in (Supabase mode), loads the data once, then shows the screens. */
@@ -79,6 +80,7 @@ const router = createBrowserRouter([
       { path: '/overview/:range', element: <Overview /> },
       { path: '/todo/:horizon?', element: <Planner /> },
       { path: '/goals/:id?', element: <Goals /> },
+      { path: '/recipes/:id?', element: <Recipes /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

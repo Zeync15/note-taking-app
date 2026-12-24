@@ -33,13 +33,14 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </header>
 
   <div style="flex: 1; display: flex; align-items: {{shelfAlign}}; justify-content: center; padding: 0 16px {{shelfBottom}}px">
-    <div style="display: grid; grid-template-columns: repeat({{cols}}, {{cw}}px); column-gap: {{colGap}}px; row-gap: {{rowGap}}px; align-items: start">
+    <!-- five notebooks (approved and built 24 December 2026): one row of five sideways; upright and on the iPhone three, then two centred under them -->
+    <div style="width: {{shelfW}}px; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; column-gap: {{colGap}}px; row-gap: {{rowGap}}px">
 
-      <a href="{{journalHref}}" aria-label="Open Daily journal" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+      <a href="{{journalHref}}" aria-label="Open Daily journal" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
         <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
-          <span aria-hidden="true" style="position: absolute; left: 14.6%; top: -16px; width: 6px; height: 30px; border-radius: 2px 2px 0 0; background: #1B1C22"></span>
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
-          <span style="position: absolute; inset: 0; display: block; border-radius: 14px; background: #2A2C49; overflow: hidden">
+          <span aria-hidden="true" style="position: absolute; left: 14.6%; top: {{rib.top}}px; width: {{rib.w}}px; height: {{rib.h}}px; border-radius: 2px 2px 0 0; background: #1B1C22"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{rad}}px; box-shadow: {{t.coverShadow}}"></span>
+          <span style="position: absolute; inset: 0; display: block; border-radius: {{rad}}px; background: #2A2C49; overflow: hidden">
             <span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 3.3%; background: rgba(0,0,0,0.22)"></span>
             <sc-for list="{{speckles}}" as="sp" hint-placeholder-count="0">
               <span aria-hidden="true" style="position: absolute; left: {{sp.x}}; top: {{sp.y}}; width: {{sp.w}}; height: {{sp.h}}; border-radius: {{sp.r}}; background: {{sp.c}}; transform: rotate({{sp.rot}}); opacity: {{sp.o}}"></span>
@@ -50,10 +51,10 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <span aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829"></span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: 17px; text-transform: lowercase">Daily journal</strong>        </span>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Daily journal</strong>        </span>
       </a>
 
-      <a href="{{todoHref}}" aria-label="Open Weekly To Do" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+      <a href="{{todoHref}}" aria-label="Open Weekly To Do" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
         <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
           <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1">
             <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 3px; background: #E6DDF8; transform: translate(4%, -3.4%) rotate(4.5deg); box-shadow: 0 2px 6px rgba(60,50,20,0.12)"></span>
@@ -67,10 +68,10 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: 17px; text-transform: lowercase">Weekly To Do</strong>        </span>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Weekly To Do</strong>        </span>
       </a>
 
-      <a href="{{overviewHref}}" aria-label="Open Overview" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+      <a href="{{overviewHref}}" aria-label="Open Overview" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
         <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4">
           <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: {{t.coverShadow}}; {{hideOv}}">
             <svg aria-hidden="true" viewBox="0 0 200 200" style="display: block; width: 100%; height: 100%">
@@ -90,15 +91,15 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: 17px; text-transform: lowercase">Overview</strong>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Overview</strong>
         </span>
       </a>
 
       <!-- Long term goals. Cover: a trail winding up a snow-capped peak at golden hour, edge to edge, no spine. -->
-      <a href="{{goalsHref}}" aria-label="Open Long term goals" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: {{t.ink}}">
+      <a href="{{goalsHref}}" aria-label="Open Long term goals" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
         <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; {{hideGoals}}">
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 14px; box-shadow: {{t.coverShadow}}"></span>
-          <span style="position: absolute; inset: 0; display: block; border-radius: 14px; overflow: hidden; background: #F6D7AE">
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{rad}}px; box-shadow: {{t.coverShadow}}"></span>
+          <span style="position: absolute; inset: 0; display: block; border-radius: {{rad}}px; overflow: hidden; background: #F6D7AE">
             <svg aria-hidden="true" viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
               <circle cx="84" cy="80" r="21" fill="#F4A64A"></circle>
               <path d="M0 147V96L60 40L110 98V147Z" fill="#8A6F69"></path>
@@ -112,7 +113,28 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: 17px; text-transform: lowercase">Long term goals</strong>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Long term goals</strong>
+        </span>
+      </a>
+
+      <!-- Recipes. Cover: a cookbook in tomato red, a plate with a sprig on it between a fork and a knife; a darker spine, like the journal's. -->
+      <a href="{{recipesHref}}" aria-label="Open Recipes" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
+        <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; {{hideRecipes}}">
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{rad}}px; box-shadow: {{t.coverShadow}}"></span>
+          <span style="position: absolute; inset: 0; display: block; border-radius: {{rad}}px; overflow: hidden; background: #B8402E">
+            <svg aria-hidden="true" viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
+              <rect x="0" y="0" width="5" height="146.67" fill="rgba(0,0,0,0.2)"></rect>
+              <circle cx="57.5" cy="73" r="30" fill="#FBF1E4"></circle>
+              <circle cx="57.5" cy="73" r="21" fill="none" stroke="#E6D3B6" stroke-width="1.6"></circle>
+              <path d="M57 77c-10-2-13-10-11-17 8 1 13 8 11 17z" fill="#5F6B38"></path>
+              <path d="M58 77c0-9 6-15 14-14 0 8-6 14-14 14z" fill="#8C8E4F"></path>
+              <path d="M15 46v10a4 4 0 0 0 8 0V46M19 46v54" fill="none" stroke="#FBF1E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M98 100V46c-5 4-7 14-6 26h6" fill="#FBF1E4" stroke="#FBF1E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+        </span>
+        <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Recipes</strong>
         </span>
       </a>
 
@@ -127,11 +149,11 @@ class Component extends DCLogic {
     this.state = { menu: false };
   }
   renderVals() {
-    // The shelf is a grid made for four notebooks: one row of four sideways, two by two upright.
+    // The shelf with five notebooks: one row of five sideways; three then two, centred, upright and on the iPhone.
     const S = {
-      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, cols: 2, cw: 160, colGap: 28, rowGap: 32, headLeft: 44, plate: 11, journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', overview: 'Overview-week-phone.dc.html', goals: 'Goals-list-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
-      ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, cols: 2, cw: 260, colGap: 80, rowGap: 56, headLeft: 44, plate: 15, journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', overview: 'Overview-week-ipadV.dc.html', goals: 'Goals-list-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
-      ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, cols: 4, cw: 236, colGap: 52, rowGap: 40, headLeft: 44, plate: 14, journal: 'Journal.dc.html', todo: 'Todo.dc.html', overview: 'Overview.dc.html', goals: 'Goals.dc.html', signIn: 'SignIn.dc.html' }
+      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, cols: 3, cw: 108, colGap: 22, rowGap: 28, capGap: 10, capSize: 14, rad: 10, headLeft: 44, plate: 11, recipes: 'Recipes-list-phone.dc.html', journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', overview: 'Overview-week-phone.dc.html', goals: 'Goals-list-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
+      ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, cols: 3, cw: 200, colGap: 56, rowGap: 56, capGap: 14, capSize: 17, rad: 14, headLeft: 44, plate: 15, recipes: 'Recipes-list-ipadV.dc.html', journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', overview: 'Overview-week-ipadV.dc.html', goals: 'Goals-list-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
+      ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, cols: 5, cw: 188, colGap: 44, rowGap: 40, capGap: 14, capSize: 17, rad: 14, headLeft: 44, plate: 14, recipes: 'Recipes.dc.html', journal: 'Journal.dc.html', todo: 'Todo.dc.html', overview: 'Overview.dc.html', goals: 'Goals.dc.html', signIn: 'SignIn.dc.html' }
     };
     const s = S[this.props.size] || S.ipadH;
     // the app's theme tokens (src/index.css): the desk, the heading, the captions and the settings menu flip; the covers keep their colours
@@ -143,7 +165,11 @@ class Component extends DCLogic {
     const portrait = s.W < s.H;
     return {
       t, W: s.W, H: s.H, safeTop: s.safeTop, safeBot: s.safeBot,
-      cols: s.cols, cw: s.cw, colGap: s.colGap, rowGap: s.rowGap, headLeft: s.headLeft, plateSize: s.plate,
+      cols: s.cols, cw: s.cw, colGap: s.colGap, rowGap: s.rowGap, capGap: s.capGap, capSize: s.capSize, rad: s.rad,
+      shelfW: s.cols * s.cw + (s.cols - 1) * s.colGap,
+      // the journal's ribbon keeps its size on the iPad and is two thirds of it on the iPhone's smaller cover
+      rib: s.cw < 160 ? { top: -11, w: 4, h: 20 } : { top: -16, w: 6, h: 30 },
+      recipesHref: s.recipes, headLeft: s.headLeft, plateSize: s.plate,
       // at every size the shelf is centred up and down in the space under the heading, with 80 kept below
       // (sideways too, since 16 November 2026: it used to sit on the bottom with 56 below)
       shelfAlign: 'center',
@@ -153,6 +179,7 @@ class Component extends DCLogic {
       // set by the opening boards (OverviewOpen, GoalsOpen): that notebook has left the shelf, so its spot is empty
       hideOv: this.props.hide === 'overview' ? 'visibility: hidden;' : '',
       hideGoals: this.props.hide === 'goals' ? 'visibility: hidden;' : '',
+      hideRecipes: this.props.hide === 'recipes' ? 'visibility: hidden;' : '',
       menuOpen: this.state.menu, menuOpenStr: this.state.menu ? 'true' : 'false',
       toggleMenu: () => this.setState({ menu: !this.state.menu })
     };

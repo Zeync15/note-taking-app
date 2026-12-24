@@ -6,7 +6,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, hasSupabase } from './supabase';
 import * as idb from './idb';
 import { uuid } from './uuid';
-import type { GoalTopic, Habit, JournalDay, Note, NoteItem, UserSettings } from './types';
+import type { GoalTopic, Habit, JournalDay, Note, NoteItem, PhotoResult, Recipe, UserSettings } from './types';
 
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -167,6 +167,59 @@ export async function deleteNoteItem(id: string) {
   else await idb.del('note_items', id);
 }
 
+// ─── recipes ──────────────────────────────────────────────────────────────────
+const RECIPE_COLS = 'id, name, status, rating, portion, cuisine, ingredients, steps, tweaks, photo, created_at, updated_at';
+
+/** Rows written before a column existed, or by hand, still load as whole recipes. */
+function wholeRecipe(r: Partial<Recipe> & { id: string }): Recipe {
+  const lines = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
+  return {
+    id: r.id, name: r.name ?? '', status: r.status ?? 'try', rating: r.rating ?? 0, portion: r.portion ?? '', cuisine: r.cuisine ?? '',
+    ingredients: lines(r.ingredients), steps: lines(r.steps), tweaks: lines(r.tweaks), photo: r.photo ?? null,
+    created_at: r.created_at ?? nowIso(), updated_at: r.updated_at,
+  };
+}
+
+export async function listRecipes(): Promise<Recipe[]> {
+  const rows = hasSupabase ? unwrap(await sb().from('recipes').select(RECIPE_COLS)) : await idb.getAll<Recipe>('recipes');
+  return rows.map(wholeRecipe);
+}
+
+/** Returns the row's new updated_at. */
+export async function saveRecipe(r: Recipe): Promise<string> {
+  const row = { ...r, updated_at: nowIso() };
+  if (hasSupabase) unwrap(await sb().from('recipes').upsert(row));
+  else await idb.put('recipes', row);
+  return row.updated_at;
+}
+
+export async function deleteRecipe(id: string) {
+  if (hasSupabase) unwrap(await sb().from('recipes').delete().eq('id', id));
+  else await idb.del('recipes', id);
+}
+
+// ─── recipe photos (Unsplash) ─────────────────────────────────────────────────
+// The app never talks to Unsplash itself: its key has to stay secret, so searches go through the
+// 'unsplash' Edge Function (supabase/functions/unsplash), which holds the key and only answers the
+// signed-in owner. Local mode and the demo have no Supabase, so they have no photo search.
+export const hasPhotoSearch = hasSupabase;
+
+export async function searchPhotos(query: string): Promise<PhotoResult[]> {
+  const { data, error } = await sb().functions.invoke('unsplash', { body: { action: 'search', query } });
+  if (error) throw new Error(error.message);
+  return (data as { photos?: PhotoResult[] } | null)?.photos ?? [];
+}
+
+/** Tells Unsplash a photo was chosen (their rule for any use like a download). Best effort. */
+export async function reportPhotoChosen(p: PhotoResult) {
+  if (!p.download_location) return;
+  try {
+    await sb().functions.invoke('unsplash', { body: { action: 'chosen', download_location: p.download_location } });
+  } catch (e) {
+    console.warn('Could not report the photo choice', e);
+  }
+}
+
 // ─── first run and export ─────────────────────────────────────────────────────
 /** Seed the default habits (goals start empty). Default habits added later (matched by
  *  icon, archived ones included) also reach users who already have habits. */
@@ -179,13 +232,14 @@ export async function ensureDefaults(): Promise<{ habits: Habit[]; topics: GoalT
 }
 
 export async function exportAll() {
-  const [habits, journal_days, settings, goal_topics, notes, note_items] = await Promise.all([
+  const [habits, journal_days, settings, goal_topics, notes, note_items, recipes] = await Promise.all([
     listHabits(),
     listJournalDays('0001-01-01', '9999-12-31'),
     getSettings(),
     listGoalTopics(),
     listNotes(),
     listNoteItems(),
+    listRecipes(),
   ]);
-  return { exported_at: nowIso(), habits, journal_days, settings, goal_topics, notes, note_items };
+  return { exported_at: nowIso(), habits, journal_days, settings, goal_topics, notes, note_items, recipes };
 }

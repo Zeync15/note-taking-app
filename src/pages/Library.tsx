@@ -1,23 +1,25 @@
 import type { MouseEvent } from 'react';
 import { useLocation } from 'react-router';
-import { LibraryGoals, LibraryJournal, LibraryPad, LibraryPie } from '@/components/Covers';
+import { LibraryGoals, LibraryJournal, LibraryPad, LibraryPie, LibraryRecipes } from '@/components/Covers';
 import { SettingsMenu } from '@/components/SettingsMenu';
 import { isDemo } from '@/lib/demo';
 import { useGo } from '@/lib/nav';
 import { shelfRects } from '@/lib/viewport';
 
+type Notebook = 'journal' | 'pad' | 'overview' | 'goals' | 'recipes';
+
 export default function Library() {
   const go = useGo();
-  const back = (useLocation().state as { back?: 'journal' | 'pad' | 'overview' | 'goals' } | null)?.back;
+  const back = (useLocation().state as { back?: Notebook } | null)?.back;
 
   // Remember where the notebook sits so its screen can grow it from here (and shrink it back).
-  const open = (e: MouseEvent<HTMLButtonElement>, which: 'journal' | 'pad' | 'overview' | 'goals', to: string) => {
-    const el = e.currentTarget.querySelector({ journal: '.cover', pad: '.pn.top', overview: '.pie', goals: '.goals-cover' }[which]);
+  const open = (e: MouseEvent<HTMLButtonElement>, which: Notebook, to: string) => {
+    const el = e.currentTarget.querySelector({ journal: '.cover', pad: '.pn.top', overview: '.pie', goals: '.goals-cover', recipes: '.recipes-cover' }[which]);
     shelfRects[which] = el?.getBoundingClientRect();
     go(to, { animate: true });
   };
 
-  // A grid made for four notebooks: one row of four sideways, two by two upright.
+  // Five notebooks: one row of five sideways; upright and on the iPhone three, then two centred under them.
   return (
     <section className={'view library' + (back ? ' enter from-' + back : '')} aria-label="Notebooks">
       <div className="lib-head">
@@ -41,6 +43,10 @@ export default function Library() {
           <button className="book book-goals" type="button" aria-label="Open Long term goals" onClick={(e) => open(e, 'goals', '/goals')}>
             <LibraryGoals />
             <span className="cap">Long term goals</span>
+          </button>
+          <button className="book book-recipes" type="button" aria-label="Open Recipes" onClick={(e) => open(e, 'recipes', '/recipes')}>
+            <LibraryRecipes />
+            <span className="cap">Recipes</span>
           </button>
         </div>
       </div>
