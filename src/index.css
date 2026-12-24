@@ -30,6 +30,7 @@
   /* shadows and markers that change with the theme (dark values below, from the canvas) */
   --pop-shadow: 0 10px 34px rgba(30, 25, 15, 0.22);
   --cover-shadow: 0 2px 4px rgba(30, 25, 15, 0.14), 0 20px 40px rgba(30, 25, 15, 0.2);
+  --pot-shadow: drop-shadow(0 2px 2px rgba(30, 25, 15, 0.14)) drop-shadow(0 14px 18px rgba(30, 25, 15, 0.2));
   --card-shadow: 0 10px 30px rgba(30, 25, 15, 0.12);
   --seg-shadow: 0 1px 3px rgba(30, 25, 15, 0.14);
   --spread-shadow: 0 18px 40px rgba(40, 35, 25, 0.22);
@@ -54,7 +55,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
-    --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --pot-shadow: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)) drop-shadow(0 16px 22px rgba(0, 0, 0, 0.38)); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --spread-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); --page-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); --board-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
     --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --today-ring: #e3c14f; --now-mark: #c9971c; --week-sel-ink: #3a2e0a; --week-sel-out: rgba(58, 46, 10, 0.55);
@@ -65,7 +66,7 @@
 }
 :root[data-theme='dark'] {
   --desk: #1e1c19; --ui-ink: #efe9dc; --ui-muted: #b6ae9f; --chip: #2c2925; --chip-ink: #efe9dc; --seg-on: #514a41; --accent: #9db5f0; --line: rgba(255, 245, 220, 0.14);
-    --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --pop-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); --cover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 26px 50px rgba(0, 0, 0, 0.38); --pot-shadow: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)) drop-shadow(0 16px 22px rgba(0, 0, 0, 0.38)); --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --spread-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); --page-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); --board-shadow: 0 24px 56px rgba(0, 0, 0, 0.22);
     --goal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); --goal-page-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); --goal-ring: #f4a64a; --note-flat-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     --today-ring: #e3c14f; --now-mark: #c9971c; --week-sel-ink: #3a2e0a; --week-sel-out: rgba(58, 46, 10, 0.55);
@@ -220,8 +221,12 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .pie { position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; border-radius: 50%; box-shadow: var(--cover-shadow); }
 .pie svg { display: block; width: 100%; height: 100%; }
 .goals-cover { position: absolute; inset: 0; border-radius: var(--cover-r, 14px); overflow: hidden; background: #f6d7ae; }
-.recipes-cover { position: absolute; inset: 0; border-radius: var(--cover-r, 14px); overflow: hidden; background: #b8402e; }
-.goals-cover svg, .recipes-cover svg { display: block; width: 100%; height: 100%; }
+.goals-cover svg { display: block; width: 100%; height: 100%; }
+/* Recipes is a pot, not a book: a square like the pad and the pie, in three layers (pot, steam, lid), with a shadow that follows its outline */
+.pot { position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1; }
+.pot svg { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.pot .pot-body { filter: var(--pot-shadow); }
+.pot .pot-lid { transform-origin: 50% 42%; }
 .pn { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 2px 6px rgba(60, 50, 20, 0.12); }
 .pn.l1 { background: #e6ddf8; transform: translate(4%, -3.4%) rotate(4.5deg); }
 .pn.l2 { background: #d6e8fb; transform: translate(-3.4%, -2%) rotate(-3.5deg); }
@@ -904,6 +909,11 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 /* the cover's rectangle growing into the screen, over the goals screen; the picture in it has no corners or shadow of its own */
 .fly-window { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .fly-art { position: absolute; }
-.fly-art .goals-cover, .fly-art .recipes-cover { border-radius: 0; }
+.fly-art .goals-cover { border-radius: 0; }
 .fly-art .lib-cover-shadow { display: none; }
+/* recipes: the pot in flight, its lid coming off; then the edge of the recipes screen as it grows out of the pot, under the screen */
+.fly-pot { position: fixed; z-index: 2; pointer-events: none; }
+.fly-pot .holder { position: absolute; inset: 0; display: block; }
+.fly-pot .pot { left: 0; right: 0; top: 0; transform: none; }
+.fly-edge { position: fixed; z-index: 2; pointer-events: none; opacity: 0; box-shadow: var(--cover-shadow); }
 .library.from-overview, .library.from-goals, .library.from-recipes { animation: fade-in 0.2s ease both; }

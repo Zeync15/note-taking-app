@@ -117,10 +117,47 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
         </span>
       </a>
 
-      <!-- Recipes. Cover: a cookbook in tomato red, a plate with a sprig on it between a fork and a knife; a darker spine, like the journal's. -->
+      <!-- Recipes: a tomato-red cooking pot standing on the shelf, not a book (since 24 December 2026; before that a cookbook, which cover="book" still draws). -->
       <a href="{{recipesHref}}" aria-label="Open Recipes" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
         <span style="display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; {{hideRecipes}}">
-          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{rad}}px; box-shadow: {{t.coverShadow}}"></span>
+          <!-- the book-shaped shadow; the pot casts its own, so it is off for the pot -->
+          <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{rad}}px; box-shadow: {{t.coverShadow}}; {{recipeNoBook}}"></span>
+          <sc-if value="{{recipePot}}" hint-placeholder-val="{{ true }}">
+          <!-- approved and built 24 December 2026 (Proposed changes, row 10): Recipes is a cooking pot standing on the shelf by itself, not a book.
+               A square centred up and down in the 3:4 space, like the To Do pad and the Overview pie; tomato red (#B8402E), the sprig from the old cover on its front, in green (asked 24 December 2026). -->
+          <span style="position: absolute; left: 1.5%; right: 1.5%; top: 50%; transform: translateY(-50%); aspect-ratio: 1 / 1">
+            <svg aria-hidden="true" viewBox="0 0 200 200" style="display: block; width: 100%; height: 100%; overflow: visible; filter: {{t.potShadow}}">
+              <g transform="translate(0 8)">
+                <g fill="none" stroke="#C9A85A" stroke-width="5" stroke-linecap="round">
+                  <path d="M76 44c-7-6 7-11 0-17s7-11 0-17"></path>
+                  <path d="M100 44c-7-7 7-12 0-19s7-12 0-19"></path>
+                  <path d="M124 44c-7-6 7-11 0-17s7-11 0-17"></path>
+                </g>
+                <rect x="8" y="108" width="34" height="16" rx="8" fill="#8E2E20"></rect>
+                <rect x="158" y="108" width="34" height="16" rx="8" fill="#8E2E20"></rect>
+                <rect x="88" y="52" width="24" height="14" rx="6" fill="#8E2E20"></rect>
+                <path d="M30 92C30 72 60 62 100 62S170 72 170 92Z" fill="#C9503C"></path>
+                <path d="M54 80C62 73 76 69 92 68" fill="none" stroke="#E07B66" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M32 96H168V146C168 164 154 176 136 176H64C46 176 32 164 32 146Z" fill="#B8402E"></path>
+                <path d="M39 160C44 170 53 176 64 176H136C147 176 156 170 161 160Z" fill="rgba(0,0,0,0.16)"></path>
+                <path d="M46 110V144C46 152 49 158 54 162" fill="none" stroke="#D2634E" stroke-width="6" stroke-linecap="round"></path>
+                <rect x="26" y="88" width="148" height="11" rx="5.5" fill="#8E2E20"></rect>
+                <g transform="translate(100 134) scale(1.6) translate(-59 -68.5)">
+                  <path d="M57 77c-10-2-13-10-11-17 8 1 13 8 11 17z" fill="#8FC456"></path>
+                  <path d="M58 77c0-9 6-15 14-14 0 8-6 14-14 14z" fill="#B9DD7A"></path>
+                </g>
+              </g>
+            </svg>
+          </span>
+          </sc-if>
+          <sc-if value="{{recipePicture}}" hint-placeholder-val="{{ false }}">
+          <!-- set aside 24 December 2026 (Proposed changes, row 10; only its board there sets cover="picture"): the owner’s picture as the cover, edge to edge, no spine; 2:3 cropped to 3:4 about its middle -->
+          <span style="position: absolute; inset: 0; display: block; border-radius: {{rad}}px; overflow: hidden; background: #F8EBDA">
+            <img src="/_blob/1d8b191fef1afce532d5ed4bd20eb611" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover">
+          </span>
+          </sc-if>
+          <!-- the tomato-red cookbook Recipes was until 24 December 2026; only the proposal rows that show it set cover="book" -->
+          <sc-if value="{{recipeDrawn}}" hint-placeholder-val="{{ false }}">
           <span style="position: absolute; inset: 0; display: block; border-radius: {{rad}}px; overflow: hidden; background: #B8402E">
             <svg aria-hidden="true" viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
               <rect x="0" y="0" width="5" height="146.67" fill="rgba(0,0,0,0.2)"></rect>
@@ -132,6 +169,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
               <path d="M98 100V46c-5 4-7 14-6 26h6" fill="#FBF1E4" stroke="#FBF1E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </span>
+          </sc-if>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
           <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Recipes</strong>
@@ -142,7 +180,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"hide":{"editor":null},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"hide":{"editor":null},"shelf":{"editor":null},"cover":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -155,11 +193,15 @@ class Component extends DCLogic {
       ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, cols: 3, cw: 200, colGap: 56, rowGap: 56, capGap: 14, capSize: 17, rad: 14, headLeft: 44, plate: 15, recipes: 'Recipes-list-ipadV.dc.html', journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', overview: 'Overview-week-ipadV.dc.html', goals: 'Goals-list-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
       ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, cols: 5, cw: 188, colGap: 44, rowGap: 40, capGap: 14, capSize: 17, rad: 14, headLeft: 44, plate: 14, recipes: 'Recipes.dc.html', journal: 'Journal.dc.html', todo: 'Todo.dc.html', overview: 'Overview.dc.html', goals: 'Goals.dc.html', signIn: 'SignIn.dc.html' }
     };
-    const s = S[this.props.size] || S.ipadH;
+    // proposed 24 December 2026 (Proposed changes, row 9), not approved: on the iPhone two notebooks in a row (two, two, then one centred),
+    // covers 112 wide, 40 apart across and 24 between the rows. Only the proposal's After board sets shelf="two"; without it the iPhone keeps three then two.
+    const s = this.props.size === 'phone' && this.props.shelf === 'two'
+      ? { ...S.phone, cols: 2, cw: 112, colGap: 40, rowGap: 24 }
+      : (S[this.props.size] || S.ipadH);
     // the app's theme tokens (src/index.css): the desk, the heading, the captions and the settings menu flip; the covers keep their colours
     const T = {
-      light: { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', slot: '#B9B3A8', popShadow: '0 10px 34px rgba(30,25,15,0.22)', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' },
-      dark: { desk: '#1E1C19', ink: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', slot: '#5A554D', popShadow: '0 14px 40px rgba(0,0,0,0.4)', coverShadow: '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)' }
+      light: { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', slot: '#B9B3A8', popShadow: '0 10px 34px rgba(30,25,15,0.22)', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)', potShadow: 'drop-shadow(0 2px 2px rgba(30,25,15,0.14)) drop-shadow(0 14px 18px rgba(30,25,15,0.2))' },
+      dark: { desk: '#1E1C19', ink: '#EFE9DC', muted: '#B6AE9F', chip: '#2C2925', slot: '#5A554D', popShadow: '0 14px 40px rgba(0,0,0,0.4)', coverShadow: '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)', potShadow: 'drop-shadow(0 2px 3px rgba(0,0,0,0.3)) drop-shadow(0 16px 22px rgba(0,0,0,0.38))' }
     };
     const t = T[this.props.theme ?? 'dark'] || T.dark;
     const portrait = s.W < s.H;
@@ -180,6 +222,8 @@ class Component extends DCLogic {
       hideOv: this.props.hide === 'overview' ? 'visibility: hidden;' : '',
       hideGoals: this.props.hide === 'goals' ? 'visibility: hidden;' : '',
       hideRecipes: this.props.hide === 'recipes' ? 'visibility: hidden;' : '',
+      // Recipes is the pot (approved and built 24 December 2026). Proposal boards can still ask for cover="book" (the cookbook it replaced) or cover="picture" (set aside).
+      recipePicture: this.props.cover === 'picture', recipeDrawn: this.props.cover === 'book', recipePot: this.props.cover !== 'picture' && this.props.cover !== 'book', recipeNoBook: this.props.cover !== 'picture' && this.props.cover !== 'book' ? 'display: none;' : '',
       menuOpen: this.state.menu, menuOpenStr: this.state.menu ? 'true' : 'false',
       toggleMenu: () => this.setState({ menu: !this.state.menu })
     };

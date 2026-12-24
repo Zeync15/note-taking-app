@@ -1337,6 +1337,46 @@
       "w": 1180,
       "x": 2520,
       "y": 33108
+    },
+    "P-pot-open.dc.html": {
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 18,
+      "x": 1382,
+      "y": 24444,
+      "w": 1180,
+      "h": 820,
+      "title": "Approved: iPad sideways, Recipes opens by taking the lid off the pot"
+    },
+    "Recipes-open-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Opening and closing recipes",
+      "w": 402,
+      "x": 3974,
+      "y": 30814
+    },
+    "Recipes-open-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Opening and closing recipes",
+      "w": 820,
+      "x": 1800,
+      "y": 31808
+    },
+    "RecipesOpen.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Opening and closing recipes",
+      "w": 1180,
+      "x": 3780,
+      "y": 33108
     }
   },
   "createdOnFiles": {
@@ -1404,7 +1444,8 @@
     "ptRecipesType",
     "ptRecipesPhoto",
     "secRecipes",
-    "recipesNote"
+    "recipesNote",
+    "recipesOpening"
   ],
   "notes": {
     "daily": {
@@ -1735,7 +1776,16 @@
       "w": 520,
       "x": 3374,
       "y": 30814,
-      "text": "Recipes (approved and built 24 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and three lists: Ingredients, Instructions (they number themselves) and Tweak next time. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nIt opens and closes as Long term goals does, with its own cover (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
+      "text": "Recipes (approved and built 24 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and three lists: Ingredients, Instructions (they number themselves) and Tweak next time. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nOn the Library it is a red pot, not a book. It opens and closes its own way, drawn on the opening boards in this section: the pot’s lid comes off and this screen comes out of it (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
+    },
+    "recipesOpening": {
+      "fill": "teal",
+      "page": "design",
+      "size": 24,
+      "w": 520,
+      "x": 4456,
+      "y": 30814,
+      "text": "Opening and closing recipes (approved and built 24 December 2026). Recipes is a pot on the shelf, not a book, so it opens its own way. 1640 ms at every size. Tap the pot on the Library: it lifts off the shelf and flies to the middle of the screen, growing to 150% (0–450 ms), while the Library darkens where it is, at its own size. Its lid lifts and swings off to the right, tilting 22°, and stays there (510–900 ms); the steam fades (510–700 ms) and the pot’s dark mouth shows. Then the recipes screen comes out of the open pot (760–1640 ms): it starts as the pot’s mouth and grows to the whole screen on the page-turn curve, cubic-bezier(0.35, 0.1, 0.2, 1), its top and sides first and its bottom edge from 900 ms, so the pot stays in view under it for a moment. The pot and its lid are only ever moved, turned and scaled as whole pieces. The X plays it exactly backwards. With Reduce Motion on it is a short fade. In Play, click a board to play the opening, and again for the closing; its frame tweak sets the moment shown."
     }
   },
   "order": [
@@ -1874,7 +1924,11 @@
     "Recipes-recipe-ipadV.dc.html",
     "Recipes.dc.html",
     "Recipes-recipe-ipadH.dc.html",
-    "Recipes-picker-ipadH.dc.html"
+    "Recipes-picker-ipadH.dc.html",
+    "P-pot-open.dc.html",
+    "Recipes-open-phone.dc.html",
+    "Recipes-open-ipadV.dc.html",
+    "RecipesOpen.dc.html"
   ],
   "pages": [
     {

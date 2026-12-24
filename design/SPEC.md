@@ -21,7 +21,7 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 | Overview: Week, Month, Quarter, Year | Its own notebook on the Library (the colour pie), or the overview button in the journal's band | Overview (`Overview*`) |
 | Weekly To Do: Week, Month, Quarter, Year | Tap the sticky-note pad | To Do (`Todo*`) |
 | Long term goals: the goals, one goal | Its own notebook on the Library (the trail cover) | Long term goals (`Goals*`) |
-| Recipes: the list, one recipe, choosing a photo | Its own notebook on the Library (the red cookbook) | Recipes (canvas, Proposed changes, rows 7 to 7d) |
+| Recipes: the list, one recipe, choosing a photo | Its own notebook on the Library (a red cooking pot) | Recipes (canvas, Proposed changes, rows 7 to 7d) |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
 
 No screen has a back control (decided 16 November 2026): the system's own back, an edge swipe on the iPad and iPhone or the browser's back on a desktop, returns to where a screen was opened from. Going back from the journal therefore no longer plays the closing animation. Only one screen shows at a time, full screen.
@@ -53,7 +53,7 @@ Typography is Instrument Sans (Google Fonts) for all UI text. Caveat appears onl
 
 ## 4. Library
 
-**Changed on 24 December 2026:** Recipes is a fifth notebook, so the shelf is one row of five sideways and three then two, centred, upright and on the iPhone; its cover is a tomato-red cookbook with a plate between a fork and a knife, and it opens as Long term goals does (section 7c). The rest of this paragraph describes the shelf of four it replaced.
+**Changed on 24 December 2026:** Recipes is a fifth notebook, so the shelf is one row of five sideways and three then two, centred, upright and on the iPhone; it stands on the shelf as a tomato-red cooking pot, not a book, and opens by its lid coming off to the right and its screen coming out of the pot (`LAYOUTS.md`, Recipes). The rest of this paragraph describes the shelf of four it replaced.
 
 **Changed on 16 November 2026 (canvas board `Main` and its size wrappers):** the shelf is a grid made for four notebooks: one row of four sideways, two by two upright. Each item has only its name underneath, in bold, lowercase and centred. The pad and the pie sit centred up and down against the journal cover beside them. The four items are the Daily journal, the Weekly To Do, Overview and Long term goals. `LAYOUTS.md` has the sizes.
 
@@ -315,6 +315,8 @@ The page-flip library sets its own display, width and height on every `.page`, s
 | `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
 
 ## 13. Change log
+
+24 Dec 2026: on the Library, Recipes is a cooking pot, not a book, and opens by its lid coming off to the right and its screen coming out of the pot (`LAYOUTS.md`, Library and Recipes).
 
 24 Dec 2026: Recipes, a fifth notebook (section 7c): the shelf holds five, a `recipes` table, and photos chosen from Unsplash through the `unsplash` Edge Function.
 

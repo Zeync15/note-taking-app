@@ -28,7 +28,7 @@ Every tap target is at least 44 × 44 at every size.
 
 ## Library
 
-Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The five notebooks sit on a shelf, each with only its name underneath: bold, lowercase, centred. Covers are 3:4; the To Do pad and the Overview pie are squares centred up and down in that space, so their middles line up with the journal cover's.
+Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The five notebooks sit on a shelf, each with only its name underneath: bold, lowercase, centred. Covers are 3:4; the To Do pad, the Overview pie and the Recipes pot are squares centred up and down in that space, so their middles line up with the journal cover's.
 
 | Size | Layout |
 |---|---|
@@ -36,7 +36,7 @@ Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The fi
 | iPad upright | Three, then two centred under them. Covers 200 wide, 56 apart across and between the rows, centred vertically with 80 kept below. |
 | iPad sideways | One row of five, covers 188 wide, 44 apart, centred vertically with 80 kept below. |
 
-The five notebooks, in order: daily journal, weekly to do, overview, long term goals and recipes (the fifth since 24 December 2026; with four the shelf was one row sideways, 236 wide, and two by two upright, 260 wide on the iPad and 160 on the iPhone). Recipes is a cookbook in tomato red (`#B8402E`) with a darker spine: a cream plate with a sprig on it between a fork and a knife. A narrower window shrinks the covers; they never grow past these widths.
+The five notebooks, in order: daily journal, weekly to do, overview, long term goals and recipes (the fifth since 24 December 2026; with four the shelf was one row sideways, 236 wide, and two by two upright, 260 wide on the iPad and 160 on the iPhone). Recipes is not a book (decided 24 December 2026; canvas Proposed changes, row 10; it was a tomato-red cookbook for a day): it is a cooking pot in tomato red (`#B8402E`) standing on the shelf by itself, with a lid and its knob, a handle each side, three wisps of steam in the journal's gold (`#C9A85A`) and a green sprig of two leaves on its front. It has no cover behind it and casts its own soft shadow, which follows its outline. A narrower window shrinks the covers; they never grow past these widths.
 
 **The demo build only** (decided 4 December 2026; canvas Proposed changes, row 4). A label sits centred in the 80 kept clear under the shelf, its bottom 20 above the home bar: a pill in the menu colour (radius 22, padding 8 16 8 8) holding a bordered DEMO tag (12, bold) and "Sample notebooks. What you add stays in this browser." (14, muted). At most 520 wide, and 48 narrower than the screen, so on the iPhone it wraps to two lines. It takes no taps. The real app never shows it.
 
@@ -156,7 +156,7 @@ Done items are the same size as open ones at every size.
 
 Path `/recipes` for the list, `/recipes/<recipe id>` for one recipe. Decided and built 24 December 2026 (canvas, Proposed changes, rows 7 to 7d), in place of the owner's Notion Recipe Book. There is no title bar and no back button. Every size shows the list or one recipe, never both. Nothing sits on paper: cards and the recipe are on the desk and take the light or dark chrome.
 
-**Opening and closing** are Long term goals' (above), with the Recipes cover: 1640 ms, the cover flying to the middle and its rectangle growing into the screen. The X on the list plays it backwards; the X on a recipe goes back to the list with no animation.
+**Opening and closing** (decided and built 24 December 2026; canvas boards "Opening and closing recipes"; `usePotMove` in `src/lib/shelfMove.tsx`). 1640 ms at every size, like the Overview and Long term goals. 0–450 ms: the pot lifts off the shelf and flies to the middle of the screen, growing to 150%, while the Library darkens where it is. 510–900 ms: its lid lifts and swings off to the right, tilting 22°, and stays there; the steam fades (510–700 ms) and the pot's dark mouth shows. 760–1640 ms: the recipes screen comes out of the open pot, starting as the pot's mouth and growing to the whole screen on the page-turn curve, its top and sides first and its bottom edge from 900 ms, so the pot stays in view under it for a moment; the screen fades in over the first 180 ms. The pot and its lid are only ever moved, turned and scaled as whole pieces. The X on the list plays it backwards; the X on a recipe goes back to the list with no animation. With Reduce Motion on it is a short fade.
 
 **The list.** A top row 44 tall: the tabs All, To try, Tried and Perfected (44 tall, 15; the chosen one on a pill in the menu colour), and a plain X at the right that closes to the Library. Then a gallery of cards, the newest first, that scrolls. Then the "New recipe" box with a red + (44), as on the goals list: type a name, press Return, and the recipe opens with the cursor on its first ingredient.
 

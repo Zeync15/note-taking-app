@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iPad sideways: Opening and closing recipes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B4C9B}a:hover{color:#1E3A7A}
+</style>
+</helmet>
+<!-- Approved and built 24 December 2026 (Proposed changes, row 10a; usePotMove in src/lib/shelfMove.tsx): opening Recipes, 1640 ms at every size.
+     1 · 0–450 ms: the pot lifts off the shelf and flies to the middle of the screen, growing to 150%, while the Library darkens where it is.
+     2 · 510–900 ms: the lid lifts and swings off to the right, tilting 22°, and stays there; the steam fades (510–700 ms).
+     3 · 760–1640 ms: the recipes screen comes out of the open pot. It starts as the pot's mouth and grows to the whole screen:
+         its top and sides first, its bottom edge from 900 ms, so the pot stays in view under it for a moment.
+     The pot and its lid are only ever moved, turned and scaled as whole pieces. Closing is exactly the opening played backwards.
+     Click the board to play it; the `frame` tweak sets the moment shown. -->
+<div ref="{{rootRef}}" style="position: relative; overflow: hidden; background: {{desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; {{rootSize}}">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Main" theme="{{theme}}" size="{{size}}" hide="{{hideKey}}" hint-size="100%,100%"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: #000000; {{dimStyle}}"></div>
+
+  <!-- the pot in flight, drawn at its shelf size: the pot, its steam and its lid are three layers of the same square -->
+  <sc-if value="{{showPot}}" hint-placeholder-val="{{true}}">
+    <div aria-hidden="true" style="position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; {{potStyle}}">
+      <svg viewBox="0 0 200 200" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; filter: {{potShadow}}">
+        <g transform="translate(0 8)">
+          <rect x="8" y="108" width="34" height="16" rx="8" fill="#8E2E20"></rect>
+          <rect x="158" y="108" width="34" height="16" rx="8" fill="#8E2E20"></rect>
+          <!-- the mouth, seen once the lid is off: the far rim and the dark inside -->
+          <ellipse cx="100" cy="91" rx="72" ry="8" fill="#8E2E20"></ellipse>
+          <ellipse cx="100" cy="91" rx="66" ry="5.5" fill="#4A160F"></ellipse>
+          <path d="M32 96H168V146C168 164 154 176 136 176H64C46 176 32 164 32 146Z" fill="#B8402E"></path>
+          <path d="M39 160C44 170 53 176 64 176H136C147 176 156 170 161 160Z" fill="rgba(0,0,0,0.16)"></path>
+          <path d="M46 110V144C46 152 49 158 54 162" fill="none" stroke="#D2634E" stroke-width="6" stroke-linecap="round"></path>
+          <rect x="26" y="88" width="148" height="11" rx="5.5" fill="#8E2E20"></rect>
+          <g transform="translate(100 134) scale(1.6) translate(-59 -68.5)">
+            <path d="M57 77c-10-2-13-10-11-17 8 1 13 8 11 17z" fill="#8FC456"></path>
+            <path d="M58 77c0-9 6-15 14-14 0 8-6 14-14 14z" fill="#B9DD7A"></path>
+          </g>
+        </g>
+      </svg>
+      <svg viewBox="0 0 200 200" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; {{steamStyle}}">
+        <g transform="translate(0 8)" fill="none" stroke="#C9A85A" stroke-width="5" stroke-linecap="round">
+          <path d="M76 44c-7-6 7-11 0-17s7-11 0-17"></path>
+          <path d="M100 44c-7-7 7-12 0-19s7-12 0-19"></path>
+          <path d="M124 44c-7-6 7-11 0-17s7-11 0-17"></path>
+        </g>
+      </svg>
+      <svg viewBox="0 0 200 200" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 42%; {{lidStyle}}">
+        <g transform="translate(0 8)">
+          <rect x="88" y="52" width="24" height="14" rx="6" fill="#8E2E20"></rect>
+          <path d="M30 92C30 72 60 62 100 62S170 72 170 92Z" fill="#C9503C"></path>
+          <path d="M54 80C62 73 76 69 92 68" fill="none" stroke="#E07B66" stroke-width="4" stroke-linecap="round"></path>
+          <rect x="26" y="88" width="148" height="6" rx="3" fill="#8E2E20"></rect>
+        </g>
+      </svg>
+    </div>
+  </sc-if>
+
+  <!-- the shadow of the recipes screen's edge as it grows out of the pot (a clip would cut it off) -->
+  <sc-if value="{{showShadow}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="position: absolute; pointer-events: none; box-shadow: {{shadow}}; {{shadowStyle}}"></div>
+  </sc-if>
+
+  <!-- the recipes screen, seen through the rectangle that grows out of the pot's mouth -->
+  <sc-if value="{{showScreen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; {{clipStyle}}">
+      <div style="position: absolute; left: 0; top: 0; transform-origin: 0 0; {{rootSize}} {{screenStyle}}">
+        <dc-import name="Recipes" theme="{{theme}}" size="{{size}}" view="list" hint-size="100%,100%"></dc-import>
+      </div>
+    </div>
+  </sc-if>
+
+  <button type="button" aria-label="{{playLabel}}" onClick="{{play}}" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: transparent; cursor: pointer"></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"frame":{"editor":"range","min":0,"max":1,"step":0.01,"default":0.5},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // t: how far through the opening (0 the Library, 1 the recipes), null = the frame tweak; at: the pot's square on the shelf
+    this.state = { t: null, at: null };
+    this._el = null;
+    this.rootRef = (el) => { this._el = el; };
+  }
+  componentDidMount() { this._m = setTimeout(() => this.measure(0), 120); }
+  componentDidUpdate(prev) {
+    if (prev.size !== this.props.size) { clearTimeout(this._m); this._m = setTimeout(() => this.measure(0), 120); }
+  }
+  componentWillUnmount() { clearTimeout(this._m); cancelAnimationFrame(this._raf); }
+  measure(tries) {
+    const el = this._el;
+    const hit = el && el.querySelector('[aria-label="Open Recipes"] svg');
+    if (!hit) { if (tries < 20) this._m = setTimeout(() => this.measure(tries + 1), 150); return; }
+    const r = el.getBoundingClientRect(), h = hit.getBoundingClientRect();
+    const k = this.dims().W / (r.width || 1);
+    this.setState({ at: { x: (h.left - r.left) * k, y: (h.top - r.top) * k, w: h.width * k } });
+  }
+  dims() {
+    const size = ['phone', 'ipadV', 'ipadH'].indexOf(this.props.size) >= 0 ? this.props.size : 'ipadH';
+    return { size, W: { phone: 402, ipadV: 820, ipadH: 1180 }[size], H: { phone: 874, ipadV: 1180, ipadH: 820 }[size] };
+  }
+  bez(x1, y1, x2, y2, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const cx = (u) => 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u;
+    const cy = (u) => 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u;
+    let lo = 0, hi = 1, u = x;
+    for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; if (cx(u) < x) lo = u; else hi = u; }
+    return cy(u);
+  }
+  renderVals() {
+    const { size, W, H } = this.dims();
+    const theme = this.props.theme === 'light' ? 'light' : 'dark';
+    // until the board has measured itself: the pot's square on each shelf
+    const GUESS = { phone: { x: 213.6, y: 482.4, w: 104.8 }, ipadV: { x: 441, y: 653.7, w: 194 }, ipadH: { x: 962.8, y: 300.7, w: 182.4 } };
+    const at = this.state.at || GUESS[size];
+    const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.5)));
+    const total = 1640;
+    const ms = t * total;
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const move = (x) => this.bez(0.2, 0.8, 0.2, 1, x);
+    const turn = (x) => this.bez(0.35, 0.1, 0.2, 1, x);
+    const soft = (x) => this.bez(0.4, 0, 0.6, 1, x);
+
+    // 1 · 0–450 ms: off the shelf to the middle of the screen at 150%, one move and one even scale
+    const S = 1.5;
+    const P = at.w * S;
+    const lx = W / 2 - P / 2, ly = H / 2 - P / 2;
+    const f = move(ms / 450);
+    const px = lerp(at.x, lx, f), py = lerp(at.y, ly, f), sc = lerp(1, S, f);
+
+    // 2 · 510–900 ms: the lid lifts and swings off to the right, tilting; the steam fades
+    const k = soft((ms - 510) / 390);
+    const lidX = 66 * k, lidY = -(10 * k + 16 * Math.sin(Math.PI * k)), lidR = 22 * k;
+    const steamOp = 1 - soft((ms - 510) / 190);
+
+    // 3 · 760–1640 ms: the recipes screen grows out of the pot's mouth; its bottom edge follows from 900 ms
+    const u = P / 200;
+    const m = { x: lx + 34 * u, y: ly + 94 * u, w: 132 * u, h: 10 * u };
+    const e = turn((ms - 760) / 880), eb = turn((ms - 900) / 740);
+    const wl = lerp(m.x, 0, e), wr = lerp(m.x + m.w, W, e), wt = lerp(m.y, 0, e), wb = lerp(m.y + m.h, H, eb);
+    const ww = wr - wl, wh = wb - wt;
+    const rad = 16 * (1 - e);
+    const seen = soft((ms - 760) / 180);
+    // the recipes screen scaled evenly to fill the rectangle, centred on it, reaching its own size at the end
+    const gs = Math.max(ww / W, wh / H);
+    const gx = wl + ww / 2 - (W * gs) / 2, gy = wt + wh / 2 - (H * gs) / 2;
+    const out = ms > 760;
+    const shOp = seen * (1 - soft((ms - 1000) / 500));
+
+    const play = () => {
+      if (this._raf) return;
+      const from = this.state.t !== null ? this.state.t : t;
+      const to = from >= 0.5 ? 0 : 1;
+      const start = performance.now(), dur = total * Math.abs(to - from) || total;
+      const tick = (now) => {
+        const q = Math.min(1, (now - start) / dur);
+        this.setState({ t: from + (to - from) * q });
+        this._raf = q < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      this._raf = requestAnimationFrame(tick);
+    };
+
+    return {
+      theme, size, rootRef: this.rootRef, play,
+      hideKey: t > 0 ? 'recipes' : '',
+      desk: theme === 'light' ? '#ECE9E3' : '#1E1C19',
+      rootSize: 'width: ' + W + 'px; height: ' + H + 'px;',
+      dimStyle: 'opacity: ' + (0.35 * f).toFixed(3) + ';',
+      showPot: t > 0 && t < 1,
+      potStyle: 'width: ' + at.w.toFixed(1) + 'px; height: ' + at.w.toFixed(1) + 'px; transform: translate(' + px.toFixed(1) + 'px, ' + py.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ');',
+      potShadow: theme === 'light' ? 'drop-shadow(0 2px 2px rgba(30,25,15,0.14)) drop-shadow(0 14px 18px rgba(30,25,15,0.2))' : 'drop-shadow(0 2px 3px rgba(0,0,0,0.3)) drop-shadow(0 16px 22px rgba(0,0,0,0.38))',
+      steamStyle: 'opacity: ' + steamOp.toFixed(3) + ';',
+      lidStyle: 'transform: translate(' + lidX.toFixed(2) + '%, ' + lidY.toFixed(2) + '%) rotate(' + lidR.toFixed(2) + 'deg);',
+      showScreen: out,
+      clipStyle: 'opacity: ' + seen.toFixed(3) + '; clip-path: inset(' + wt.toFixed(1) + 'px ' + (W - wr).toFixed(1) + 'px ' + (H - wb).toFixed(1) + 'px ' + wl.toFixed(1) + 'px round ' + rad.toFixed(1) + 'px);',
+      screenStyle: 'transform: translate(' + gx.toFixed(1) + 'px, ' + gy.toFixed(1) + 'px) scale(' + gs.toFixed(4) + ');',
+      showShadow: out && shOp > 0.001,
+      shadowStyle: 'left: ' + wl.toFixed(1) + 'px; top: ' + wt.toFixed(1) + 'px; width: ' + ww.toFixed(1) + 'px; height: ' + wh.toFixed(1) + 'px; border-radius: ' + rad.toFixed(1) + 'px; opacity: ' + shOp.toFixed(3) + ';',
+      shadow: theme === 'light' ? '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)' : '0 2px 6px rgba(0,0,0,0.3), 0 26px 50px rgba(0,0,0,0.38)',
+      playLabel: t >= 0.5 ? 'Play closing recipes' : 'Play opening recipes'
+    };
+  }
+}
+</script>
+</body>
+</html>

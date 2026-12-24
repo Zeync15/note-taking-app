@@ -14,7 +14,7 @@ export default function Library() {
 
   // Remember where the notebook sits so its screen can grow it from here (and shrink it back).
   const open = (e: MouseEvent<HTMLButtonElement>, which: Notebook, to: string) => {
-    const el = e.currentTarget.querySelector({ journal: '.cover', pad: '.pn.top', overview: '.pie', goals: '.goals-cover', recipes: '.recipes-cover' }[which]);
+    const el = e.currentTarget.querySelector({ journal: '.cover', pad: '.pn.top', overview: '.pie', goals: '.goals-cover', recipes: '.pot' }[which]);
     shelfRects[which] = el?.getBoundingClientRect();
     go(to, { animate: true });
   };
