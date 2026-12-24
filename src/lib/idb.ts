@@ -1,7 +1,9 @@
 // Minimal promise wrapper over IndexedDB for local mode: one object store per table.
 
 const DB_NAME = 'zeyen-notebook';
-const STORES = ['habits', 'journal_days', 'user_settings', 'goal_topics', 'notes', 'note_items'] as const;
+const STORES = ['habits', 'journal_days', 'user_settings', 'goal_topics', 'notes', 'note_items', 'recipes'] as const;
+// Raised whenever a store is added: opening at a higher version runs onupgradeneeded, which makes the missing ones.
+const DB_VERSION = 2;
 export type StoreName = (typeof STORES)[number];
 
 let dbp: Promise<IDBDatabase> | null = null;
@@ -9,7 +11,7 @@ let dbp: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
   if (!dbp) {
     dbp = new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const d = req.result;
         for (const s of STORES) {

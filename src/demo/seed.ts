@@ -9,7 +9,7 @@ import { addDays, DAY0, startOfToday, ymd } from '@/lib/dates';
 import { shortLabel } from '@/lib/stores';
 import { uuid } from '@/lib/uuid';
 import { period } from '@/pages/planner/periods';
-import type { GoalKind, Habit, JournalDay, Mood, Note, NoteItem, PlanHorizon } from '@/lib/types';
+import type { GoalKind, Habit, JournalDay, Mood, Note, NoteItem, PlanHorizon, Recipe } from '@/lib/types';
 
 const SEEDED = 'zeyen-demo-seeded';
 
@@ -26,6 +26,24 @@ const TODO: [PlanHorizon, number, string[]][] = [
 const GOALS: { title: string; kind: GoalKind; items: string[] }[] = [
   { title: 'Run a half marathon', kind: 'steps', items: ['x Run 5 km without stopping', 'x Run 10 km', 'Run 15 km', 'Sign up for a race', 'Finish 21 km'] },
   { title: 'Learn Japanese', kind: 'list', items: ['x Hiragana', 'x Katakana', '100 kanji', 'Order dinner in Japanese', 'Watch a film without subtitles'] },
+];
+
+/** Sample recipes, the newest first. No photos: the demo has no Supabase, so it has no photo search. */
+const RECIPES: Pick<Recipe, 'name' | 'status' | 'rating' | 'portion' | 'cuisine' | 'ingredients' | 'steps' | 'tweaks'>[] = [
+  {
+    name: 'Whiskey Sour', status: 'tried', rating: 4, portion: '1 glass', cuisine: 'cocktail',
+    ingredients: ['60ml whiskey', '25ml lemon juice', '25ml simple syrup'],
+    steps: ['Add whiskey, lemon juice and simple syrup to a cocktail shaker', 'Fill the shaker with ice', 'Shake hard for 30 seconds', 'Strain into a rocks glass over fresh ice', 'Garnish with a lemon wheel'],
+    tweaks: ['A little sweet: try 20ml syrup'],
+  },
+  {
+    name: 'Carbonara', status: 'perfect', rating: 5, portion: 'Serves 2', cuisine: 'Italian',
+    ingredients: ['200g spaghetti', '100g guanciale, in strips', '2 eggs and 2 extra yolks', '50g pecorino, finely grated', 'Black pepper'],
+    steps: ['Boil the spaghetti in well-salted water', 'Fry the guanciale over a low heat until crisp, then take the pan off the heat', 'Whisk the eggs, yolks, pecorino and plenty of pepper', 'Toss the drained pasta in the pan, then stir in the egg mix off the heat', 'Loosen with pasta water until glossy'],
+    tweaks: ['Off the heat means off: the eggs scramble fast'],
+  },
+  { name: 'Banana Bread', status: 'try', rating: 0, portion: '1 loaf', cuisine: 'baking', ingredients: ['3 ripe bananas', '250g plain flour', '100g butter, melted', '150g sugar', '2 eggs', '1 tsp baking soda'], steps: [], tweaks: [] },
+  { name: 'Bolognese', status: 'tried', rating: 4, portion: 'Serves 4', cuisine: 'Italian', ingredients: [], steps: [], tweaks: [] },
 ];
 
 const DAYS_BACK = 42;
@@ -63,6 +81,8 @@ export async function seedOnce() {
     idb.put('goal_topics', ...topics),
     idb.put('notes', ...notes.map((n) => ({ ...n, updated_at: at }))),
     idb.put('note_items', ...items.map((it) => ({ ...it, updated_at: at }))),
+    // a few minutes apart, so the list keeps this order (the newest first)
+    idb.put('recipes', ...RECIPES.map((r, i): Recipe => ({ ...r, id: uuid(), photo: null, created_at: new Date(now.getTime() - i * 300000).toISOString(), updated_at: at }))),
   ]);
   localStorage.setItem(SEEDED, at);
 }

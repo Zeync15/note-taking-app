@@ -89,6 +89,26 @@ export function LibraryGoals() {
   );
 }
 
+/** Recipes: a cookbook in tomato red, a plate with a sprig on it between a fork and a knife; a darker spine, like the journal's. */
+export function LibraryRecipes() {
+  return (
+    <span className="holder">
+      <span className="lib-cover-shadow" />
+      <span className="recipes-cover">
+        <svg viewBox="0 0 110 146.67" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect x="0" y="0" width="5" height="146.67" fill="rgba(0,0,0,0.2)" />
+          <circle cx="57.5" cy="73" r="30" fill="#FBF1E4" />
+          <circle cx="57.5" cy="73" r="21" fill="none" stroke="#E6D3B6" strokeWidth="1.6" />
+          <path d="M57 77c-10-2-13-10-11-17 8 1 13 8 11 17z" fill="#5F6B38" />
+          <path d="M58 77c0-9 6-15 14-14 0 8-6 14-14 14z" fill="#8C8E4F" />
+          <path d="M15 46v10a4 4 0 0 0 8 0V46M19 46v54" fill="none" stroke="#FBF1E4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M98 100V46c-5 4-7 14-6 26h6" fill="#FBF1E4" stroke="#FBF1E4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 export function LibraryPie() {
   return (
     <span className="holder">

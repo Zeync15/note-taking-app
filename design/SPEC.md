@@ -8,7 +8,7 @@ Where things sit on each screen on the owner's iPhone 17 and iPad 11, upright an
 
 ## 1. What the app is
 
-A self-use iPad app of notebooks on a Library screen: the Daily journal, the Weekly To Do, Overview and Long term goals. The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter and year; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
+A self-use iPad app of notebooks on a Library screen: the Daily journal, the Weekly To Do, Overview, Long term goals and Recipes. The **Daily journal** has one page per day, turns like a real book, and is written in with the Apple Pencil; each page also records a mood and a set of habits, which feed weekly, monthly, quarterly and yearly overviews. The **Weekly To Do** is a planner of sticky notes for the week, month, quarter and year; notes are typed lists in the style of Google Keep and Notion, and swiping peels the top note off the pad.
 
 The app is a PWA because the owner has no Mac. It must work offline enough to keep writing when the connection drops (see section 9) and must feel native on iPad Safari when launched from the home screen.
 
@@ -21,6 +21,7 @@ The app is a PWA because the owner has no Mac. It must work offline enough to ke
 | Overview: Week, Month, Quarter, Year | Its own notebook on the Library (the colour pie), or the overview button in the journal's band | Overview (`Overview*`) |
 | Weekly To Do: Week, Month, Quarter, Year | Tap the sticky-note pad | To Do (`Todo*`) |
 | Long term goals: the goals, one goal | Its own notebook on the Library (the trail cover) | Long term goals (`Goals*`) |
+| Recipes: the list, one recipe, choosing a photo | Its own notebook on the Library (the red cookbook) | Recipes (canvas, Proposed changes, rows 7 to 7d) |
 | Pickers (week calendar, month grid, quarter grid, year grid) | Note title, or the calendar tab on the Week note | To do: jump to a year |
 
 No screen has a back control (decided 16 November 2026): the system's own back, an edge swipe on the iPad and iPhone or the browser's back on a desktop, returns to where a screen was opened from. Going back from the journal therefore no longer plays the closing animation. Only one screen shows at a time, full screen.
@@ -51,6 +52,8 @@ No screen has a back control (decided 16 November 2026): the system's own back, 
 Typography is Instrument Sans (Google Fonts) for all UI text. Caveat appears only as stand-in "handwriting" in mockups; real handwriting is Pencil ink. Minimum touch target is 44 by 44 px everywhere. Support light and dark system appearance for the desk and chrome; the paper, notes and covers keep their colours in dark mode.
 
 ## 4. Library
+
+**Changed on 24 December 2026:** Recipes is a fifth notebook, so the shelf is one row of five sideways and three then two, centred, upright and on the iPhone; its cover is a tomato-red cookbook with a plate between a fork and a knife, and it opens as Long term goals does (section 7c). The rest of this paragraph describes the shelf of four it replaced.
 
 **Changed on 16 November 2026 (canvas board `Main` and its size wrappers):** the shelf is a grid made for four notebooks: one row of four sideways, two by two upright. Each item has only its name underneath, in bold, lowercase and centred. The pad and the pie sit centred up and down against the journal cover beside them. The four items are the Daily journal, the Weekly To Do, Overview and Long term goals. `LAYOUTS.md` has the sizes.
 
@@ -200,6 +203,18 @@ The goal's ⋯ menu switches between the two ("Show as steps" / "Show as a check
 
 The list of goals has a "New goal" box under it. The goal's title is edited in place in its band, which also says how far along it is and when it was started; items are added in the box pinned to the bottom of the page and edited in place. There is no back button: the system's back returns from a goal to the list, and from the list to the Library. `LAYOUTS.md` has the sizes.
 
+## 7c. Recipes
+
+**Added on 24 December 2026** (canvas, Proposed changes, rows 7 to 7d): a fifth notebook, in place of the owner's Notion Recipe Book, built to be quicker to type in.
+
+- **The list** is a gallery of cards, the newest first: each recipe's photo, name and status. Four tabs filter it: All, To try, Tried, Perfected. A box under it starts a new recipe from its name alone and opens it with the cursor on its first ingredient.
+- **A recipe** has a name, a status (to try, tried or perfected), a rating (0 to 5 stars), a portion, a cuisine, and three lists of lines: Ingredients, Instructions (numbered by themselves) and Tweak next time. Everything is edited in place and saved as it is typed; there is no edit mode.
+- **Lists** are typed a line at a time: an empty line always waits at the end, Return moves on to the next line, Return inside a line splits it, Backspace on an empty line removes it, and a pasted list becomes one line a row with its bullets and numbers dropped.
+- **Cuisine** is free text. The cuisines already used are offered under it on one line that slides sideways, the most used first, narrowed by what is typed.
+- **A photo** is chosen from Unsplash in a picker that opens searching for the recipe's name. Unsplash's rules shape it: the photo is shown straight from Unsplash and never stored, its credit ("Photo by [name] on Unsplash", both links) shows under it, Unsplash is told when a photo is chosen, and the app's key stays secret in a Supabase Edge Function that does the searching. Photos from the owner's own camera are not built.
+
+Left out on purpose: search, tags, timers and shopping lists. `LAYOUTS.md` has the sizes.
+
 ## 8. Data model (Supabase)
 
 All tables have `user_id uuid not null default auth.uid() references auth.users` and the RLS policy `using (user_id = auth.uid()) with check (user_id = auth.uid())` for select, insert, update and delete. All timestamps are `timestamptz default now()`.
@@ -266,6 +281,8 @@ create table note_items (
 );
 ```
 
+Recipes (24 December 2026) are one more table, `recipes`, with the same `user_id` column and policies: name, status ('try', 'tried', 'perfect'), rating (0 to 5), portion, cuisine, three jsonb arrays of lines (ingredients, steps, tweaks) and `photo` (null, or the Unsplash photo's id, base address, photographer, profile link and colour). See `supabase/migrations/20261224120000_recipes.sql`.
+
 Seed the five default habits for a new user on first sign-in (goals start empty). Overviews are computed on the client from `journal_days` for the visible range; if that gets slow, add a Postgres view or RPC later.
 
 ## 9. Saving and offline
@@ -298,6 +315,8 @@ The page-flip library sets its own display, width and height on every `.page`, s
 | `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
 
 ## 13. Change log
+
+24 Dec 2026: Recipes, a fifth notebook (section 7c): the shelf holds five, a `recipes` table, and photos chosen from Unsplash through the `unsplash` Edge Function.
 
 14 Nov 2026: this folder was renamed from `docs/` to `design/`. `design/LAYOUTS.md` was added to record each screen's layout on the iPhone 17 and iPad 11; the app is used on an iPhone as well as the iPad. A UI audit (`pnpm ui-audit`, results in `ui-audit/`) now checks the screens against it; see "UI audit" in the README. A copy of the design canvas was added in `design/canvas/`.
 

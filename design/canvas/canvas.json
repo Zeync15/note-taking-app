@@ -1217,6 +1217,126 @@
       "w": 1180,
       "x": 2520,
       "y": 6428
+    },
+    "Recipes-list-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, the list",
+      "w": 402,
+      "x": 0,
+      "y": 30814
+    },
+    "Recipes-recipe-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, a recipe",
+      "w": 402,
+      "x": 482,
+      "y": 30814
+    },
+    "Recipes-lower-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, the same recipe scrolled down",
+      "w": 402,
+      "x": 964,
+      "y": 30814
+    },
+    "Recipes-new-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, a recipe just named",
+      "w": 402,
+      "x": 1446,
+      "y": 30814
+    },
+    "Recipes-typing-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, typing an ingredient",
+      "w": 402,
+      "x": 1928,
+      "y": 30814
+    },
+    "Recipes-picker-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, choosing a photo",
+      "w": 402,
+      "x": 2410,
+      "y": 30814
+    },
+    "Recipes-picked-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, a recipe with its photo chosen",
+      "w": 402,
+      "x": 2892,
+      "y": 30814
+    },
+    "Recipes-list-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Recipes, the list",
+      "w": 820,
+      "x": 0,
+      "y": 31808
+    },
+    "Recipes-recipe-ipadV.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad upright: Recipes, a recipe",
+      "w": 820,
+      "x": 900,
+      "y": 31808
+    },
+    "Recipes.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Recipes, the list",
+      "w": 1180,
+      "x": 0,
+      "y": 33108
+    },
+    "Recipes-recipe-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Recipes, a recipe",
+      "w": 1180,
+      "x": 1260,
+      "y": 33108
+    },
+    "Recipes-picker-ipadH.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "iPad sideways: Recipes, choosing a photo",
+      "w": 1180,
+      "x": 2520,
+      "y": 33108
     }
   },
   "createdOnFiles": {
@@ -1272,7 +1392,19 @@
     "ptDemo",
     "pnDemo",
     "ptJournalKeys",
-    "pnJournalKeys"
+    "pnJournalKeys",
+    "ptRecipes",
+    "pnRecipes",
+    "pnRecipesList",
+    "pnRecipesOne",
+    "pnRecipesType",
+    "pnRecipesPhoto",
+    "ptRecipesList",
+    "ptRecipesOne",
+    "ptRecipesType",
+    "ptRecipesPhoto",
+    "secRecipes",
+    "recipesNote"
   ],
   "notes": {
     "daily": {
@@ -1587,6 +1719,23 @@
       "x": 964,
       "y": 4134,
       "text": "Starting the app (approved and built 3 December 2026). Every time the app starts from cold, not only the first time: iOS often closes it in the background, so most starts are cold. For the first 300 ms only the desk shows, and if your notebooks are loaded by then the Library comes straight in with no launch screen at all. Otherwise the journal’s cover fades in at the middle of the desk (300–500 ms) and breathes, 100% to 103% and a touch brighter and back every 1.6 s, until the notebooks are loaded; then it fades out as the Library fades in (250 ms). It replaces the “Opening…” text. Nothing inside a notebook ever shows a loading animation: everything loads once at the start, and each notebook already has its own opening. With Reduce Motion on the cover stays still. In Play, click a board to play a start that takes 2.6 s; its frame tweak sets the moment shown."
+    },
+    "secRecipes": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "design",
+      "text": "Recipes",
+      "w": 240,
+      "x": 0,
+      "y": 30514
+    },
+    "recipesNote": {
+      "page": "design",
+      "size": 24,
+      "w": 520,
+      "x": 3374,
+      "y": 30814,
+      "text": "Recipes (approved and built 24 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and three lists: Ingredients, Instructions (they number themselves) and Tweak next time. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nIt opens and closes as Long term goals does, with its own cover (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
     }
   },
   "order": [
@@ -1713,7 +1862,19 @@
     "Journal-ink-phone.dc.html",
     "Demo-library-phone.dc.html",
     "Demo-library-ipadV.dc.html",
-    "Demo-library-ipadH.dc.html"
+    "Demo-library-ipadH.dc.html",
+    "Recipes-list-phone.dc.html",
+    "Recipes-recipe-phone.dc.html",
+    "Recipes-lower-phone.dc.html",
+    "Recipes-new-phone.dc.html",
+    "Recipes-typing-phone.dc.html",
+    "Recipes-picker-phone.dc.html",
+    "Recipes-picked-phone.dc.html",
+    "Recipes-list-ipadV.dc.html",
+    "Recipes-recipe-ipadV.dc.html",
+    "Recipes.dc.html",
+    "Recipes-recipe-ipadH.dc.html",
+    "Recipes-picker-ipadH.dc.html"
   ],
   "pages": [
     {

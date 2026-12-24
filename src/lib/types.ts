@@ -71,3 +71,42 @@ export interface NoteItem {
   sort: number;
   updated_at?: string;
 }
+
+/** Where a recipe stands, as in the Notion book: to try, tried, perfected. */
+export type RecipeStatus = 'try' | 'tried' | 'perfect';
+
+/**
+ * A recipe's photo, chosen from Unsplash. Only where it is and who to credit is kept: Unsplash's rules
+ * have the app show the photo straight from Unsplash (`raw` is its base address, sized when shown).
+ */
+export interface RecipePhoto {
+  id: string;
+  raw: string;
+  by: string;
+  by_url: string;
+  color?: string;
+}
+
+/** One recipe. Its three lists are lines of text, in order. */
+export interface Recipe {
+  id: string;
+  name: string;
+  status: RecipeStatus;
+  /** 0 (not rated) to 5 stars. */
+  rating: number;
+  portion: string;
+  cuisine: string;
+  ingredients: string[];
+  steps: string[];
+  tweaks: string[];
+  photo: RecipePhoto | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+/** One photo from an Unsplash search, as the picker shows it. */
+export interface PhotoResult extends RecipePhoto {
+  alt: string;
+  /** Unsplash asks to be told when a photo is chosen; this is the address to tell. */
+  download_location: string;
+}

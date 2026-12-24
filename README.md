@@ -1,6 +1,6 @@
 # Ze Yen Notebook
 
-A personal iPad note-taking app, installed to the home screen as a PWA. Notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, a **Weekly To Do** planner of sticky notes that peel off a pad, **Overview**, the journal's moods and habits by week, month, quarter and year, and **Long term goals**, each a checklist or a path of steps. It is also used on an iPhone.
+A personal iPad note-taking app, installed to the home screen as a PWA. Notebooks sit in a Library: a **Daily journal** that turns like a paper book and takes Apple Pencil ink, a **Weekly To Do** planner of sticky notes that peel off a pad, **Overview**, the journal's moods and habits by week, month, quarter and year, **Long term goals**, each a checklist or a path of steps, and **Recipes**, a gallery of typed recipes with photos chosen from Unsplash. It is also used on an iPhone.
 
 Two folders keep the app honest. [design/](design/) says what the app should be; [ui-audit/](ui-audit/) checks whether it is.
 
@@ -35,13 +35,23 @@ Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE
 
 Every table has `user_id uuid default auth.uid()` and a `user_id = auth.uid()` RLS policy, so the anon key can safely ship in the client. The five default habits are seeded on first sign-in.
 
+### Recipe photos (Unsplash)
+
+A recipe's photo is chosen from Unsplash and shown straight from Unsplash, as their API rules require: nothing is uploaded, and the recipe keeps only the photo's address and credit. Unsplash's key has to stay secret, so the app never holds it. Searches go through one Supabase Edge Function, `supabase/functions/unsplash`, which holds the key and only answers a signed-in user. To set it up once:
+
+1. Make a free developer account at unsplash.com/developers and register an application there. Copy its **Access Key**.
+2. With the [Supabase CLI](https://supabase.com/docs/guides/cli), linked to the project: `supabase secrets set UNSPLASH_ACCESS_KEY=<the Access Key>`, then `supabase functions deploy unsplash`.
+3. Set `VITE_UNSPLASH_APP` (in `.env` and in Vercel) to the name the application is registered under. It goes on the credit links back to Unsplash, which their rules ask for.
+
+A newly registered application is in Unsplash's demo mode: 50 searches an hour, which is plenty for one person (1,000 an hour once Unsplash has reviewed it). Until the function is deployed the picker opens and says it couldn't search; everything else in Recipes works. Local mode and the demo have no Supabase, so they have no photo search and no "Add a photo".
+
 ### Deploying
 
 Vercel builds with `pnpm build` and serves `dist/`; `vercel.json` rewrites every path to the SPA. On the iPad, open the site in Safari, then Share, then Add to Home Screen.
 
 ### The demo
 
-A copy anyone can open from a link, to show the app without the owner's account. It is the same code built with `VITE_DEMO=1`, which forces local mode even if the Supabase settings are present: there is no sign-in, and what a visitor writes stays in their own browser. A DEMO label sits under the Library's shelf. The first time it opens in a browser, `src/demo/seed.ts` writes sample notebooks, every date counted from that day: To Do notes for last, this and next week and for this month, quarter and year (keyed with the planner's own `period()`), two long term goals, and a mood and habits for the last six weeks of journal days so the Overview has something to show. The journal's pages stay blank. It never seeds that browser again, so a visitor's changes are kept.
+A copy anyone can open from a link, to show the app without the owner's account. It is the same code built with `VITE_DEMO=1`, which forces local mode even if the Supabase settings are present: there is no sign-in, and what a visitor writes stays in their own browser. A DEMO label sits under the Library's shelf. The first time it opens in a browser, `src/demo/seed.ts` writes sample notebooks, every date counted from that day: To Do notes for last, this and next week and for this month, quarter and year (keyed with the planner's own `period()`), two long term goals, four recipes (no photos: the demo has no photo search), and a mood and habits for the last six weeks of journal days so the Overview has something to show. The journal's pages stay blank. It never seeds that browser again, so a visitor's changes are kept.
 
 To put it online: a second Vercel project from this repository (Add New → Project, the same repo), with the environment variable `VITE_DEMO` set to `1` and no Supabase variables. Every merge to `main` then updates the demo too. Locally: `VITE_DEMO=1 pnpm dev`.
 
@@ -52,13 +62,15 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | Path | What it holds |
 |---|---|
 | `src/lib/api.ts` | The data layer. Pages never call supabase-js; every read and write goes through here, to Supabase or to IndexedDB (`src/lib/idb.ts`) in local mode. |
-| `src/lib/stores.ts` | In-memory journal and planner stores the screens read. Changes apply at once and are saved through `src/lib/save.ts`, which debounces per day, note or item (about 1.2 s), saves anything waiting when a screen closes, and retries failed writes when the device comes back online. Whenever the app comes back on screen (or online), the stores fetch everything again and merge in what another device saved; a day, note, item or goal this device changed since the fetch began is left as it is here. |
+| `src/lib/stores.ts` | In-memory journal, planner and recipe stores the screens read. Changes apply at once and are saved through `src/lib/save.ts`, which debounces per day, note or item (about 1.2 s), saves anything waiting when a screen closes, and retries failed writes when the device comes back online. Whenever the app comes back on screen (or online), the stores fetch everything again and merge in what another device saved; a day, note, item, goal or recipe this device changed since the fetch began is left as it is here. |
 | `src/lib/scroll.ts` | The iOS-style scroll indicator every scroll area uses in place of the browser's scrollbar. |
 | `src/lib/nav.ts` | `useGo`, the only way screens move to another screen. It always replaces the current one, never stacking it. |
-| `src/lib/shelfMove.tsx` | Opening and closing the Overview (a circle growing out of the pie, or out of the journal's overview button) and Long term goals (the cover flying to the middle of the screen, then its rectangle growing into the screen with the goals screen in it; the cover is only moved and scaled, never resized). While one plays, the Library (or a still copy of the journal's screen) is drawn behind it. Closing plays the opening's timeline backwards. |
+| `src/lib/shelfMove.tsx` | Opening and closing the Overview (a circle growing out of the pie, or out of the journal's overview button) and Long term goals and Recipes (the cover flying to the middle of the screen, then its rectangle growing into the screen with the notebook's screen in it; the cover is only moved and scaled, never resized). While one plays, the Library (or a still copy of the journal's screen) is drawn behind it. Closing plays the opening's timeline backwards. |
 | `src/pages/journal/` | The book. `Journal.tsx` drives `page-flip` (StPageFlip 2.0.7, vanilla) and renders each page into it with React portals; `BookScene.tsx` is the closed book (the same size as the open page) and the opening and closing sequences; `InkCanvas.tsx` and `ink.ts` are Pencil ink with `perfect-freehand`. |
 | `src/pages/planner/` | The sticky-note planner: periods, the Keep-style checklist, peel gesture, index tabs and pickers. |
 | `src/pages/goals/` | Long term goals (`/goals`, `/goals/<id>`): the list of goals and one goal, as a checklist or a path of steps. Goals are `goal_topics` rows; their items live on the `l-<goal id>` note. |
+| `src/pages/recipes/` | Recipes (`/recipes`, `/recipes/<id>`): the gallery of cards and one recipe. A recipe is one `recipes` row; its ingredients, instructions and tweaks are arrays of lines on that row. `PhotoPicker.tsx` searches Unsplash through the `unsplash` Edge Function. |
+| `supabase/functions/unsplash/` | The Edge Function that searches Unsplash for the photo picker, so Unsplash's key never reaches the app (see "Recipe photos" above). |
 | `src/pages/overview/` | Overview (`/overview/<range>`): week, month, quarter and year, computed on the client from the daily entries. Its own notebook on the Library, also opened from the journal's overview button. The periods are the pages of a `page-flip` book, turned as the journal's are: a spread sideways, one page upright. The journal's page-turn helpers (the mirrored turn back, finishing past the middle, the plain back of a turning page) are shared in `src/lib/flip.ts`. |
 | `supabase/migrations/` | Schema and RLS. |
 | `scripts/gen-icons.mjs` | Regenerates the app icons from the cover art (`pnpm gen:icons`). |
@@ -71,6 +83,8 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 - **Days are virtual.** The book has a page for every day from 1 October 2026 to today, but a `journal_days` row is only written once something on that day changes.
 - **Ink format.** `journal_days.strokes` is an array of `{ tool: 'pen' | 'hl', color, points: [[x, y, pressure], ...] }`, with x running 0 to 2 across the page's full width and y in the same units (half the page width), so pages redraw at any size and ink never re-wraps. Bare `[[x, y, p], ...]` arrays from the spec are read as navy pen strokes.
 - **Ordering.** Checklist items use a fractional `sort`, so a reorder updates one row.
+- **Typing a recipe.** Each line of a recipe's lists is its own text box, and the next one must take the cursor inside the same key press or iOS puts the keyboard away. So a new line, and a new recipe's page, are drawn with `flushSync` before the cursor moves (`Recipes.tsx`); a new recipe's address only catches up afterwards.
+- **Recipe photos offline.** Photos load from `images.unsplash.com`; the service worker keeps a copy of each one fetched (`recipe-photos` in `vite.config.ts`), and once loaded the app fetches every recipe's photo in the background (`RecipeStore.keepPhotos`), so a photo still shows when the connection drops while the app is open. The app itself still needs a connection to start (see M6 below).
 - **Reduced motion.** With `prefers-reduced-motion`, the book opens and closes with a short fade and the peel becomes a fade.
 - **No system back.** Screens never stack (`useGo`), so the history stays one entry long and the iOS left-edge back swipe does nothing, which also avoids the blur iOS leaves at the top after a cancelled back swipe. The blur iOS 26 draws at the top of the home-screen app (its scroll edge effect) is stopped by `.top-edge`, a 6 px bar in the desk colour fixed along the top in standalone mode (`src/App.tsx`, `src/index.css`). Every screen leaves through its own X at the top right. Don't use `useNavigate` directly.
 

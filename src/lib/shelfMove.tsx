@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import Library from '@/pages/Library';
-import { LibraryGoals, LibraryPie } from '@/components/Covers';
+import { LibraryGoals, LibraryPie, LibraryRecipes } from '@/components/Covers';
 import { MOVE_EASE, shelfRects } from '@/lib/viewport';
 import { reducedMotion } from '@/lib/assets';
 
 /*
- * Opening and closing the Overview and Long term goals (design canvas, "Opening and closing the overview" and
- * "Opening and closing long term goals"). While one plays, what the notebook was opened from is drawn behind it
+ * Opening and closing the Overview, Long term goals and Recipes (design canvas, "Opening and closing the overview" and
+ * "Opening and closing long term goals"; Recipes opens as goals does). While one plays, what the notebook was opened from is drawn behind it
  * and darkens where it is, without shrinking (3 December 2026): the Library itself, or a still copy of the journal's
  * screen.
  */
@@ -141,7 +141,7 @@ function JournalStill() {
 }
 
 /** What the notebook was opened from, darkening where it is; `hide` empties the notebook's spot on the shelf. */
-function Backdrop({ from, hide, dimRef }: { from: 'library' | 'journal'; hide: 'overview' | 'goals'; dimRef: RefObject<HTMLDivElement | null> }) {
+function Backdrop({ from, hide, dimRef }: { from: 'library' | 'journal'; hide: 'overview' | 'goals' | 'recipes'; dimRef: RefObject<HTMLDivElement | null> }) {
   return (
     <>
       <div className={'shelf-back hide-' + hide} aria-hidden="true" inert>
@@ -249,7 +249,7 @@ export function usePieMove(screen: RefObject<HTMLElement | null>, from: 'library
   );
   return { layer, close, moving: !!layer };
 }
-/** Long term goals: 1640 ms at every size. The cover lands in the middle at 510 ms, then its rectangle grows to the end. */
+/** Long term goals and Recipes: 1640 ms at every size. The cover lands in the middle at 510 ms, then its rectangle grows to the end. */
 const GOALS_MS = 1640;
 const LANDED = 510;
 const GROW_MS = GOALS_MS - LANDED;
@@ -261,7 +261,7 @@ const SOFT_EASE = 'cubic-bezier(.4,0,.6,1)';
  * The goals screen's clip while the rectangle grows, sampled. The screen is scaled too, and a clip is scaled with its
  * element, so the clip is drawn in the screen's own (unscaled) terms: the rectangle divided by the scale at that moment.
  */
-function screenClip(W: number, H: number, lw: number, lh: number, fromScale: number): Keyframe[] {
+function screenClip(W: number, H: number, lw: number, lh: number, fromScale: number, radius: number): Keyframe[] {
   const out: Keyframe[] = [];
   for (let i = 0; i <= 40; i++) {
     const e = bez(0.35, 0.1, 0.2, 1, i / 40);
@@ -270,7 +270,7 @@ function screenClip(W: number, H: number, lw: number, lh: number, fromScale: num
     const h = (lh + (H - lh) * e) / k;
     const x = Math.max(0, (W - w) / 2);
     const y = Math.max(0, (H - h) / 2);
-    out.push({ offset: i / 40, clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${(14 * LIFT * (1 - e)) / k}px)` });
+    out.push({ offset: i / 40, clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${(radius * LIFT * (1 - e)) / k}px)` });
   }
   return out;
 }
@@ -283,9 +283,18 @@ function screenClip(W: number, H: number, lw: number, lh: number, fromScale: num
  * cover's picture fades out (510–910 ms) as the goals screen fades in, both scaled evenly to fill the rectangle. The
  * cover is only ever moved and scaled, never resized (resizing it every frame is what made it shake on the iPhone).
  * The X plays it exactly backwards.
+ *
+ * Recipes opens and closes the same way (24 December 2026): `which` says whose cover it is. The cover's corners are
+ * 14 round on the shelf, 10 on the iPhone's smaller covers, and the rectangle starts from the same corners.
  */
-export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boolean) {
-  const [on, setOn] = useState(() => enabled && !!shelfRects.goals && !reducedMotion());
+const COVERS = {
+  goals: { Cover: LibraryGoals, face: '.goals-cover' },
+  recipes: { Cover: LibraryRecipes, face: '.recipes-cover' },
+} as const;
+
+export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boolean, which: keyof typeof COVERS = 'goals') {
+  const { Cover, face } = COVERS[which];
+  const [on, setOn] = useState(() => enabled && !!shelfRects[which] && !reducedMotion());
   const dimRef = useRef<HTMLDivElement>(null);
   // the cover in flight (it stays where it landed, under the screen, as its shadow fades)
   const coverRef = useRef<HTMLDivElement>(null);
@@ -302,7 +311,9 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
     const lx = (W - lw) / 2;
     const ly = (H - lh) / 2;
     const fly = (k: number) => `translate(${W / 2 - (s.left + s.width / 2)}px, ${H / 2 - (s.top + s.height / 2)}px) scale(${k})`;
-    const rect = [{ clipPath: `inset(${ly}px ${lx}px ${ly}px ${lx}px round ${14 * LIFT}px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }];
+    // the cover's own corners, as the shelf draws them at this size
+    const radius = parseFloat(getComputedStyle(coverRef.current?.querySelector(face) ?? document.body).borderTopLeftRadius) || 14;
+    const rect = [{ clipPath: `inset(${ly}px ${lx}px ${ly}px ${lx}px round ${radius * LIFT}px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }];
     // the goals screen, and the cover's picture, scaled evenly to fill the rectangle (it grows from the middle, so
     // the larger of its two ratios stays the larger one and the scale runs in step with the rectangle)
     const fromScale = Math.max(lw / W, lh / H);
@@ -316,7 +327,7 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
       // off the shelf to the middle: one move and one even scale
       { el: coverRef.current, kf: [{ transform: 'none' }, { transform: fly(LIFT) }], duration: 450, easing: MOVE_EASE },
       // as it lands the rectangle takes over its picture; only its shadow stays, fading
-      { el: coverRef.current?.querySelector('.goals-cover'), kf: [{ opacity: 1 }, { opacity: 0 }], duration: LANDED, easing: 'step-end' },
+      { el: coverRef.current?.querySelector(face), kf: [{ opacity: 1 }, { opacity: 0 }], duration: LANDED, easing: 'step-end' },
       { el: coverRef.current, kf: [{ opacity: 1 }, { opacity: 0 }], delay: LANDED, duration: 600, easing: SOFT_EASE },
       // the rectangle: hidden until the cover lands, then growing to the whole screen
       { el: windowRef.current, kf: [{ opacity: 0 }, { opacity: 1 }], duration: LANDED, easing: 'step-end' },
@@ -325,7 +336,7 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
       { el: artRef.current, kf: [{ opacity: 1 }, { opacity: 0 }], delay: LANDED, duration: 400, easing: SOFT_EASE },
       // the goals screen in the same rectangle, under the picture: hidden until the cover lands, then solid, so as the
       // picture fades out nothing behind shows through
-      { el, kf: screenClip(W, H, lw, lh, fromScale), delay: LANDED, duration: GROW_MS },
+      { el, kf: screenClip(W, H, lw, lh, fromScale, radius), delay: LANDED, duration: GROW_MS },
       { el, kf: [{ transform: `scale(${fromScale})` }, { transform: 'none' }], delay: LANDED, duration: GROW_MS, easing: TURN_EASE },
       { el, kf: [{ opacity: 0 }, { opacity: 1 }], duration: LANDED, easing: 'step-end' },
     ];
@@ -336,9 +347,10 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
   };
 
   useLayoutEffect(() => {
-    if (!enabled || !shelfRects.goals) return;
+    const s = shelfRects[which];
+    if (!enabled || !s) return;
     if (reducedMotion()) return fadeIn(screen.current);
-    void run(steps(shelfRects.goals), GOALS_MS, false).then((anims) => {
+    void run(steps(s), GOALS_MS, false).then((anims) => {
       finish(anims, () => setOn(false));
       done();
     });
@@ -347,23 +359,23 @@ export function useCoverMove(screen: RefObject<HTMLElement | null>, enabled: boo
 
   /** The X: the screen shrinks back into the cover's rectangle, which becomes the cover and flies back onto the shelf. */
   const close = (then: (moved: boolean) => void) => {
-    const s = shelfRects.goals;
+    const s = shelfRects[which];
     if (!s || reducedMotion()) return then(false);
     flushSync(() => setOn(true));
     void run(steps(s), GOALS_MS, true).then(() => then(true));
   };
 
-  const s = on ? shelfRects.goals : undefined;
+  const s = on ? shelfRects[which] : undefined;
   const at = s && { left: s.left, top: s.top, width: s.width, height: s.height };
   const layer = at && (
     <>
-      <Backdrop from="library" hide="goals" dimRef={dimRef} />
+      <Backdrop from="library" hide={which} dimRef={dimRef} />
       <div className="fly-cover" ref={coverRef} aria-hidden="true" style={at}>
-        <LibraryGoals />
+        <Cover />
       </div>
       <div className="fly-window" ref={windowRef} aria-hidden="true">
         <div className="fly-art" ref={artRef} style={at}>
-          <LibraryGoals />
+          <Cover />
         </div>
       </div>
     </>

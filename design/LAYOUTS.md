@@ -22,21 +22,21 @@ Two switches in `src/lib/viewport.ts` choose the layout, both from the available
 
 Every tap target is at least 44 × 44 at every size.
 
-**No back buttons, and no system back** (decided 24 November 2026; the canvas note "No back swipe"). The app never stacks screens: every move replaces the screen on show (`useGo` in `src/lib/nav.ts`), so the history never grows past one entry and the left-edge back swipe on the iPad and iPhone does nothing, like Instagram once you reach its camera. (The blur at the top of the home-screen app on iOS 26 is a different thing, the system's Liquid Glass scroll edge effect: a 6 px bar in the desk colour, fixed along the top edge and shown only in the home-screen app, stops it on every screen. It sits above everything at the top but lets taps through, and every screen's top row starts below it; on the iPhone only the invisible tap areas of the overview's and the goals' top buttons reach under it. Added 3 December 2026, as in the financial app.) Every screen has its own way out instead, a plain X at the top right (44, no background): the journal and the To Do close to the Library; the overview closes to where it was opened from (the Library, or that day in the journal); the goals list closes to the Library; one goal on the iPhone and iPad upright goes back to the list; on the iPad sideways the X on the goal closes to the Library. On a desktop the browser's back leaves the app. Signing in with Google leaves the app and comes back, which can leave one page behind until the app is next opened.
+**No back buttons, and no system back** (decided 24 November 2026; the canvas note "No back swipe"). The app never stacks screens: every move replaces the screen on show (`useGo` in `src/lib/nav.ts`), so the history never grows past one entry and the left-edge back swipe on the iPad and iPhone does nothing, like Instagram once you reach its camera. (The blur at the top of the home-screen app on iOS 26 is a different thing, the system's Liquid Glass scroll edge effect: a 6 px bar in the desk colour, fixed along the top edge and shown only in the home-screen app, stops it on every screen. It sits above everything at the top but lets taps through, and every screen's top row starts below it; on the iPhone only the invisible tap areas of the overview's and the goals' top buttons reach under it. Added 3 December 2026, as in the financial app.) Every screen has its own way out instead, a plain X at the top right (44, no background): the journal and the To Do close to the Library; the overview closes to where it was opened from (the Library, or that day in the journal); the goals list closes to the Library; one goal on the iPhone and iPad upright goes back to the list; on the iPad sideways the X on the goal closes to the Library; the recipes list closes to the Library, and one recipe goes back to the list at every size. On a desktop the browser's back leaves the app. Signing in with Google leaves the app and comes back, which can leave one page behind until the app is next opened.
 
 **No desktop scrollbars.** A scroll area shows a thin iOS-style indicator instead: 3 wide and rounded, 3 in from its right edge, as long as the visible share of the content (at least 36), shown while scrolling and fading 0.9 s after (`src/lib/scroll.ts`). It is dark on paper and notes, and follows the light or dark chrome on the desk and in sheets.
 
 ## Library
 
-Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The notebooks sit in a grid made for four, each with only its name underneath: bold, lowercase, centred. Covers are 3:4; the To Do pad and the Overview pie are squares centred up and down in that space, so their middles line up with the journal cover's.
+Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The five notebooks sit on a shelf, each with only its name underneath: bold, lowercase, centred. Covers are 3:4; the To Do pad and the Overview pie are squares centred up and down in that space, so their middles line up with the journal cover's.
 
 | Size | Layout |
 |---|---|
-| iPhone upright | Two by two, covers 160 wide, 28 apart across and 32 down, centred vertically with 80 kept below. |
-| iPad upright | Two by two, covers 260 wide, 80 apart across and 56 down, centred vertically with 80 kept below. |
-| iPad sideways | One row of four, covers 236 wide, 52 apart, centred vertically with 80 kept below (like upright; it sat on the bottom until 16 November 2026). |
+| iPhone upright | Three, then two centred under them. Covers 108 wide, 22 apart across and 28 between the rows, centred vertically with 80 kept below. The name is 14 (17 on the iPad), 10 under its cover, on one line; the covers' corners are 10 round (14 on the iPad) and the journal's ribbon is two thirds its iPad size. |
+| iPad upright | Three, then two centred under them. Covers 200 wide, 56 apart across and between the rows, centred vertically with 80 kept below. |
+| iPad sideways | One row of five, covers 188 wide, 44 apart, centred vertically with 80 kept below. |
 
-The four notebooks fill the grid: daily journal, weekly to do, overview and long term goals. A narrower window shrinks the columns; they never grow past these widths.
+The five notebooks, in order: daily journal, weekly to do, overview, long term goals and recipes (the fifth since 24 December 2026; with four the shelf was one row sideways, 236 wide, and two by two upright, 260 wide on the iPad and 160 on the iPhone). Recipes is a cookbook in tomato red (`#B8402E`) with a darker spine: a cream plate with a sprig on it between a fork and a knife. A narrower window shrinks the covers; they never grow past these widths.
 
 **The demo build only** (decided 4 December 2026; canvas Proposed changes, row 4). A label sits centred in the 80 kept clear under the shelf, its bottom 20 above the home bar: a pill in the menu colour (radius 22, padding 8 16 8 8) holding a bordered DEMO tag (12, bold) and "Sample notebooks. What you add stays in this browser." (14, muted). At most 520 wide, and 48 narrower than the screen, so on the iPhone it wraps to two lines. It takes no taps. The real app never shows it.
 
@@ -151,3 +151,35 @@ Done items are the same size as open ones at every size.
 **The list.** Cards on the desk, cream paper, 14 rounded, at least 116 tall: the title (two lines at most), the progress line, then the trail for a path of steps or the next open items for a checklist. Under the cards, the "New goal" box with a red + button (44).
 
 **One goal.** A cream page, 8 rounded. Its band is the golden-hour sky colour: the title (editable) and ⋯ on the top row, the progress and the start month under it, and for a path of steps the trail (14 stops, a 24 × 28 flag). The items scroll under the band; each row is a drag handle, a round 22 checkbox in a 44 target, the text, and a × (44). The "Add an item" or "Add a step" box is pinned to the bottom of the page with an olive + button (44).
+
+## Recipes
+
+Path `/recipes` for the list, `/recipes/<recipe id>` for one recipe. Decided and built 24 December 2026 (canvas, Proposed changes, rows 7 to 7d), in place of the owner's Notion Recipe Book. There is no title bar and no back button. Every size shows the list or one recipe, never both. Nothing sits on paper: cards and the recipe are on the desk and take the light or dark chrome.
+
+**Opening and closing** are Long term goals' (above), with the Recipes cover: 1640 ms, the cover flying to the middle and its rectangle growing into the screen. The X on the list plays it backwards; the X on a recipe goes back to the list with no animation.
+
+**The list.** A top row 44 tall: the tabs All, To try, Tried and Perfected (44 tall, 15; the chosen one on a pill in the menu colour), and a plain X at the right that closes to the Library. Then a gallery of cards, the newest first, that scrolls. Then the "New recipe" box with a red + (44), as on the goals list: type a name, press Return, and the recipe opens with the cursor on its first ingredient.
+
+| Size | The list |
+|---|---|
+| iPhone upright | 18 either side. Cards two across, 12 apart. |
+| iPad upright | 36 either side. Cards three across, 16 apart. |
+| iPad sideways | 28 either side. Cards four across, 16 apart. |
+
+A card is 12 rounded, in the menu colour: its photo on top at 3:2, then the name (16, two lines at most) and its status pill (24 tall, 13: grey To try, green Tried, gold Perfected, each with a dot). A recipe with no photo shows a plain tinted block with a plate, fork and knife; so does one whose photo can't be loaded. With no recipes the list says "No recipes yet. Type a name below to start your first."; an empty tab says "Nothing here yet."
+
+**One recipe.** A top row with the ⋯ menu (Add a photo or Change photo, Remove photo, Delete recipe) and a plain X that goes back to the list. Under it the whole page scrolls:
+
+- **The photo**, 14 rounded, with its credit under it (12, muted): "Photo by [name] on Unsplash", both links.
+- **The name** (editable; 28 on the iPhone, 32 on the iPad upright, 30 sideways). With no photo, a dashed "Add a photo" button (44) sits under it.
+- **Four details**, each a row 44 tall with its label (15, muted; 84 wide on the iPhone, 96 on the iPad): Status (three buttons in a tinted track, at most 320 wide, the chosen one in its status colour), Rating (five stars, 44 each; a tap on the same star clears it), Portion and Cuisine (plain text, 16).
+- **The cuisine line**, under Cuisine and starting where its text does: the cuisines already used, as pills (34 tall in a 44 target, 14), always one line that slides sideways and fades out at its right end, the most used first. Typing in Cuisine narrows it to the ones that match; it goes once the cuisine is one of them. On the iPhone it runs to the screen's edge.
+- **Ingredients, Instructions and Tweak next time** (headings 20, bold). Each is a list of lines 44 tall (17 on the iPhone, 18 on the iPad; a longer line wraps), with a dot, or its number for Instructions, in a 26 gutter. An empty line always waits at the end ("Add an ingredient", "Add a step", "Add a note for next time"). Return in the last line moves to it; Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row, its bullets and numbers dropped. There is no edit mode and no Save.
+
+| Size | One recipe |
+|---|---|
+| iPhone upright | One column, 18 either side: photo (16:9), name, details, Ingredients, Instructions, Tweak next time. |
+| iPad upright | 36 either side. The photo (300 wide, 4:3) beside the name and details, 36 apart; under them Ingredients (300 wide) beside Instructions and Tweak next time, 36 apart, so the name lines up with Instructions. |
+| iPad sideways | 28 either side. Three columns 40 apart: the photo (3:2) over the name and details, 360 wide; Ingredients, 290 wide; Instructions over Tweak next time in the rest. |
+
+**Choosing a photo** (canvas row 7d). "Add a photo" or "Change photo" opens a picker already searching Unsplash for the recipe's name; typing searches again 450 ms after the last key. A tap on a photo makes it the recipe's photo and closes the picker; the scrim behind it, its X or Escape closes it with nothing chosen. Its head says "Choose a photo"; under it the search box (44), the photos (3:2, 10 rounded, 8 apart), and "Photos from Unsplash" at the bottom. On the iPhone it is a sheet from the bottom, its top 48 under the status bar, photos two across. On the iPad it is a panel in the middle of the screen: 760 × 620 sideways with photos four across, 700 × 760 upright with three. Local mode and the demo have no photo search, so they show no "Add a photo".

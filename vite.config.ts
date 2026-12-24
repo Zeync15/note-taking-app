@@ -36,6 +36,13 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'google-fonts', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },
           },
+          {
+            // Recipes' photos come straight from Unsplash. A copy of each one fetched is kept, so a recipe's photo
+            // still shows with no internet (the app fetches them all once while online: RecipeStore.keepPhotos).
+            urlPattern: /^https:\/\/images\.unsplash\.com\/.*/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'recipe-photos', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+          },
         ],
       },
     }),
