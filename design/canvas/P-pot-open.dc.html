@@ -121,7 +121,7 @@ class Component extends DCLogic {
     const { size, W, H } = this.dims();
     const theme = this.props.theme === 'light' ? 'light' : 'dark';
     // until the board has measured itself: the pot's square on each shelf
-    const GUESS = { phone: { x: 213.6, y: 482.4, w: 104.8 }, ipadV: { x: 441, y: 653.7, w: 194 }, ipadH: { x: 962.8, y: 300.7, w: 182.4 } };
+    const GUESS = { phone: { x: 146.7, y: 581.2, w: 108.6 }, ipadV: { x: 441, y: 653.7, w: 194 }, ipadH: { x: 962.8, y: 300.7, w: 182.4 } };
     const at = this.state.at || GUESS[size];
     const t = this.state.t !== null ? this.state.t : Math.max(0, Math.min(1, Number(this.props.frame ?? 0.5)));
     const total = 1640;

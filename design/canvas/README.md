@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 24 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1798106756-85a6). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
+A copy of the "Notebook App" design canvas, taken on 24 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1798109541-70dd). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. Its Proposed changes page holds proposals that are not approved yet, each as a numbered row with an orange note (see below). A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 
@@ -17,7 +17,7 @@ Each area is one component board that draws every state at every size, chosen by
 | Area | Component | Its own props | Shows by default |
 |---|---|---|---|
 | Sign in | `SignIn.dc.html` | `size` | iPad sideways |
-| Library | `Main.dc.html` | `size`; `hide` (overview, goals, recipes: that notebook's spot is empty, set by the opening boards); `cover` (book: the cookbook Recipes was before it became a pot; picture: a cover that was tried and set aside; set only by boards on the Proposed changes page); `shelf` (two: the iPhone with two notebooks in a row, a proposal that is not approved) | iPad sideways (five notebooks since 24 December 2026; Recipes a pot since the same day) |
+| Library | `Main.dc.html` | `size`; `hide` (overview, goals, recipes: that notebook's spot is empty, set by the opening boards); `cover` (book: the cookbook Recipes was before it became a pot; picture: a cover that was tried and set aside; set only by boards on the Proposed changes page); `shelf` (three: the iPhone's shelf before it went two in a row, three then two; set only by boards on the Proposed changes page) | iPad sideways (five notebooks since 24 December 2026; Recipes a pot, and the iPhone two in a row, since the same day) |
 | Starting the app | `Launch.dc.html` (mounts `Main`, fading in once loaded) | `size`, `frame` (0 to 1, how far through a start that takes 2.6 s). Click the board to play it | iPad sideways, the cover breathing |
 | Daily journal | `Journal.dc.html` | `size`, `view` (day, calendar, menu, closed, zoom, opening), `step` (strap, cover, riffle; with `opening`) | iPad sideways, a day's page |
 | Daily journal on the iPhone, typed (8 December 2026) | `P-journal-after-phone.dc.html` (the Design page's `Journal-day-phone`, `Journal-typing-phone` and `Journal-ink-phone` mount it, with `font` cedarville) | `state` (read, typing, mixed: a day written on the iPad, typed under its ink; empty); `font` (print, segoe, marck, labelle, cedarville; cedarville is the approved one). Click the paper to type | iPhone, a typed day's page |

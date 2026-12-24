@@ -33,7 +33,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </header>
 
   <div style="flex: 1; display: flex; align-items: {{shelfAlign}}; justify-content: center; padding: 0 16px {{shelfBottom}}px">
-    <!-- five notebooks (approved and built 24 December 2026): one row of five sideways; upright and on the iPhone three, then two centred under them -->
+    <!-- five notebooks (approved and built 24 December 2026): one row of five sideways; three, then two centred under them on the iPad upright; two in a row on the iPhone (two, two, then the fifth centred) -->
     <div style="width: {{shelfW}}px; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; column-gap: {{colGap}}px; row-gap: {{rowGap}}px">
 
       <a href="{{journalHref}}" aria-label="Open Daily journal" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
@@ -187,16 +187,16 @@ class Component extends DCLogic {
     this.state = { menu: false };
   }
   renderVals() {
-    // The shelf with five notebooks: one row of five sideways; three then two, centred, upright and on the iPhone.
+    // The shelf with five notebooks: one row of five sideways; three then two, centred, on the iPad upright; two in a row on the iPhone (two, two, then one centred).
     const S = {
-      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, cols: 3, cw: 108, colGap: 22, rowGap: 28, capGap: 10, capSize: 14, rad: 10, headLeft: 44, plate: 11, recipes: 'Recipes-list-phone.dc.html', journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', overview: 'Overview-week-phone.dc.html', goals: 'Goals-list-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
+      phone: { W: 402, H: 874, safeTop: 62, safeBot: 34, cols: 2, cw: 112, colGap: 40, rowGap: 24, capGap: 10, capSize: 14, rad: 10, headLeft: 44, plate: 11, recipes: 'Recipes-list-phone.dc.html', journal: 'Journal-day-phone.dc.html', todo: 'Todo-week-phone.dc.html', overview: 'Overview-week-phone.dc.html', goals: 'Goals-list-phone.dc.html', signIn: 'SignIn-phone.dc.html' },
       ipadV: { W: 820, H: 1180, safeTop: 24, safeBot: 20, cols: 3, cw: 200, colGap: 56, rowGap: 56, capGap: 14, capSize: 17, rad: 14, headLeft: 44, plate: 15, recipes: 'Recipes-list-ipadV.dc.html', journal: 'Journal-day-ipadV.dc.html', todo: 'Todo-week-ipadV.dc.html', overview: 'Overview-week-ipadV.dc.html', goals: 'Goals-list-ipadV.dc.html', signIn: 'SignIn-ipadV.dc.html' },
       ipadH: { W: 1180, H: 820, safeTop: 24, safeBot: 20, cols: 5, cw: 188, colGap: 44, rowGap: 40, capGap: 14, capSize: 17, rad: 14, headLeft: 44, plate: 14, recipes: 'Recipes.dc.html', journal: 'Journal.dc.html', todo: 'Todo.dc.html', overview: 'Overview.dc.html', goals: 'Goals.dc.html', signIn: 'SignIn.dc.html' }
     };
-    // proposed 24 December 2026 (Proposed changes, row 9), not approved: on the iPhone two notebooks in a row (two, two, then one centred),
-    // covers 112 wide, 40 apart across and 24 between the rows. Only the proposal's After board sets shelf="two"; without it the iPhone keeps three then two.
-    const s = this.props.size === 'phone' && this.props.shelf === 'two'
-      ? { ...S.phone, cols: 2, cw: 112, colGap: 40, rowGap: 24 }
+    // approved and built 24 December 2026 (Proposed changes, row 9): on the iPhone two notebooks in a row, covers 112 wide, 40 apart across and
+    // 24 between the rows. Proposal boards that show the shelf it replaced (three, then two; 108 wide, 22 apart, 28 between the rows) set shelf="three".
+    const s = this.props.size === 'phone' && this.props.shelf === 'three'
+      ? { ...S.phone, cols: 3, cw: 108, colGap: 22, rowGap: 28 }
       : (S[this.props.size] || S.ipadH);
     // the app's theme tokens (src/index.css): the desk, the heading, the captions and the settings menu flip; the covers keep their colours
     const T = {
