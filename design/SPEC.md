@@ -211,7 +211,7 @@ The list of goals has a "New goal" box under it. The goal's title is edited in p
 - **A recipe** has a name, a status (to try, tried or perfected), a rating (0 to 5 stars), a portion, a cuisine, and three lists of lines: Ingredients, Instructions (numbered by themselves) and Tweak next time. Everything is edited in place and saved as it is typed; there is no edit mode.
 - **Lists** are typed a line at a time: an empty line always waits at the end, Return moves on to the next line, Return inside a line splits it, Backspace on an empty line removes it, and a pasted list becomes one line a row with its bullets and numbers dropped.
 - **Cuisine** is free text. The cuisines already used are offered under it on one line that slides sideways, the most used first, narrowed by what is typed.
-- **A photo** is chosen from Unsplash in a picker that opens searching for the recipe's name. Unsplash's rules shape it: the photo is shown straight from Unsplash and never stored, its credit ("Photo by [name] on Unsplash", both links) shows under it, Unsplash is told when a photo is chosen, and the app's key stays secret in a Supabase Edge Function that does the searching. Photos from the owner's own camera are not built.
+- **A photo** is chosen from Unsplash in a picker that opens searching for the recipe's name. Unsplash's rules shape it: the photo is shown straight from Unsplash and never stored, its credit (the photographer's name and "Unsplash", both links, kept small) shows under it, Unsplash is told when a photo is chosen, and the app's key stays secret in a Supabase Edge Function that does the searching. Photos from the owner's own camera are not built.
 
 Left out on purpose: search, tags, timers and shopping lists. `LAYOUTS.md` has the sizes.
 
