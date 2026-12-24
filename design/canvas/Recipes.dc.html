@@ -101,15 +101,16 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <!-- the photo, the name and the four details -->
           <div style="flex: {{z.aFlex}}; min-width: 0; display: flex; flex-direction: {{z.aDir}}; align-items: flex-start; gap: {{z.aGap}}px">
             <sc-if value="{{r.hasPhoto}}" hint-placeholder-val="{{ true }}">
-              <div style="flex: 0 0 auto; width: {{z.photoW}}; display: flex; flex-direction: column; gap: 6px">
+              <div style="flex: 0 0 auto; width: {{z.photoW}}; display: flex; flex-direction: column; gap: 4px">
               <div aria-hidden="true" style="position: relative; width: 100%; aspect-ratio: {{z.photoAr}}; border-radius: 14px; overflow: hidden; background: {{r.table}}">
                 <sc-for list="{{r.shapes}}" as="s" hint-placeholder-count="0">
                   <span style="position: absolute; left: {{s.l}}%; top: {{s.t}}%; width: {{s.w}}; height: {{s.h}}; aspect-ratio: {{s.ar}}; box-sizing: border-box; border-radius: {{s.r}}; background: {{s.c}}; border: {{s.bd}}; opacity: {{s.o}}; transform: translate(-50%, -50%) rotate({{s.rot}}deg)"></span>
                 </sc-for>
               </div>
-              <!-- a photo chosen from Unsplash carries its credit (Unsplash's rule): the photographer's name and Unsplash, both links -->
+              <!-- A photo chosen from Unsplash carries its credit (Unsplash's rule), kept small (approved 24 December 2026): the
+                   photographer's name and Unsplash, both links, 10 and fainter, on their own line under the photo. -->
               <sc-if value="{{r.credit}}" hint-placeholder-val="{{ false }}">
-                <span style="font-size: 12px; line-height: 1.3; color: {{T.muted}}">Photo by [photographer] on Unsplash</span>
+                <span style="font-size: 10px; line-height: 1.2; color: {{T.muted}}; opacity: 0.8">[photographer] · Unsplash</span>
               </sc-if>
               </div>
             </sc-if>
@@ -126,11 +127,15 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 
               <div style="display: flex; align-items: center; min-height: 44px">
                 <span style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Status</span>
-                <div role="group" aria-label="Status" style="flex: 1; min-width: 0; max-width: 320px; display: flex; border-radius: 12px; background: {{T.field}}">
+                <!-- No dot, and each button as wide as its own word plus 14 either side (approved 24 December 2026; they were three equal
+                     thirds of a track up to 320 wide, each with a dot). The track is only as wide as the three need, and a word keeps
+                     its width when it is chosen (it is measured in bold). -->
+                <div role="group" aria-label="Status" style="flex: 0 0 auto; display: flex; border-radius: 12px; background: {{T.field}}">
                   <sc-for list="{{r.statuses}}" as="s" hint-placeholder-count="3">
-                    <button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="flex: 1; min-width: 0; height: 44px; padding: 4px; border: none; background: transparent; font-family: inherit; cursor: pointer; display: flex">
-                      <span style="flex: 1; border-radius: 9px; background: {{s.bg}}; color: {{s.color}}; font-size: 14px; font-weight: {{s.weight}}; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap">
-                        <span style="width: 8px; height: 8px; border-radius: 4px; background: {{s.dot}}"></span>{{s.label}}
+                    <button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="flex: 0 0 auto; height: 44px; padding: 4px; border: none; background: transparent; font-family: inherit; cursor: pointer; display: flex">
+                      <span style="padding: 0 14px; border-radius: 9px; background: {{s.bg}}; color: {{s.color}}; font-size: 14px; display: grid; align-items: center; justify-items: center; white-space: nowrap">
+                        <span style="grid-area: 1 / 1; font-weight: {{s.weight}}">{{s.label}}</span>
+                        <span aria-hidden="true" style="grid-area: 1 / 1; font-weight: 600; visibility: hidden">{{s.label}}</span>
                       </span>
                     </button>
                   </sc-for>

@@ -255,14 +255,13 @@ function RecipePage({ r, onClose }: { r: Recipe; onClose: () => void }) {
             {r.photo && (
               <div className="rc-photo">
                 <Photo r={r} size="page" className="rc-photo-img" />
-                {/* a photo from Unsplash carries its credit (Unsplash's rule): the photographer and Unsplash, both links */}
+                {/* a photo from Unsplash carries its credit (Unsplash's rule), kept small: the photographer and Unsplash, both links */}
                 <span className="rc-credit">
-                  Photo by{' '}
-                  <a href={r.photo.by_url + UNSPLASH_REF} target="_blank" rel="noreferrer">
+                  <a href={r.photo.by_url + UNSPLASH_REF} target="_blank" rel="noreferrer" aria-label={'Photo by ' + r.photo.by}>
                     {r.photo.by}
-                  </a>{' '}
-                  on{' '}
-                  <a href={'https://unsplash.com/' + UNSPLASH_REF} target="_blank" rel="noreferrer">
+                  </a>
+                  {' · '}
+                  <a href={'https://unsplash.com/' + UNSPLASH_REF} target="_blank" rel="noreferrer" aria-label="on Unsplash">
                     Unsplash
                   </a>
                 </span>
@@ -285,9 +284,10 @@ function RecipePage({ r, onClose }: { r: Recipe; onClose: () => void }) {
                 <div className="rc-seg" role="group" aria-label="Status">
                   {STATUS.map((s) => (
                     <button key={s.id} type="button" className={'st-' + s.id} aria-pressed={r.status === s.id} onClick={() => set({ status: s.id })}>
+                      {/* the word twice: as shown, and unseen in bold, so the button is the same width chosen or not */}
                       <span>
-                        <i />
-                        {s.label}
+                        <b>{s.label}</b>
+                        <b aria-hidden="true">{s.label}</b>
                       </span>
                     </button>
                   ))}

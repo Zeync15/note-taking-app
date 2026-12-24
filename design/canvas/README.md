@@ -1,6 +1,6 @@
 # Design canvas (copy)
 
-A copy of the "Notebook App" design canvas, taken on 24 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1798094899-656f). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
+A copy of the "Notebook App" design canvas, taken on 24 December 2026 from https://claude.ai/artifact/3pyWR65Fp9sbrtQiYrhYrq (version 1798100270-c99b). The live canvas stays there and is where designing happens; this folder is a snapshot of its Design and Old designs pages so the design can be read and compared from the repo. The Proposed changes page is not copied (see below).
 
 **The canvas wins.** Its Design page has a board for every screen at every size the app supports, and the code follows those boards. Its Proposed changes page holds proposals that are not approved yet, each as a numbered row with an orange note (see below). A change to what is on screen is drawn on the canvas first, then built to match. Where the canvas and anything else disagree, the canvas is right.
 

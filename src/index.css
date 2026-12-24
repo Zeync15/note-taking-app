@@ -772,7 +772,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .rc-card-body { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
 .rc-name { font-size: 16px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rc-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; background: var(--st-bg); color: var(--st-ink); font-size: 13px; font-weight: 500; }
-.rc-pill i, .rc-seg i { width: 8px; height: 8px; border-radius: 4px; background: var(--st-dot); }
+.rc-pill i { width: 8px; height: 8px; border-radius: 4px; background: var(--st-dot); }
 .rc-none { grid-column: 1 / -1; margin: 24px 8px; font-size: 16px; line-height: 1.5; color: var(--ui-muted); }
 
 /* one recipe: its ⋯ and X, then a page that scrolls as a whole */
@@ -797,13 +797,16 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .recipes.wide .rc-b { flex: 0 0 290px; }
 .rc-c { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .recipes.tall .rc-c, .recipes.wide .rc-c { flex: 1 1 0; }
-.rc-photo { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.rc-photo { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; gap: 4px; }
 .recipes.tall .rc-photo { width: 300px; }
 .rc-photo-img { aspect-ratio: 16 / 9; border-radius: 14px; }
 .recipes.tall .rc-photo-img { aspect-ratio: 4 / 3; }
 .recipes.wide .rc-photo-img { aspect-ratio: 3 / 2; }
-.rc-credit, .pp-foot { font-size: 12px; line-height: 1.3; color: var(--ui-muted); }
-.rc-credit a, .pp-foot a { color: inherit; text-decoration: underline; }
+/* the photo's credit, kept small (24 December 2026): the two names alone, 10 and fainter, on their own line under the photo */
+.rc-credit { font-size: 10px; line-height: 1.2; color: var(--ui-muted); opacity: 0.8; }
+.rc-credit a { color: inherit; text-decoration: none; }
+.pp-foot { line-height: 1.3; color: var(--ui-muted); }
+.pp-foot a { color: inherit; text-decoration: underline; }
 .rc-head { flex: 1 1 0; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .rc-title { width: 100%; height: 48px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: var(--ui-ink); font: 700 28px var(--font-sans); letter-spacing: -0.01em; outline: none; text-overflow: ellipsis; }
 .recipes.tall .rc-title { font-size: 32px; }
@@ -813,11 +816,15 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .rc-prop { display: flex; align-items: center; min-height: 44px; }
 .rc-label { flex: 0 0 84px; font-size: 15px; color: var(--ui-muted); }
 .recipes.tall .rc-label, .recipes.wide .rc-label { flex-basis: 96px; }
-.rc-seg { flex: 1; min-width: 0; max-width: 320px; display: flex; border-radius: 12px; background: var(--rc-field); }
-.rc-seg button { flex: 1; min-width: 0; height: 44px; padding: 4px; border: none; background: transparent; display: flex; cursor: pointer; }
-.rc-seg button span { flex: 1; border-radius: 9px; color: var(--ui-muted); font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
-.rc-seg button[aria-pressed='true'] span { background: var(--st-bg); color: var(--st-ink); font-weight: 600; }
-.rc-seg button[aria-pressed='false'] i { background: transparent; }
+/* Status: no dot, and each button as wide as its own word plus 14 either side (24 December 2026; they were three equal
+   thirds, each with a dot), so the track is only as wide as the three need */
+.rc-seg { flex: 0 0 auto; display: flex; border-radius: 12px; background: var(--rc-field); }
+.rc-seg button { flex: 0 0 auto; height: 44px; padding: 4px; border: none; background: transparent; display: flex; cursor: pointer; }
+.rc-seg button span { padding: 0 14px; border-radius: 9px; color: var(--ui-muted); font-size: 14px; display: grid; align-items: center; justify-items: center; white-space: nowrap; }
+.rc-seg button b { grid-area: 1 / 1; font-weight: 500; }
+.rc-seg button b[aria-hidden] { font-weight: 600; visibility: hidden; }
+.rc-seg button[aria-pressed='true'] span { background: var(--st-bg); color: var(--st-ink); }
+.rc-seg button[aria-pressed='true'] b { font-weight: 600; }
 .rc-stars { display: flex; margin-left: -10px; }
 .rc-stars button { width: 44px; height: 44px; padding: 0; border: none; background: transparent; color: var(--rc-star-off); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .rc-stars button.on { color: var(--rc-star); }
