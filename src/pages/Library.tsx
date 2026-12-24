@@ -19,7 +19,7 @@ export default function Library() {
     go(to, { animate: true });
   };
 
-  // Five notebooks: one row of five sideways; upright and on the iPhone three, then two centred under them.
+  // Five notebooks: one row of five sideways; three, then two centred under them on the iPad upright; two in a row on the iPhone.
   return (
     <section className={'view library' + (back ? ' enter from-' + back : '')} aria-label="Notebooks">
       <div className="lib-head">

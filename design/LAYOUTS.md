@@ -32,7 +32,7 @@ Path `/`. The heading "Notebooks" is top left and the ⋯ menu top right. The fi
 
 | Size | Layout |
 |---|---|
-| iPhone upright | Three, then two centred under them. Covers 108 wide, 22 apart across and 28 between the rows, centred vertically with 80 kept below. The name is 14 (17 on the iPad), 10 under its cover, on one line; the covers' corners are 10 round (14 on the iPad) and the journal's ribbon is two thirds its iPad size. |
+| iPhone upright | Two in a row: two, two, then the fifth centred under them (decided 24 December 2026; canvas Proposed changes, row 9; it was three, then two, 108 wide, for a day). Covers 112 wide, 40 apart across and 24 between the rows, centred vertically with 80 kept below. Three rows are all the iPhone 17's height holds at that width; on a shorter phone they use the 80 below, and on an iPhone SE the fifth notebook's name is cut off. The name is 14 (17 on the iPad), 10 under its cover, on one line; the covers' corners are 10 round (14 on the iPad) and the journal's ribbon is two thirds its iPad size. |
 | iPad upright | Three, then two centred under them. Covers 200 wide, 56 apart across and between the rows, centred vertically with 80 kept below. |
 | iPad sideways | One row of five, covers 188 wide, 44 apart, centred vertically with 80 kept below. |
 

@@ -178,9 +178,11 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .lib-head { padding: 28px 32px 0 44px; display: flex; align-items: center; justify-content: space-between; }
 .lib-head h1 { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
 /* Five notebooks (24 December 2026). Sideways: one row of five covers (188 wide, 44 apart).
-   Upright: three, then two centred under them (200 wide, 56 apart and between the rows on the iPad; 108 wide, 22 apart
-   and 28 between the rows on the iPhone). At every size the shelf is centred up and down, with 80 kept below. Covers
-   shrink with the window, never grow past the design; the 0.2 px keeps a rounded-up row from dropping its last cover. */
+   The iPad upright: three, then two centred under them (200 wide, 56 apart and between the rows).
+   The iPhone: two in a row, so two, two, then the fifth centred under them (112 wide, 40 apart and 24 between the rows;
+   three rows are all the iPhone's height holds at that width). At every size the shelf is centred up and down, with 80
+   kept below. Covers shrink with the window, never grow past the design; the 0.2 px keeps a rounded-up row from
+   dropping its last cover. */
 .shelf { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 16px 80px; }
 .shelf-grid { --cols: 5; --gap: clamp(16px, 3.73vw, 44px); width: min(1116px, 100%); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; column-gap: var(--gap); row-gap: 40px; }
 .shelf-grid .book { flex: 0 0 auto; width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.2px); }
@@ -188,7 +190,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
   .shelf-grid { --cols: 3; --gap: 56px; width: min(712px, 100%); row-gap: 56px; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
-  .shelf-grid { --gap: 22px; width: min(368px, 100%); row-gap: 28px; }
+  .shelf-grid { --cols: 2; --gap: 40px; width: min(264px, 100%); row-gap: 24px; }
   /* the iPhone's smaller covers: a closer, smaller name, rounder by 10 not 14, and the journal's ribbon two thirds its size */
   .shelf-grid .book { gap: 10px; }
   .shelf-grid .book .cap { font-size: 14px; line-height: 1.25; white-space: nowrap; }
