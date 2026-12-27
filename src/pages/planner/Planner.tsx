@@ -77,8 +77,14 @@ export default function Planner() {
     const bar = hz ? getComputedStyle(hz) : null;
     return [
       { el: pad, kf: [{ transform: flipTransform(shelf, from) }, { transform: 'none' }], duration: 450, easing: MOVE_EASE },
-      // fully open before the peel starts, so the peeled note isn't clipped; -40px leaves room for the stack's edges
-      { el: pad, kf: [{ clipPath: `inset(${iy}px ${ix}px)` }, { clipPath: 'inset(-40px)' }], duration: 220, easing: MOVE_EASE },
+      // fully open before the peel starts: -40px leaves room for the stack's edges, then the clip ends out past the screen,
+      // so the peeled note is never cut off as it goes
+      {
+        el: pad,
+        kf: [{ clipPath: `inset(${iy}px ${ix}px)` }, { clipPath: 'inset(-40px)', offset: 0.999 }, { clipPath: 'inset(-200vmax)' }],
+        duration: 220,
+        easing: MOVE_EASE,
+      },
       {
         el: photo,
         kf: [

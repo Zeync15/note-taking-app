@@ -179,10 +179,9 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .lib-head h1 { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
 /* Five notebooks (24 December 2026). Sideways: one row of five covers (188 wide, 44 apart).
    The iPad upright: three, then two centred under them (200 wide, 56 apart and between the rows).
-   The iPhone: two in a row, so two, two, then the fifth centred under them (112 wide, 40 apart and 24 between the rows;
-   three rows are all the iPhone's height holds at that width). At every size the shelf is centred up and down, with 80
-   kept below. Covers shrink with the window, never grow past the design; the 0.2 px keeps a rounded-up row from
-   dropping its last cover. */
+   The iPhone: two in a row, so two, two, then the fifth centred under them, as big as fits (see below). At every size the
+   shelf is centred up and down, with 80 kept below except on the iPhone. Covers shrink with the window and, except on the
+   iPhone, never grow past the design; the 0.2 px keeps a rounded-up row from dropping its last cover. */
 .shelf { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 16px 80px; }
 .shelf-grid { --cols: 5; --gap: clamp(16px, 3.73vw, 44px); width: min(1116px, 100%); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; column-gap: var(--gap); row-gap: 40px; }
 .shelf-grid .book { flex: 0 0 auto; width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.2px); }
@@ -190,15 +189,20 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
   .shelf-grid { --cols: 3; --gap: 56px; width: min(712px, 100%); row-gap: 56px; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
-  .shelf-grid { --cols: 2; --gap: 40px; width: min(264px, 100%); row-gap: 24px; }
+  /* As wide as fits between the heading's 44 px margins, or as tall as lets all three rows fit with 12 clear above and below,
+     whichever is smaller: 136 wide on the iPhone 17. 146.5 is that 24, three names (27.5 each) and two gaps of 20; a cover is
+     3:4, so three rows of them are 4 widths tall. */
+  .shelf { container-type: size; padding-bottom: 0; }
+  .library:has(.demo-pill) .shelf { padding-bottom: 80px; }
+  .shelf-grid { --cols: 2; --gap: 42px; width: calc(2 * min(50vw - 65px, (100cqh - 146.5px) / 4) + var(--gap)); row-gap: 20px; }
   /* the iPhone's smaller covers: a closer, smaller name, rounder by 10 not 14, and the journal's ribbon two thirds its size */
   .shelf-grid .book { gap: 10px; }
-  .shelf-grid .book .cap { font-size: 14px; line-height: 1.25; white-space: nowrap; }
+  .shelf-grid .book .cap { margin: 0 -8px; font-size: 14px; line-height: 1.25; white-space: nowrap; }
   .shelf-grid .lib-ribbon { top: -11px; width: 4px; height: 20px; }
   .shelf-grid, .fly-cover, .fly-window { --cover-r: 10px; }
 }
 .library.from-journal, .library.from-pad { animation: fade-in 0.2s ease both; }
-/* The demo build only: a label in the 80 kept clear under the shelf, 20 above the home bar. */
+/* The demo build only: a label in the 80 kept clear under the shelf (on the iPhone too, there), 20 above the home bar. */
 .library { position: relative; }
 .demo-pill { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); width: max-content; max-width: min(520px, calc(100% - 48px)); box-sizing: border-box; margin: 0; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 22px; background: var(--chip); box-shadow: var(--pop-shadow); color: var(--ui-muted); font-size: 14px; line-height: 1.35; pointer-events: none; }
 .demo-tag { flex: none; padding: 4px 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ui-ink) 24%, transparent); color: var(--ui-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
@@ -488,8 +492,9 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .add-box input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 10px; border: none; background: transparent; color: #1e2b4a; font: 17px var(--font-sans); }
 .add-box input::placeholder { color: #6b6656; }
 .add-btn { flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(60, 50, 20, 0.22); cursor: pointer; }
-.hz-bar { flex-shrink: 0; display: flex; padding: 4px 6px max(8px, env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--chip) 60%, var(--desk)); border-top: 1px solid var(--line); }
-.hz-tab { flex: 1; min-width: 0; height: 58px; padding: 0; border: none; background: transparent; color: var(--ui-muted); font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+/* 4 under the tabs, as above them, or 14 on an iPhone or iPad: just clear of the home bar's line, not its whole area */
+.hz-bar { flex-shrink: 0; display: flex; padding: 4px 6px clamp(4px, env(safe-area-inset-bottom, 0px), 14px); background: color-mix(in srgb, var(--chip) 60%, var(--desk)); border-top: 1px solid var(--line); }
+.hz-tab { flex: 1; min-width: 0; height: 48px; padding: 0; border: none; background: transparent; color: var(--ui-muted); font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer; }
 .hz-tab[aria-selected='true'] { color: var(--ui-ink); font-weight: 700; }
 .hz-tab .sw { width: 26px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); transition: width 0.2s, height 0.2s, transform 0.2s; }
 .hz-tab[aria-selected='true'] .sw { width: 32px; height: 22px; transform: rotate(-4deg); box-shadow: 0 2px 6px rgba(30, 25, 15, 0.3); }
@@ -509,8 +514,8 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .planner.wide .add-box { padding: 10px 16px 14px 12px; }
 .planner.wide .add-box input { height: 48px; font-size: 18px; }
 .planner.wide .add-btn { width: 48px; height: 48px; border-radius: 24px; }
-.planner.wide .hz-bar { justify-content: center; padding: 4px 24px max(18px, env(safe-area-inset-bottom, 0px)); }
-.planner.wide .hz-tab { flex: 0 1 128px; height: 64px; font-size: 13px; }
+.planner.wide .hz-bar { justify-content: center; padding: 4px 24px clamp(4px, env(safe-area-inset-bottom, 0px), 14px); }
+.planner.wide .hz-tab { flex: 0 1 128px; height: 54px; font-size: 13px; }
 .planner.wide .hz-tab .sw { width: 30px; height: 20px; }
 .planner.wide .hz-tab[aria-selected='true'] .sw { width: 38px; height: 26px; }
 /* the jump-to list slides up as a bottom sheet */
@@ -682,7 +687,7 @@ button.cal-day:disabled { color: color-mix(in srgb, var(--chip-ink) 30%, transpa
 .goals.both .goal-list { flex: 0 0 360px; }
 /* the list's X, top right (the button's own 44 square overhangs the cards' edge a little, as on the canvas) */
 .goal-list-top { flex-shrink: 0; display: flex; justify-content: flex-end; margin: -6px -8px -8px 0; }
-.goal-cards { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; padding: 4px; }
+.goal-cards { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 14px; align-content: start; padding: 4px; }
 .goals.tall .goal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .goal-card { box-sizing: border-box; min-height: 116px; padding: 16px 18px 14px; border: none; border-radius: 14px; background: #fbf1e4; color: #3b2e22; box-shadow: var(--goal-card-shadow); font-family: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
 .goal-card.sel { box-shadow: 0 0 0 3px var(--goal-ring); }
@@ -939,3 +944,30 @@ span.rc-ref { padding: 10px 0; overflow-wrap: anywhere; }
 .fly-pot .pot { left: 0; right: 0; top: 0; transform: none; }
 .fly-edge { position: fixed; z-index: 2; pointer-events: none; opacity: 0; box-shadow: var(--cover-shadow); }
 .library.from-overview, .library.from-goals, .library.from-recipes { animation: fade-in 0.2s ease both; }
+
+/* ─── a desktop window ────────────────────────────────────────────────────── */
+/* Sideways and wider than the iPad's 1180 (isDesktop in viewport.ts). The shelf and every notebook stay in the middle of
+   the window, at most 1160 wide, and every one starts on the same line: --over from the top, the top of an 800 tall frame in
+   the middle of the window. The journal's book and the overview's are sized in Journal.tsx and Overview.tsx. --col is the
+   space left at each side of the 1160. */
+@media (orientation: landscape) and (min-width: 1181px) {
+  :root { --col: max(28px, (100vw - 1160px) / 2); --shelf-w: min(1160px, 100vw - 64px); --over: max(14px, (100dvh - 800px) / 2); }
+  /* the covers stay 188 wide and the gaps between them take the rest; the heading and the ··· line up with the shelf's ends */
+  .shelf-grid { --gap: calc((var(--shelf-w) - 940px) / 4); width: var(--shelf-w); }
+  .lib-head { padding: max(28px, var(--over)) calc((100vw - var(--shelf-w)) / 2 - 11px) 0 calc((100vw - var(--shelf-w)) / 2); }
+  /* what the lower heading takes at the top is given back below, so the shelf stays where it was */
+  .shelf { padding-bottom: calc(52px + max(28px, var(--over))); }
+  /* 1160 by 800 at most: the list 360 and the goal the rest */
+  .goals.both .goals-main { width: 100%; max-width: 1216px; max-height: 828px; margin: auto; padding: 14px 28px; }
+  /* New recipe ends level with New goal; a recipe scrolls down to the bottom of the window */
+  .recipes.wide .rc-list { padding: var(--over) var(--col); }
+  .recipes.wide .rc-page-top { padding: var(--over) calc(var(--col) - 8px) 0 var(--col); }
+  .recipes.wide .rc-scroll { padding-left: var(--col); padding-right: var(--col); }
+  /* the overview's top row sits over its book; 4 of the row's own padding is above its buttons. A month's days are 62 tall in
+     place of square, so six weeks fit the frame */
+  .month-cell { aspect-ratio: auto; height: 62px; }
+  .ov-controls { margin-top: calc(var(--over) - 4px); padding-left: max(16px, (100vw - 1160px) / 2); padding-right: max(16px, (100vw - 1160px) / 2); }
+  .planner.wide .plan-stage { padding-top: var(--over); }
+  /* the To Do's note takes nine tenths of the height down to the tabs, and the rest is left empty under it */
+  .planner.wide .pad-area { align-self: flex-start; height: 90%; }
+}

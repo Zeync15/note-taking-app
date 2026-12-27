@@ -77,7 +77,7 @@ The journal starts on **1 October 2026**. There is one page per calendar day fro
 
 Index 0 of the book is an inside-cover page (pale `#F4EBC4`, label "Daily journal, from 1 October 2026"); from then on day N (1 October = 1) is page N. Rotating the iPad keeps the same day open. Detect orientation from the available size and re-lay out live.
 
-The page is as large as fits inside a margin: 16 all round upright; sideways 56 left and right and 24 above and below, so the book stands clear of the edges. A navy `#2A2C49` cover backing shows 10 px beyond the page on all four sides, with 14 px rounded corners; the page's corners have a 4 px radius. `LAYOUTS.md` has the sizes on each device.
+The page is as large as fits inside a margin: 16 all round upright; sideways 56 left and right and 24 above and below, so the book stands clear of the edges. In a desktop window the book is 1160 × 800 at most, its cover included, in the middle of the window. A navy `#2A2C49` cover backing shows 10 px beyond the page on all four sides, with 14 px rounded corners; the page's corners have a 4 px radius. `LAYOUTS.md` has the sizes on each device.
 
 ### 5.2 Page template
 
@@ -315,6 +315,10 @@ The page-flip library sets its own display, width and height on every `.page`, s
 | `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
 
 ## 13. Change log
+
+27 Dec 2026: on the iPhone the Library's notebooks are bigger, still two in a row, and sized from the screen.
+
+27 Dec 2026: on a desktop the Library and every notebook stay in the middle of the window, 1160 wide at most, and every one starts on the same line. The overview is only as tall as what is on it (`LAYOUTS.md`, "A desktop window"). As the To Do opens, at every size, the signpost note peels away whole instead of being cut off at its edges. Dragging a page back keeps its corner under the finger. A long list of goals scrolls instead of squashing its cards. On every screen the bar with the To Do's tabs is shorter, and on a desktop the note stops short of it, at 90% of the height.
 
 27 Dec 2026: Recipes gets a Reference section of links, a filter by cuisine, Ingredients and Instructions 30 to 70 on a desktop, no ring on Portion and Cuisine, and more than 24 photos to choose from (section 7c; `LAYOUTS.md`, Recipes).
 

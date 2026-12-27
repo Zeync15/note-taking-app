@@ -7,7 +7,7 @@ import { journal, useStore } from '@/lib/stores';
 import { DAY0, MON, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, daysInMonth, journalToday, pad, parseYmd, ymd } from '@/lib/dates';
 import { MOODS, NOT_LOGGED_COLOR, iconSrc } from '@/lib/assets';
 import { Check, ChevronLeft, ChevronRight, Close } from '@/components/Icons';
-import { usePortrait } from '@/lib/viewport';
+import { isDesktop, usePortrait } from '@/lib/viewport';
 import { usePieMove } from '@/lib/shelfMove';
 import { useScrollIndicator } from '@/lib/scroll';
 import { finishPastMiddle, mirrorTurnBack, plainBackOfTurningPage } from '@/lib/flip';
@@ -43,13 +43,24 @@ function periodsOf(range: Range, today: Date) {
 /**
  * The book's size from the stage's (12 clear above it, 16 at the sides and below). Sideways it is a spread, Mood on the
  * left page and Habits on the right, together no wider than 1160; upright it is one page a period, Mood above Habits.
+ * In a desktop window it is no taller than `fit`, what its fullest page needs.
  */
+type Stage = { w: number; h: number; upright: boolean; desktop: boolean };
 type Layout = { two: boolean; pw: number; ph: number };
-function bookLayout(w: number, h: number, upright: boolean): Layout {
+function bookLayout({ w, h, upright, desktop }: Stage, fit: number): Layout {
   const aw = Math.max(200, w - 32);
-  const ph = Math.floor(Math.max(300, h - 28));
+  const ph = Math.floor(Math.min(desktop ? fit : Infinity, Math.max(300, h - 28)));
   return upright ? { two: false, pw: Math.floor(aw), ph } : { two: true, pw: Math.floor(Math.min(aw, 1160) / 2), ph };
 }
+
+/**
+ * How tall each range's fullest page is at 1160 wide. Mood: a week with today and an empty day in it, a month over six
+ * weeks of 62 tall days, a quarter's cards, a year's 31 rows. Habits: the band and the ring, then a line a habit. One height
+ * for a whole range, so the book never changes size as its pages turn; anything past it scrolls inside the page.
+ */
+const MOOD_FIT: Record<Range, number> = { week: 548, month: 728, quarter: 255, year: 586 };
+const HABITS_FIT: Record<Range, [number, number]> = { week: [226, 50], month: [198, 45], quarter: [226, 35.5], year: [204, 40] };
+const fitHeight = (range: Range, habits: number) => Math.ceil(Math.max(MOOD_FIT[range], HABITS_FIT[range][0] + habits * HABITS_FIT[range][1]));
 
 /** page-flip turns a page at a tap or a click on a corner; here only a swipe, a drag or ‹ › turns one, so a day can be tapped anywhere. */
 function noTapTurns(pf: PageFlip) {
@@ -149,7 +160,9 @@ export default function Overview() {
   const portrait = usePortrait();
   // Opened from the Library's pie or the journal's overview button, the overview opens out of it and closes back into it.
   const screenRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<Layout | null>(null);
+  const [stageSize, setStageSize] = useState<Stage | null>(null);
+  const habitCount = useMemo(() => habitsFor(daysIn(DAY0, today, today)).length, [today, journal.habits]);
+  const layout = useMemo(() => stageSize && bookLayout(stageSize, fitHeight(range, habitCount)), [stageSize, range, habitCount]);
   const pie = usePieMove(screenRef, origin?.animate ? (origin.from === 'journal' ? 'journal' : 'library') : null, !!layout);
   const go = (r: Range, d: Date) => navigate(`/overview/${r}?d=${ymd(d)}`, origin);
   const goRef = useRef(go);
@@ -177,8 +190,8 @@ export default function Overview() {
   useLayoutEffect(() => {
     const stage = stageRef.current!;
     const update = () => {
-      const next = bookLayout(stage.clientWidth, stage.clientHeight, window.innerWidth < window.innerHeight);
-      setLayout((l) => (l && l.two === next.two && l.pw === next.pw && l.ph === next.ph ? l : next));
+      const next = { w: stage.clientWidth, h: stage.clientHeight, upright: window.innerWidth < window.innerHeight, desktop: isDesktop() };
+      setStageSize((s) => (s && s.w === next.w && s.h === next.h && s.upright === next.upright && s.desktop === next.desktop ? s : next));
     };
     update();
     const ro = new ResizeObserver(update);

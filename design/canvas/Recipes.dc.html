@@ -367,7 +367,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH","desk"],"default":"ipadH"},"cuisine":{"editor":"enum","options":["","Italian","baking","cocktail"],"default":""},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","recipe","lower","typing","new","picker","picked","pasta","reference","photos"],"default":"list"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH","desk"],"default":"ipadH"},"cuisine":{"editor":"enum","options":["","Italian","baking","cocktail"],"default":""},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"view":{"editor":"enum","options":["list","recipe","lower","typing","new","picker","picked","pasta","reference","photos"],"default":"list"},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -542,7 +542,17 @@ class Component extends DCLogic {
     };
     // a desktop window: the iPad sideways layout, wider
     Z.desk = Object.assign({}, Z.ipadH, { W: 1920, H: 900, sheet: Object.assign({}, Z.ipadH.sheet, { left: 580, top: 140 }) });
-    const z = Z[size];
+    // approved and built 27 December 2026 (Proposed changes, row 13): a desktop window. desk="before" is the app today, desk="after" keeps
+    // the notebook in a box in the middle, 1160 wide and 800 tall at most; win is the window's size, "1920x940" by default.
+    // 27 December 2026 (Proposed changes, row 14; approved and built): desk="even" is desk="after" with every notebook's top on one line,
+    // the top of the same 800-tall frame the journal and long term goals already stand in.
+    const even = this.props.desk === 'even';
+    const desk = this.props.desk === 'before' || this.props.desk === 'after' ? this.props.desk : even ? 'after' : null;
+    const [winW, winH] = (this.props.win || '1920x940').split('x').map(Number);
+    const side = Math.max(28, Math.round((winW - 1160) / 2)), over = Math.max(14, Math.round((winH - 800) / 2));
+    const z0 = Z[size];
+    // the list and a recipe scroll, so they keep the window's height
+    const z = !desk ? z0 : { ...z0, W: winW, H: winH, top: 0, bot: 0, sheet: { ...z0.sheet, left: Math.round((winW - z0.sheet.w) / 2), top: Math.round((winH - z0.sheet.h) / 2) }, ...(desk === 'after' ? { pad: (even ? over : 14) + 'px ' + side + 'px ' + (even ? over : 20) + 'px', topPad: (even ? over : 14) + 'px ' + (side - 8) + 'px 0 ' + side + 'px', pagePad: '4px ' + side + 'px 28px' } : {}) };
     // Sideways and on a desktop: Ingredients and Instructions share what is left 30 to 70, and Ingredients never goes
     // under the 290 it has today, so the iPad sideways stays as it is and only a wider window changes.
     const share = size === 'ipadH' || size === 'desk';
