@@ -40,6 +40,7 @@ export const ListCheck = (p: P) => <Svg {...p}><path d="m4 7 2 2 3-3M4 16l2 2 3-
 export const Trash = (p: P) => <Svg {...p}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Svg>;
 
 export const Camera = (p: P) => <Svg {...p}><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.6-2.2h4.8L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="13" r="3.4" /></Svg>;
+export const OpenLink = (p: P) => <Svg strokeWidth={2.2} {...p}><path d="M8 16 17 7M9.5 7H17v7.5" /></Svg>;
 export const Search = (p: P) => <Svg strokeWidth={2.2} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Svg>;
 export const Star = ({ on, ...p }: P & { on?: boolean }) => <Svg strokeWidth={1.8} fill={on ? 'currentColor' : 'none'} {...p}><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1-4.5-4.3 6.1-.8z" /></Svg>;
 /** A plate between a fork and a knife: a recipe with no photo. */
