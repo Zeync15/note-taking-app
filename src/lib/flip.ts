@@ -35,10 +35,8 @@ export function mirrorTurnBack(pf: PageFlip, book: HTMLElement) {
   const flip = (pf as unknown as { flipController: FlipController }).flipController;
   const app = pf as unknown as { turnToNextPage(): void };
   let target: number | null = null; // the day before, while a backward turn runs
-  const mirror = (p: Point): Point => {
-    const r = book.getBoundingClientRect();
-    return { x: r.left + r.right - p.x, y: p.y };
-  };
+  // positions are measured from the book’s own left edge, not the screen’s
+  const mirror = (p: Point): Point => ({ x: book.getBoundingClientRect().width - p.x, y: p.y });
   const enter = (cur: number) => {
     target = cur - 1;
     book.classList.add('mirror');

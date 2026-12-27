@@ -32,6 +32,12 @@ export function usePhone() {
   return phone;
 }
 
+/**
+ * A desktop window: sideways and wider than the iPad (1180). There the shelf and every notebook stay in the middle, at
+ * most 1160 wide (design canvas, "Desktop: one max width"). The media query in index.css is the same one.
+ */
+export const isDesktop = () => window.matchMedia('(orientation: landscape) and (min-width: 1181px)').matches;
+
 /** Library rects of the notebook a screen was opened from, for the shared-element move. */
 export const shelfRects: { journal?: DOMRect; pad?: DOMRect; overview?: DOMRect; goals?: DOMRect; recipes?: DOMRect } = {};
 

@@ -299,7 +299,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"view":{"editor":"enum","options":["day","calendar","menu","closed","opening","zoom"],"default":"day"},"step":{"editor":"enum","options":["strap","cover","riffle"],"default":"strap"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"view":{"editor":"enum","options":["day","calendar","menu","closed","opening","zoom"],"default":"day"},"step":{"editor":"enum","options":["strap","cover","riffle"],"default":"strap"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -466,7 +466,16 @@ class Component extends DCLogic {
       ipadH: { W: 1180, H: 820, top: 24, bottom: 20, mx: 56, my: 24, sfx: '-ipadH', lib: 'Main.dc.html', signIn: 'SignIn.dc.html' }
     };
     const size = S[this.props.size] ? this.props.size : 'ipadH';
-    const s = S[size];
+    // approved and built 27 December 2026 (Proposed changes, row 13): a desktop window. desk="before" is the app today, desk="after" keeps
+    // the notebook in a box in the middle, 1160 wide and 800 tall at most; win is the window's size, "1920x940" by default.
+    // 27 December 2026 (Proposed changes, row 14; approved and built): desk="even" is desk="after" with every notebook's top on one line,
+    // the top of the same 800-tall frame the journal and long term goals already stand in.
+    const even = this.props.desk === 'even';
+    const desk = this.props.desk === 'before' || this.props.desk === 'after' ? this.props.desk : even ? 'after' : null;
+    const [winW, winH] = (this.props.win || '1920x940').split('x').map(Number);
+    const side = Math.max(28, Math.round((winW - 1160) / 2)), over = Math.max(14, Math.round((winH - 800) / 2));
+    // the cover boards show 10 beyond the page, inside the box
+    const s = !desk ? S[size] : { ...S.ipadH, W: winW, H: winH, top: 0, bottom: 0, ...(desk === 'after' ? { mx: Math.max(56, side + 10), my: Math.max(24, over + 10) } : {}) };
     const pw = s.W - 2 * s.mx;
     const ph = s.H - s.top - s.bottom - 2 * s.my;
     const pageLeft = s.mx, pageTop = s.top + s.my;

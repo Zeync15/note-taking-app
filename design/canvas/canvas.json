@@ -1389,14 +1389,104 @@
       "y": 34048
     },
     "Recipes-recipe-desk.dc.html": {
-      "h": 900,
+      "h": 940,
       "is_interactive": true,
       "page": "design",
       "radius": 18,
-      "title": "Desktop: Recipes, a recipe, Ingredients and Instructions 30 to 70",
+      "title": "Desktop: Recipes, a recipe",
       "w": 1920,
       "x": 0,
       "y": 34048
+    },
+    "Library-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 3780,
+      "y": 6428,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Library"
+    },
+    "Journal-day-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 3780,
+      "y": 14096,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Daily journal, a day's page"
+    },
+    "Goals-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 5040,
+      "y": 25598,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Long term goals"
+    },
+    "Recipes-list-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 5040,
+      "y": 33108,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Recipes, the list"
+    },
+    "Overview-week-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 7560,
+      "y": 17930,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Daily journal, week overview"
+    },
+    "Overview-month-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 9560,
+      "y": 17930,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Daily journal, month overview"
+    },
+    "Overview-quarter-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 11560,
+      "y": 17930,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Daily journal, quarter overview"
+    },
+    "Overview-year-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 13560,
+      "y": 17930,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: Daily journal, year overview"
+    },
+    "Todo-week-desk.dc.html": {
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "x": 10080,
+      "y": 21764,
+      "w": 1920,
+      "h": 940,
+      "title": "Desktop: To Do, week"
     }
   },
   "createdOnFiles": {
@@ -1461,7 +1551,7 @@
       "fill": "orange",
       "page": "design",
       "size": 24,
-      "text": "This page is the design, and the code follows it. Every screen has a board for the iPhone 17 held upright (402 × 874) and the iPad 11 upright (820 × 1180) and sideways (1180 × 820); the iPad sideways boards also stand for a desktop window. Boards open in dark mode; switch any board to light in its Tweaks. A change to what is on screen is drawn here first, then built to match. Where this canvas and anything else disagree, the canvas wins. The iPhone held sideways is not designed for. The old October boards are on the Old designs page.",
+      "text": "This page is the design, and the code follows it. Every screen has a board for the iPhone 17 held upright (402 × 874) and the iPad 11 upright (820 × 1180) and sideways (1180 × 820); a desktop window (1920 × 940) has its own boards for the Library, the journal, the overview, the To Do, long term goals and recipes, all at most 1160 wide and all starting on the same line; everything else in a desktop window is as on the iPad sideways. Boards open in dark mode; switch any board to light in its Tweaks. A change to what is on screen is drawn here first, then built to match. Where this canvas and anything else disagree, the canvas wins. The iPhone held sideways is not designed for. The old October boards are on the Old designs page.",
       "w": 560,
       "x": 0,
       "y": -620
@@ -1776,7 +1866,7 @@
       "w": 520,
       "x": 3374,
       "y": 30814,
-      "text": "Recipes (approved and built 24 December 2026; Reference, the cuisine filter, the desktop widths and more photos 27 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Under the tabs, one sliding line of the cuisines in use, the most used first, filters the cards together with the tab; Any cuisine shows them all. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and four lists: Ingredients, Instructions (they number themselves), Reference and Tweak next time. In Reference a website is a link that opens in a new tab, and its X takes it off; other words stay plain words. A detail being typed in shows only the cursor, no ring. Sideways, Ingredients and Instructions share the room 30 to 70, Ingredients never under 290, so a desktop is where it shows. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name; 24 come at a time, and the next load by themselves near the end. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nOn the Library it is a red pot, not a book. It opens and closes its own way, drawn on the opening boards in this section: the pot’s lid comes off and this screen comes out of it (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
+      "text": "Recipes (approved and built 24 December 2026; Reference, the cuisine filter, the desktop widths and more photos 27 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Under the tabs, one sliding line of the cuisines in use, the most used first, filters the cards together with the tab; Any cuisine shows them all. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and four lists: Ingredients, Instructions (they number themselves), Reference and Tweak next time. In Reference a website is a link that opens in a new tab, and its X takes it off; other words stay plain words. A detail being typed in shows only the cursor, no ring. Sideways, Ingredients and Instructions share the room 30 to 70, Ingredients never under 290. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name; 24 come at a time, and the next load by themselves near the end. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nOn the Library it is a red pot, not a book. It opens and closes its own way, drawn on the opening boards in this section: the pot’s lid comes off and this screen comes out of it (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
     },
     "recipesOpening": {
       "fill": "teal",
@@ -1930,7 +2020,16 @@
     "P-pot-open.dc.html",
     "Recipes-open-phone.dc.html",
     "Recipes-open-ipadV.dc.html",
-    "RecipesOpen.dc.html"
+    "RecipesOpen.dc.html",
+    "Library-desk.dc.html",
+    "Journal-day-desk.dc.html",
+    "Todo-week-desk.dc.html",
+    "Goals-desk.dc.html",
+    "Recipes-list-desk.dc.html",
+    "Overview-week-desk.dc.html",
+    "Overview-month-desk.dc.html",
+    "Overview-quarter-desk.dc.html",
+    "Overview-year-desk.dc.html"
   ],
   "pages": [
     {

@@ -6,7 +6,7 @@ import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { DAY0, MONTHS, dayAt, dayIndex, journalLastDay, journalToday, parseYmd, ymd } from '@/lib/dates';
 import { reducedMotion } from '@/lib/assets';
 import { flushAll } from '@/lib/save';
-import { isPhone, shelfRects, usePhone } from '@/lib/viewport';
+import { isDesktop, isPhone, shelfRects, usePhone } from '@/lib/viewport';
 import { SettingsMenu, Popover } from '@/components/SettingsMenu';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { BarChart, Calendar, Close } from '@/components/Icons';
@@ -25,12 +25,14 @@ type Layout = { upright: boolean; pw: number; ph: number; sw: number; sh: number
  * One page per day at every size, as large as fits inside a margin: 16 all round
  * upright; sideways the book stands clear of the edges, 56 left and right and 24
  * above and below. The navy cover boards show 10 beyond the page inside that margin.
+ * In a desktop window the book is at most 1160 by 800, its boards included.
  */
 function bookLayout(w: number, h: number): Layout {
   const upright = w < h;
   const mx = upright ? 16 : 56;
   const my = upright ? 16 : 24;
-  return { upright, pw: Math.floor(Math.max(200, w - 2 * mx)), ph: Math.floor(Math.max(300, h - 2 * my)), sw: w, sh: h };
+  const [maxW, maxH] = isDesktop() ? [1140, 780] : [Infinity, Infinity];
+  return { upright, pw: Math.floor(Math.min(maxW, Math.max(200, w - 2 * mx))), ph: Math.floor(Math.min(maxH, Math.max(300, h - 2 * my))), sw: w, sh: h };
 }
 
 const PEN_GRACE = 800; // ms after the Pencil lifts that fingers still can't turn the page

@@ -15,8 +15,8 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
 </style>
 </helmet>
 <div style="width: {{W}}px; height: {{H}}px; box-sizing: border-box; padding-top: {{safeTop}}px; padding-bottom: {{safeBot}}px; background: {{t.desk}}; font-family: 'Instrument Sans', system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column">
-  <header style="padding: 28px 32px 0 {{headLeft}}px; display: flex; align-items: center; justify-content: space-between">
-    <h1 style="margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em">Notebooks</h1>
+  <header style="padding: {{headTop}}px {{headRight}}px 0 {{headLeft}}px; display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-size: 38px; line-height: {{headLine}}; font-weight: 700; letter-spacing: -0.02em">Notebooks</h1>
     <div style="position: relative">
       <button type="button" aria-label="Settings" aria-expanded="{{menuOpenStr}}" onClick="{{toggleMenu}}" style="width: 44px; height: 44px; padding: 0; border: none; border-radius: 22px; background: transparent; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
@@ -51,7 +51,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <span aria-hidden="true" style="position: absolute; left: 85.7%; top: -3px; bottom: -3px; width: 4.3%; border-radius: 2px; background: #171829"></span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Daily journal</strong>        </span>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase; {{capLine}}">Daily journal</strong>        </span>
       </a>
 
       <a href="{{todoHref}}" aria-label="Open Weekly To Do" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
@@ -68,7 +68,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Weekly To Do</strong>        </span>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase; {{capLine}}">Weekly To Do</strong>        </span>
       </a>
 
       <a href="{{overviewHref}}" aria-label="Open Overview" style="width: {{cw}}px; display: flex; flex-direction: column; gap: {{capGap}}px; text-decoration: none; color: {{t.ink}}">
@@ -91,7 +91,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Overview</strong>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase; {{capLine}}">Overview</strong>
         </span>
       </a>
 
@@ -113,7 +113,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </span>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Long term goals</strong>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase; {{capLine}}">Long term goals</strong>
         </span>
       </a>
 
@@ -172,7 +172,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </sc-if>
         </span>
         <span style="display: flex; flex-direction: column; align-items: center; text-align: center">
-          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase">Recipes</strong>
+          <strong style="font-size: {{capSize}}px; line-height: 1.25; text-transform: lowercase; {{capLine}}">Recipes</strong>
         </span>
       </a>
 
@@ -180,7 +180,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"hide":{"editor":null},"shelf":{"editor":null},"cover":{"editor":null},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"hide":{"editor":null},"shelf":{"editor":null},"phone":{"editor":null},"cover":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -195,9 +195,26 @@ class Component extends DCLogic {
     };
     // approved and built 24 December 2026 (Proposed changes, row 9): on the iPhone two notebooks in a row, covers 112 wide, 40 apart across and
     // 24 between the rows. Proposal boards that show the shelf it replaced (three, then two; 108 wide, 22 apart, 28 between the rows) set shelf="three".
-    const s = this.props.size === 'phone' && this.props.shelf === 'three'
+    // approved and built 27 December 2026 (Proposed changes, row 12): still two in a row, the covers sized from the screen, 136 wide here (bigShelf).
+    // shelf="two" is the 112 it replaced; shelf="demo" keeps 80 below for the demo's label.
+    // approved and built 27 December 2026 (Proposed changes, row 13): a desktop window. desk="before" is the app today, desk="after" keeps
+    // the notebook in a box in the middle, 1160 wide and 800 tall at most; win is the window's size, "1920x940" by default.
+    // 27 December 2026 (Proposed changes, row 14; approved and built): desk="even" is desk="after" with every notebook's top on one line,
+    // the top of the same 800-tall frame the journal and long term goals already stand in.
+    const even = this.props.desk === 'even';
+    const desk = this.props.desk === 'before' || this.props.desk === 'after' ? this.props.desk : even ? 'after' : null;
+    const [winW, winH] = (this.props.win || '1920x940').split('x').map(Number);
+    const side = Math.max(28, Math.round((winW - 1160) / 2)), over = Math.max(14, Math.round((winH - 800) / 2));
+    // the shelf fills the same 1160 as every notebook, with 32 kept each side on a smaller window; the covers stay 188 and the gaps
+    // between them take the rest. The heading and the ⋯ menu line up with its two ends.
+    const shelf = Math.min(1160, winW - 64), ends = Math.round((winW - shelf) / 2);
+    const s = desk
+      ? { ...S.ipadH, W: winW, H: winH, safeTop: 0, safeBot: 0, ...(desk === 'after' ? { colGap: (shelf - 5 * 188) / 4, headLeft: ends, headRight: ends - 11, headTop: even ? Math.max(28, over) : 28, ...(even ? { shelfBottom: 80 + Math.max(28, over) - 28 } : {}) } : {}) }
+      : this.props.size === 'phone' && this.props.shelf === 'three'
       ? { ...S.phone, cols: 3, cw: 108, colGap: 22, rowGap: 28 }
-      : (S[this.props.size] || S.ipadH);
+      : this.props.size === 'phone' && this.props.shelf !== 'two'
+        ? this.bigShelf(S.phone, this.props.shelf === 'demo' ? 80 : 0)
+        : (S[this.props.size] || S.ipadH);
     // the app's theme tokens (src/index.css): the desk, the heading, the captions and the settings menu flip; the covers keep their colours
     const T = {
       light: { desk: '#ECE9E3', ink: '#1E2B4A', muted: '#5F5B54', chip: '#FFFFFF', slot: '#B9B3A8', popShadow: '0 10px 34px rgba(30,25,15,0.22)', coverShadow: '0 2px 4px rgba(30,25,15,0.14), 0 20px 40px rgba(30,25,15,0.2)', potShadow: 'drop-shadow(0 2px 2px rgba(30,25,15,0.14)) drop-shadow(0 14px 18px rgba(30,25,15,0.2))' },
@@ -211,11 +228,13 @@ class Component extends DCLogic {
       shelfW: s.cols * s.cw + (s.cols - 1) * s.colGap,
       // the journal's ribbon keeps its size on the iPad and is two thirds of it on the iPhone's smaller cover
       rib: s.cw < 160 ? { top: -11, w: 4, h: 20 } : { top: -16, w: 6, h: 30 },
-      recipesHref: s.recipes, headLeft: s.headLeft, plateSize: s.plate,
+      recipesHref: s.recipes, headLeft: s.headLeft, headRight: s.headRight ?? 32, headTop: s.headTop ?? 28, plateSize: s.plate,
       // at every size the shelf is centred up and down in the space under the heading, with 80 kept below
       // (sideways too, since 16 November 2026: it used to sit on the bottom with 56 below)
       shelfAlign: 'center',
-      shelfBottom: 80,
+      shelfBottom: s.shelfBottom ?? 80,
+      // the iPhone's bigger shelf: the heading's line as tall as in the app, and a name a little wider than its cover stays on one line
+      headLine: s.big ? '57px' : 'normal', capLine: s.big ? 'white-space: nowrap; margin: 0 -8px' : '',
       journalHref: s.journal, todoHref: s.todo, overviewHref: s.overview, goalsHref: s.goals, signInHref: s.signIn,
       speckles: this.speckles(),
       // set by the opening boards (OverviewOpen, GoalsOpen): that notebook has left the shelf, so its spot is empty
@@ -227,6 +246,15 @@ class Component extends DCLogic {
       menuOpen: this.state.menu, menuOpenStr: this.state.menu ? 'true' : 'false',
       toggleMenu: () => this.setState({ menu: !this.state.menu })
     };
+  }
+  // The iPhone's shelf: as wide as fits between the heading's 44 px margins, or as tall as fits three rows, whichever is smaller.
+  bigShelf(phone, below) {
+    const D = { small: { W: 375, H: 667, safeTop: 20, safeBot: 0 }, large: { W: 440, H: 956, safeTop: 62, safeBot: 34 } }[this.props.phone] || {};
+    const s = { ...phone, ...D, colGap: 42, rowGap: 20 };
+    const head = 28 + 57, clear = 12, name = s.capGap + s.capSize * 1.25;
+    const byWidth = (s.W - 2 * 44 - s.colGap) / 2;
+    const byHeight = (s.H - s.safeTop - s.safeBot - head - below - 2 * clear - 3 * name - 2 * s.rowGap) / 3 * 0.75;
+    return { ...s, cw: Math.floor(Math.min(byWidth, byHeight)), shelfBottom: below, big: true };
   }
   speckles() {
     // the same ~150 flecks from the same fixed seed as Covers.tsx, so they never move
