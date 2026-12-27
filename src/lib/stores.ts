@@ -497,7 +497,7 @@ class RecipeStore extends Emitter {
   add(name: string): Recipe {
     const r: Recipe = {
       id: uuid(), name: name.trim(), status: 'try', rating: 0, portion: '', cuisine: '',
-      ingredients: [], steps: [], tweaks: [], photo: null, created_at: new Date().toISOString(),
+      ingredients: [], steps: [], tweaks: [], refs: [], photo: null, created_at: new Date().toISOString(),
     };
     this.rows.set(r.id, r);
     this.emit();

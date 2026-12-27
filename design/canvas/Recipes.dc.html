@@ -36,6 +36,18 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
         </a>
       </div>
 
+      <!-- 27 December 2026: the cuisines in use on one line that slides sideways, the most used first. One tap shows only that cuisine,
+           together with the tab above it; "Any cuisine" shows them all again. Not drawn until a recipe has a cuisine. -->
+      <sc-if value="{{showFilter}}" hint-placeholder-val="{{ false }}">
+        <div class="ios-scroll" role="group" aria-label="Which cuisine to show" onPointerDown="{{slide.down}}" onPointerMove="{{slide.move}}" onPointerUp="{{slide.up}}" onPointerLeave="{{slide.up}}" style="flex-shrink: 0; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin: -8px -{{z.bleed}}px 0 0; padding-right: 28px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent)">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+            <button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="flex: 0 0 auto; height: 44px; padding: 5px 0; border: none; background: transparent; font-family: inherit; cursor: pointer; display: flex">
+              <span style="padding: 0 13px; border-radius: 17px; background: {{f.bg}}; color: {{f.color}}; font-size: 14px; font-weight: 500; white-space: nowrap; display: flex; align-items: center">{{f.label}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
       <!-- a gallery of cards -->
         <div class="ios-scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{cardCols}}; grid-auto-rows: max-content; gap: {{z.gap}}px; align-content: start; padding: 2px">
           <sc-for list="{{cards}}" as="c" hint-placeholder-count="8">
@@ -59,6 +71,9 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
               </span>
             </button>
           </sc-for>
+          <sc-if value="{{noCards}}" hint-placeholder-val="{{ false }}">
+            <p style="grid-column: 1 / -1; margin: 24px 8px; font-size: 16px; line-height: 1.5; color: {{T.muted}}">Nothing here yet.</p>
+          </sc-if>
         </div>
 
       <!-- a new recipe: type its name, press Return, and its page opens with the cursor on the first ingredient -->
@@ -151,9 +166,11 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
                   </sc-for>
                 </div>
               </div>
-              <div style="display: flex; align-items: center; min-height: 44px">
+              <div style="position: relative; display: flex; align-items: center; min-height: 44px">
                 <label for="recipe-portion" style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Portion</label>
                 <input id="recipe-portion" class="rc-field" type="text" value="{{r.portion}}" onChange="{{r.onPortion}}" placeholder="How much it makes" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 16px; outline: none">
+                <!-- where the cursor is, on the boards that show Portion tapped -->
+                <sc-if value="{{caret}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{z.labelW}}px; top: 12px; width: 2px; height: 20px; border-radius: 1px; background: #4A90F7"></span></sc-if>
               </div>
               <div style="display: flex; align-items: center; min-height: 44px">
                 <label for="recipe-cuisine" style="flex: 0 0 {{z.labelW}}px; font-size: 15px; color: {{T.muted}}">Cuisine</label>
@@ -175,7 +192,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </div>
 
           <!-- Ingredients: one line each. There is always an empty line at the end: type, press Return, type the next. -->
-          <div ref="{{ingRef}}" style="flex: {{z.bFlex}}; min-width: 0">
+          <div ref="{{ingRef}}" style="flex: {{bFlex}}; min-width: {{bMin}}">
             <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Ingredients</h2>
             <ul data-list="ing" style="list-style: none; margin: 0; padding: 0">
               <sc-for list="{{r.ing}}" as="row" hint-placeholder-count="3">
@@ -200,7 +217,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           </div>
 
           <!-- Instructions (numbered by themselves) and Tweak next time -->
-          <div style="flex: {{z.cFlex}}; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <div style="flex: {{cFlex}}; min-width: 0; display: flex; flex-direction: column; gap: 20px">
             <div>
               <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Instructions</h2>
               <ol data-list="steps" style="list-style: none; margin: 0; padding: 0">
@@ -215,6 +232,34 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
                   <textarea class="rc-field" rows="1" data-add="steps" aria-label="Add a step" value="{{drafts.steps}}" onChange="{{add.steps.onChange}}" onKeyDown="{{add.steps.onKey}}" onBlur="{{add.steps.onBlur}}" onPaste="{{add.steps.onPaste}}" placeholder="Add a step" enterkeyhint="enter" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
                 </li>
               </ol>
+            </div>
+            <!-- 27 December 2026: Reference. A web address becomes a link: a tap opens the website, its X takes it off. Words that are not
+                 an address (a cookbook's page) stay plain words. An empty line always waits at the end, as in the other lists. -->
+            <div ref="{{refRef}}">
+              <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Reference</h2>
+              <ul data-list="refs" style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{r.refs}}" as="row" hint-placeholder-count="1">
+                  <li style="display: flex; align-items: flex-start; min-height: 44px">
+                    <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{T.muted}}"></span></span>
+                    <sc-if value="{{row.link}}" hint-placeholder-val="{{ true }}">
+                      <a href="{{row.href}}" target="_blank" rel="noreferrer" style="flex: 0 1 auto; min-width: 0; min-height: 44px; color: {{T.ink}}; font-size: {{z.text}}px; line-height: 24px; text-decoration: none; display: flex; align-items: center; gap: 8px">
+                        <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: {{T.muted}}">{{row.label}}</span>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{T.muted}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M8 16 17 7M9.5 7H17v7.5"></path></svg>
+                      </a>
+                    </sc-if>
+                    <sc-if value="{{row.plain}}" hint-placeholder-val="{{ false }}">
+                      <span style="flex: 0 1 auto; min-width: 0; padding: 10px 0; font-size: {{z.text}}px; line-height: 24px">{{row.label}}</span>
+                    </sc-if>
+                    <button type="button" aria-label="{{row.removeLabel}}" onClick="{{row.remove}}" style="flex: 0 0 44px; height: 44px; padding: 0; border: none; background: transparent; color: {{T.muted}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                    </button>
+                  </li>
+                </sc-for>
+                <li style="display: flex; align-items: flex-start; min-height: 44px">
+                  <span aria-hidden="true" style="flex: 0 0 26px; height: 44px; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{T.faint}}"></span></span>
+                  <textarea class="rc-field" rows="1" data-add="refs" aria-label="Add a link" value="{{drafts.refs}}" onChange="{{add.refs.onChange}}" onKeyDown="{{add.refs.onKey}}" onBlur="{{add.refs.onBlur}}" onPaste="{{add.refs.onPaste}}" placeholder="Add a link" enterkeyhint="enter" autocapitalize="off" style="flex: 1; min-width: 0; field-sizing: content; resize: none; box-sizing: border-box; margin: 0; padding: 10px 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: {{z.text}}px; line-height: 24px; outline: none; overflow: hidden"></textarea>
+                </li>
+              </ul>
             </div>
             <div>
               <h2 style="margin: 0; height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 700">Tweak next time</h2>
@@ -256,7 +301,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
           <label for="photo-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Search Unsplash</label>
           <input id="photo-search" class="rc-field" type="text" value="{{query}}" onChange="{{onQuery}}" placeholder="Search photos" enterkeyhint="search" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0; border: none; background: transparent; color: {{T.ink}}; font-family: inherit; font-size: 16px; outline: none">
         </div>
-        <div class="ios-scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{sheetCols}}; grid-auto-rows: max-content; gap: 8px; align-content: start">
+        <div class="ios-scroll" ref="{{gridRef}}" onScroll="{{onGridScroll}}" style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: {{sheetCols}}; grid-auto-rows: max-content; gap: 8px; align-content: start">
           <sc-for list="{{results}}" as="p" hint-placeholder-count="8">
             <button type="button" aria-label="{{p.aria}}" onClick="{{p.pick}}" style="position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; padding: 0; border: none; border-radius: 10px; overflow: hidden; background: {{p.table}}; cursor: pointer">
               <sc-for list="{{p.shapes}}" as="s" hint-placeholder-count="0">
@@ -264,6 +309,10 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
               </sc-for>
             </button>
           </sc-for>
+          <!-- 27 December 2026: near the end of the photos, the next 24 are fetched by themselves -->
+          <sc-if value="{{loadingMore}}" hint-placeholder-val="{{ false }}">
+            <p style="grid-column: 1 / -1; margin: 0; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: {{T.muted}}">Loading more…</p>
+          </sc-if>
         </div>
         <p style="flex-shrink: 0; margin: 0; text-align: center; font-size: 13px; color: {{T.muted}}">Photos from Unsplash</p>
       </div>
@@ -318,7 +367,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","recipe","lower","typing","new","picker","picked"],"default":"list"},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH","desk"],"default":"ipadH"},"cuisine":{"editor":"enum","options":["","Italian","baking","cocktail"],"default":""},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["list","recipe","lower","typing","new","picker","picked","pasta","reference","photos"],"default":"list"},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -336,8 +385,13 @@ class Component extends DCLogic {
   // The typing board: the page sits where the iPhone leaves it, the line being typed 16 above the keyboard.
   snap() {
     const lower = this.props.view === 'lower';
-    if (!this.state.kb && !lower) return;
+    const reference = this.props.view === 'reference', photos = this.props.view === 'photos';
+    if (!this.state.kb && !lower && !reference && !photos) return;
     const go = () => {
+      // "photos": the picker scrolled to the end of its first 24
+      if (photos) { if (this._grid && !this._moved) this._grid.scrollTop = this._grid.scrollHeight; return; }
+      // "reference": the recipe scrolled down until Reference shows
+      if (reference) { if (this._sc && this._ref) this._sc.scrollTop = Math.max(0, this._ref.offsetTop - 420); return; }
       if (!this._sc || !this._add || !this._ing) return;
       // "lower": the same recipe scrolled until Ingredients is at the top
       this._sc.scrollTop = lower ? Math.max(0, this._ing.offsetTop - 4) : Math.max(0, this._add.offsetTop + this._add.offsetHeight - this._sc.clientHeight + 16);
@@ -346,11 +400,12 @@ class Component extends DCLogic {
   }
 
   static init(props) {
-    const view = ['list', 'recipe', 'lower', 'typing', 'new', 'picker', 'picked'].includes(props.view) ? props.view : 'list';
+    const view = ['list', 'recipe', 'lower', 'typing', 'new', 'picker', 'picked', 'pasta', 'reference', 'photos'].includes(props.view) ? props.view : 'list';
     const phone = props.size === 'phone';
     let recipes = Component.sample();
     let sel = recipes.findIndex((x) => x.name === 'Whiskey Sour');
-    const drafts = { ing: '', steps: '', tweaks: '' };
+    const drafts = { ing: '', steps: '', tweaks: '', refs: '' };
+    if (view === 'pasta' || view === 'reference') { recipes.unshift(Component.pasta()); sel = 0; }
     if (view === 'typing') {
       // a recipe being typed for the first time: named on the list, now on its third ingredient
       recipes = recipes.filter((x) => x.name !== 'Whiskey Sour');
@@ -364,9 +419,27 @@ class Component extends DCLogic {
       sel = 0;
     }
     // choosing a photo for a recipe that has none, and the same recipe once one is chosen
-    if (view === 'picker') recipes[sel] = Object.assign({}, recipes[sel], { art: null });
+    if (view === 'picker' || view === 'photos') recipes[sel] = Object.assign({}, recipes[sel], { art: null });
     if (view === 'picked') { const g = Component.glasses()[0]; recipes[sel] = Object.assign({}, recipes[sel], { art: { table: g.table, shapes: g.shapes, credit: true } }); }
-    return { recipes, sel, open: view !== 'list', tab: 'all', draftNew: '', drafts, menu: false, kb: view === 'typing' && phone, fake: view === 'typing', picker: view === 'picker', query: view === 'picker' ? 'Whiskey Sour' : '' };
+    return { recipes, sel, open: view !== 'list', tab: 'all', draftNew: '', drafts, menu: false, kb: view === 'typing' && phone, fake: view === 'typing', picker: view === 'picker' || view === 'photos', query: view === 'picker' || view === 'photos' ? 'Whiskey Sour' : '', cuisineTab: props.cuisine || '', photoCount: 24, loadingMore: view === 'photos' };
+  }
+
+  // the owner's aglio olio, its video in Reference
+  static pasta() {
+    const { C, O, R } = Component.kit();
+    const video = 'https://www.youtube.com/watch?v=Wu_ZfLtgshk';
+    const art = { credit: true, table: '#EDEBE7', shapes: [C(50, 56, 104, '#DCD3C2'), C(50, 55, 94, '#EFE8DA'), C(50, 54, 60, '#E9B92E'), O(47, 51, 46, '#F5D458', 4), O(54, 57, 32, '#D9A21F', 3), O(50, 53, 20, '#F5D458', 3), C(50, 49, 15, '#E4742A'), C(46, 46, 7, '#D65A1E'), C(54, 45, 6, '#EE8B3C'), R(41, 53, 3, 17, '#C98BA6', 24, '4px'), R(58, 52, 3, 18, '#5E9A35', -32, '4px'), R(52, 62, 3, 15, '#5E9A35', 58, '4px'), R(45, 40, 2.4, 13, '#6FAE41', -60, '4px')] };
+    return { name: 'aglio olio', status: 'try', rating: 0, portion: '', cuisine: '', art,
+      ing: ['300g spaghetti', '80ml olive oil', '6 cloves of garlic', '10g parsley', '1g dried chili flakes'],
+      steps: ['Thinly slice 6 garlic cloves to keep the flavor balanced', 'Season boiling water with 1.5 tablespoons of sea salt flakes, soften spaghetti for 15–20 seconds before submerging, and cook it about 75% done (two minutes shy of packet time)', 'Add 80ml (1/3 cup) of olive oil and the sliced garlic to a skillet over high heat, stirring continuously until sizzling and just showing a hint of color', 'Then bubble 120ml (1/2 cup) of pasta water in for 30 seconds to form an emulsion', 'Transfer the pasta (with some cooking water) into the pan off the heat', 'Mix in 1g (1 tsp) of dried chili flakes, 1/2 tsp sea salt flakes, 1 tsp (or 10 cracks) of black pepper, and the chopped parsley before twisting into bowls'],
+      tweaks: [], refs: [video] };
+  }
+
+  // only http and https are ever opened; an address typed without https:// gets it
+  static address(s) {
+    const t = s.trim();
+    if (/^https?:\/\/\S+$/i.test(t)) return t;
+    return /^(?:[\w-]+\.)+[a-z]{2,}(?:[/?#]\S*)?$/i.test(t) ? 'https://' + t : null;
   }
 
   static kit() {
@@ -444,7 +517,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const size = this.props.size === 'phone' || this.props.size === 'ipadV' ? this.props.size : 'ipadH';
+    const size = ['phone', 'ipadV', 'desk'].includes(this.props.size) ? this.props.size : 'ipadH';
     const dark = (this.props.theme ?? 'dark') !== 'light';
     // the app's theme tokens (src/index.css): desk, ink and the menu chip; cards take the chip colour, as in Notion's gallery
     const T = dark
@@ -467,13 +540,18 @@ class Component extends DCLogic {
       ipadV: { W: 820, H: 1180, top: 24, bot: 20, pad: '14px 36px 22px', tabPad: 16, gap: 16, cols: 3, text: 18, title: 32, labelW: 96, bleed: 0, topPad: '14px 28px 0 36px', pagePad: '8px 36px 36px', colGap: '28px 36px', aFlex: '1 1 100%', aDir: 'row', aGap: 36, photoW: '300px', photoAr: '4 / 3', bFlex: '0 0 300px', cFlex: '1 1 0', sheet: { left: 60, top: 210, w: 700, h: 760, rad: '20px', cols: 3, pad: '8px 20px 20px' } },
       ipadH: { W: 1180, H: 820, top: 24, bot: 20, pad: '14px 28px 20px', tabPad: 16, gap: 16, cols: 4, text: 18, title: 30, labelW: 96, bleed: 0, topPad: '14px 20px 0 28px', pagePad: '4px 28px 28px', colGap: '28px 40px', aFlex: '0 0 360px', aDir: 'column', aGap: 14, photoW: '100%', photoAr: '3 / 2', bFlex: '0 0 290px', cFlex: '1 1 0', sheet: { left: 210, top: 100, w: 760, h: 620, rad: '20px', cols: 4, pad: '8px 20px 20px' } }
     };
+    // a desktop window: the iPad sideways layout, wider
+    Z.desk = Object.assign({}, Z.ipadH, { W: 1920, H: 900, sheet: Object.assign({}, Z.ipadH.sheet, { left: 580, top: 140 }) });
     const z = Z[size];
+    // Sideways and on a desktop: Ingredients and Instructions share what is left 30 to 70, and Ingredients never goes
+    // under the 290 it has today, so the iPad sideways stays as it is and only a wider window changes.
+    const share = size === 'ipadH' || size === 'desk';
     const st = this.state;
-    const recipes = st.recipes;
+    const recipes = st.recipes.map((x) => x.refs ? x : Object.assign({}, x, { refs: [] }));
     const sel = Math.min(st.sel, recipes.length - 1);
     const showRecipe = st.open && recipes.length > 0;
     const set = (fn, extra) => {
-      const next = recipes.map((x) => Object.assign({}, x, { ing: x.ing.slice(), steps: x.steps.slice(), tweaks: x.tweaks.slice() }));
+      const next = recipes.map((x) => Object.assign({}, x, { ing: x.ing.slice(), steps: x.steps.slice(), tweaks: x.tweaks.slice(), refs: x.refs.slice() }));
       fn(next);
       this.setState(Object.assign({ recipes: next }, extra || {}));
     };
@@ -484,7 +562,17 @@ class Component extends DCLogic {
       bg: st.tab === id ? T.tabOn : 'transparent', color: st.tab === id ? T.ink : T.muted, weight: st.tab === id ? 600 : 500,
       pick: () => this.setState({ tab: id })
     }));
-    const cards = recipes.map((x, i) => ({ x, i })).filter((o) => st.tab === 'all' || o.x.status === st.tab).map(({ x, i }) => {
+    // the cuisines in use, the most used first
+    const count = {};
+    recipes.forEach((x) => { if (x.cuisine) count[x.cuisine] = (count[x.cuisine] || 0) + 1; });
+    const inUse = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
+    const only = inUse.includes(st.cuisineTab) ? st.cuisineTab : '';
+    const filters = [''].concat(inUse).map((c) => ({
+      label: c || 'Any cuisine', pressed: only === c ? 'true' : 'false',
+      bg: only === c ? T.ink : T.field, color: only === c ? T.desk : T.ink,
+      pick: () => { if (this._slid) { this._slid = false; return; } this.setState({ cuisineTab: c }); }
+    }));
+    const cards = recipes.map((x, i) => ({ x, i })).filter((o) => (st.tab === 'all' || o.x.status === st.tab) && (!only || o.x.cuisine === only)).map(({ x, i }) => {
       const s = ST[x.status] || ST.try;
       const art = x.art;
       return {
@@ -498,14 +586,14 @@ class Component extends DCLogic {
       const t = st.draftNew.trim();
       if (!t) return;
       const next = [{ name: t, status: 'try', rating: 0, portion: '', cuisine: '', ing: [], steps: [], tweaks: [], art: null }].concat(recipes);
-      this.setState({ recipes: next, sel: 0, open: true, tab: 'all', draftNew: '', menu: false, drafts: { ing: '', steps: '', tweaks: '' }, fake: false }, () => {
+      this.setState({ recipes: next, sel: 0, open: true, tab: 'all', cuisineTab: '', draftNew: '', menu: false, drafts: { ing: '', steps: '', tweaks: '' }, fake: false }, () => {
         // the cursor goes straight to the first ingredient
         setTimeout(() => { const el = this._add && this._add.querySelector('textarea'); if (el) el.focus(); }, 60);
       });
     };
 
     // ── one recipe ──
-    const cur = recipes[sel] || { name: '', status: 'try', rating: 0, portion: '', cuisine: '', ing: [], steps: [], tweaks: [], art: null };
+    const cur = recipes[sel] || { name: '', status: 'try', rating: 0, portion: '', cuisine: '', ing: [], steps: [], tweaks: [], refs: [], art: null };
     const LABEL = { ing: 'Ingredient', steps: 'Step', tweaks: 'Note' };
     const focusRow = (list, id) => setTimeout(() => {
       const el = list && list.querySelector(id === null ? '[data-add]' : '[data-row="' + id + '"]');
@@ -542,18 +630,18 @@ class Component extends DCLogic {
       return {
         onChange: (e) => this.setState({ drafts: Object.assign({}, st.drafts, { [key]: e.target.value.replace(/\n/g, ' ') }) }),
         onKey: (e) => {
-          if (e.key === 'Enter') { e.preventDefault(); push([st.drafts[key]]); }
-          else if (e.key === 'Backspace' && st.drafts[key] === '' && cur[key].length) {
+          if (e.key === 'Enter') { e.preventDefault(); push([st.drafts[key] || '']); }
+          else if (e.key === 'Backspace' && !st.drafts[key] && key !== 'refs' && cur[key].length) {
             e.preventDefault();
             focusRow(e.currentTarget.closest('[data-list]'), key + '-' + (cur[key].length - 1));
           }
         },
-        onBlur: () => push([st.drafts[key]]),
+        onBlur: () => push([st.drafts[key] || '']),
         onPaste: (e) => {
           const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
           if (!/\n/.test(text)) return;
           e.preventDefault();
-          push((st.drafts[key] + text).split(/\r?\n/));
+          push(((st.drafts[key] || '') + text).split(/\r?\n/));
         }
       };
     };
@@ -569,7 +657,18 @@ class Component extends DCLogic {
     // The picker's results. On this board drawings stand in for Unsplash's photos: glasses for a drink, the sample dishes otherwise.
     const drink = /sour|whisk|negroni|cocktail|mudslide|drink|gin|rum|spritz/i.test(st.query || '');
     const pool = drink ? Component.glasses() : Component.sample().map((x) => x.art).filter(Boolean);
-    const results = pool.map((a, i) => ({
+    // the drawings again, mirrored and on other tables, for the photos after the first few
+    const bases = pool.length;
+    const some = Array.from({ length: st.photoCount }, (_, i) => {
+      const p = pool[(i * 5 + Math.floor(i / bases)) % bases];
+      return Math.floor(i / bases) % 2 ? { table: p.table, shapes: p.shapes.map((q) => Object.assign({}, q, { l: 100 - q.l, rot: -q.rot })) } : p;
+    });
+    const loadMore = () => {
+      if (this.state.loadingMore && this._timer) return;
+      this.setState({ loadingMore: true });
+      this._timer = setTimeout(() => { this._timer = null; this.setState({ loadingMore: false, photoCount: this.state.photoCount + 24 }); }, 700);
+    };
+    const results = some.map((a, i) => ({
       table: a.table, shapes: a.shapes, aria: 'Photo ' + (i + 1),
       pick: () => set((rs) => { rs[sel].art = { table: a.table, shapes: a.shapes, credit: true }; }, { picker: false })
     }));
@@ -583,7 +682,7 @@ class Component extends DCLogic {
       photoLabel: art ? 'Change photo' : 'Add a photo',
       credit: !!(art && art.credit),
       // opens the Unsplash picker, searching for the recipe's name
-      addPhoto: () => this.setState({ picker: true, query: cur.name, menu: false }),
+      addPhoto: () => this.setState({ picker: true, query: cur.name, menu: false, photoCount: 24, loadingMore: false }),
       removePhoto: () => set((rs) => { rs[sel].art = null; }, { menu: false }),
       remove: () => this.setState({ recipes: recipes.filter((_, i) => i !== sel), sel: 0, open: false, menu: false }),
       statuses: ['try', 'tried', 'perfect'].map((id) => {
@@ -598,15 +697,33 @@ class Component extends DCLogic {
       offerCuisines: used.length > 0 && !settled,
       cuisines: used.map((label) => ({ label, pick: () => { if (this._slid) { this._slid = false; return; } set((rs) => { rs[sel].cuisine = label; }); } })),
       ing: rows('ing', false), steps: rows('steps', true), tweaks: rows('tweaks', false),
+      refs: cur.refs.map((text, i) => {
+        const href = Component.address(text);
+        const label = href ? text.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '') : text;
+        return { link: !!href, plain: !href, href: href || '', label, removeLabel: 'Remove ' + label, remove: () => set((rs) => { rs[sel].refs.splice(i, 1); }) };
+      }),
       nextStep: (cur.steps.length + 1) + '.'
     };
 
     return {
+      showFilter: inUse.length > 0, filters, noCards: cards.length === 0,
+      caret: this.props.view === 'pasta' && !cur.portion,
+      bFlex: share ? '3 1 0' : z.bFlex, bMin: share ? '290px' : '0', cFlex: share ? '7 1 0' : z.cFlex,
+      loadingMore: !!st.loadingMore,
+      gridRef: (el) => { this._grid = el; },
+      onGridScroll: (e) => {
+        const g = e.currentTarget;
+        // the "photos" board is placed at the end by snap(); only a scroll by hand after that fetches more
+        if (this.props.view === 'photos' && !this._ready) { setTimeout(() => { this._ready = true; }, 900); return; }
+        this._moved = true;
+        if (g.scrollHeight - g.scrollTop - g.clientHeight < 400) loadMore();
+      },
+      refRef: (el) => { this._ref = el; },
       z, T, k: KB[dark ? 'dark' : 'light'],
       showList: !showRecipe, showRecipe,
       tabs, cards, r,
       cardCols: 'repeat(' + z.cols + ', minmax(0, 1fr))',
-      libraryHref: size === 'ipadH' ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
+      libraryHref: size === 'ipadH' || size === 'desk' ? 'Main.dc.html' : 'Library-' + size + '.dc.html',
       draftNew: st.draftNew,
       onDraftNew: (e) => this.setState({ draftNew: e.target.value }),
       onNewKey: (e) => { if (e.key === 'Enter') addRecipe(); },
@@ -614,8 +731,8 @@ class Component extends DCLogic {
       backToList: () => this.setState({ open: false, menu: false, kb: false, fake: false, picker: false }),
       menuOpen: st.menu, menuStr: st.menu ? 'true' : 'false', menuBtnBg: st.menu ? T.field : 'transparent',
       toggleMenu: () => this.setState({ menu: !st.menu }),
-      drafts: st.drafts,
-      add: { ing: adder('ing'), steps: adder('steps'), tweaks: adder('tweaks') },
+      drafts: Object.assign({ refs: '' }, st.drafts),
+      add: { ing: adder('ing'), steps: adder('steps'), tweaks: adder('tweaks'), refs: adder('refs') },
       fake: st.fake, real: !st.fake,
       unfake: () => this.setState({ fake: false }, () => setTimeout(() => { const el = this._add && this._add.querySelector('textarea'); if (el) el.focus(); }, 40)),
       kb: st.kb && showRecipe, padBot: st.kb && showRecipe ? 336 : z.bot,

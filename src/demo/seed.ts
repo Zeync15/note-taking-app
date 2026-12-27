@@ -82,7 +82,7 @@ export async function seedOnce() {
     idb.put('notes', ...notes.map((n) => ({ ...n, updated_at: at }))),
     idb.put('note_items', ...items.map((it) => ({ ...it, updated_at: at }))),
     // a few minutes apart, so the list keeps this order (the newest first)
-    idb.put('recipes', ...RECIPES.map((r, i): Recipe => ({ ...r, id: uuid(), photo: null, created_at: new Date(now.getTime() - i * 300000).toISOString(), updated_at: at }))),
+    idb.put('recipes', ...RECIPES.map((r, i): Recipe => ({ ...r, id: uuid(), refs: [], photo: null, created_at: new Date(now.getTime() - i * 300000).toISOString(), updated_at: at }))),
   ]);
   localStorage.setItem(SEEDED, at);
 }

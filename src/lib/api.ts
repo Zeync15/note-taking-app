@@ -6,7 +6,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, hasSupabase } from './supabase';
 import * as idb from './idb';
 import { uuid } from './uuid';
-import type { GoalTopic, Habit, JournalDay, Note, NoteItem, PhotoResult, Recipe, UserSettings } from './types';
+import type { GoalTopic, Habit, JournalDay, Note, NoteItem, PhotoPage, PhotoResult, Recipe, UserSettings } from './types';
 
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -168,14 +168,14 @@ export async function deleteNoteItem(id: string) {
 }
 
 // ─── recipes ──────────────────────────────────────────────────────────────────
-const RECIPE_COLS = 'id, name, status, rating, portion, cuisine, ingredients, steps, tweaks, photo, created_at, updated_at';
+const RECIPE_COLS = 'id, name, status, rating, portion, cuisine, ingredients, steps, tweaks, refs, photo, created_at, updated_at';
 
 /** Rows written before a column existed, or by hand, still load as whole recipes. */
 function wholeRecipe(r: Partial<Recipe> & { id: string }): Recipe {
   const lines = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
   return {
     id: r.id, name: r.name ?? '', status: r.status ?? 'try', rating: r.rating ?? 0, portion: r.portion ?? '', cuisine: r.cuisine ?? '',
-    ingredients: lines(r.ingredients), steps: lines(r.steps), tweaks: lines(r.tweaks), photo: r.photo ?? null,
+    ingredients: lines(r.ingredients), steps: lines(r.steps), tweaks: lines(r.tweaks), refs: lines(r.refs), photo: r.photo ?? null,
     created_at: r.created_at ?? nowIso(), updated_at: r.updated_at,
   };
 }
@@ -204,10 +204,12 @@ export async function deleteRecipe(id: string) {
 // signed-in owner. Local mode and the demo have no Supabase, so they have no photo search.
 export const hasPhotoSearch = hasSupabase;
 
-export async function searchPhotos(query: string): Promise<PhotoResult[]> {
-  const { data, error } = await sb().functions.invoke('unsplash', { body: { action: 'search', query } });
+/** One page (24) of a search. A function deployed before there were pages says nothing about more, so the first page is all there is. */
+export async function searchPhotos(query: string, page = 1): Promise<PhotoPage> {
+  const { data, error } = await sb().functions.invoke('unsplash', { body: { action: 'search', query, page } });
   if (error) throw new Error(error.message);
-  return (data as { photos?: PhotoResult[] } | null)?.photos ?? [];
+  const found = data as Partial<PhotoPage> | null;
+  return { photos: found?.photos ?? [], more: found?.more === true };
 }
 
 /** Tells Unsplash a photo was chosen (their rule for any use like a download). Best effort. */

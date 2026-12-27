@@ -43,7 +43,7 @@ A recipe's photo is chosen from Unsplash and shown straight from Unsplash, as th
 2. With the [Supabase CLI](https://supabase.com/docs/guides/cli), linked to the project: `supabase secrets set UNSPLASH_ACCESS_KEY=<the Access Key>`, then `supabase functions deploy unsplash`.
 3. Set `VITE_UNSPLASH_APP` (in `.env` and in Vercel) to the name the application is registered under. It goes on the credit links back to Unsplash, which their rules ask for.
 
-A newly registered application is in Unsplash's demo mode: 50 searches an hour, which is plenty for one person (1,000 an hour once Unsplash has reviewed it). Until the function is deployed the picker opens and says it couldn't search; everything else in Recipes works. Local mode and the demo have no Supabase, so they have no photo search and no "Add a photo".
+A newly registered application is in Unsplash's demo mode: 50 searches an hour, which is plenty for one person (1,000 an hour once Unsplash has reviewed it). The picker loads 24 photos at a time, and each further 24 is one more of those searches. A change to the function needs `supabase functions deploy unsplash` again; the app works with an older one, but shows only the first 24. Until the function is deployed the picker opens and says it couldn't search; everything else in Recipes works. Local mode and the demo have no Supabase, so they have no photo search and no "Add a photo".
 
 ### Deploying
 
@@ -69,7 +69,7 @@ React 19, Vite, TypeScript, React Router 7, Tailwind CSS 4, `vite-plugin-pwa`. N
 | `src/pages/journal/` | The book. `Journal.tsx` drives `page-flip` (StPageFlip 2.0.7, vanilla) and renders each page into it with React portals; `BookScene.tsx` is the closed book (the same size as the open page) and the opening and closing sequences; `InkCanvas.tsx` and `ink.ts` are Pencil ink with `perfect-freehand`. |
 | `src/pages/planner/` | The sticky-note planner: periods, the Keep-style checklist, peel gesture, index tabs and pickers. |
 | `src/pages/goals/` | Long term goals (`/goals`, `/goals/<id>`): the list of goals and one goal, as a checklist or a path of steps. Goals are `goal_topics` rows; their items live on the `l-<goal id>` note. |
-| `src/pages/recipes/` | Recipes (`/recipes`, `/recipes/<id>`): the gallery of cards and one recipe. A recipe is one `recipes` row; its ingredients, instructions and tweaks are arrays of lines on that row. `PhotoPicker.tsx` searches Unsplash through the `unsplash` Edge Function. |
+| `src/pages/recipes/` | Recipes (`/recipes`, `/recipes/<id>`): the gallery of cards and one recipe. A recipe is one `recipes` row; its ingredients, instructions, references and tweaks are arrays of lines on that row. `PhotoPicker.tsx` searches Unsplash through the `unsplash` Edge Function, 24 photos at a time. |
 | `supabase/functions/unsplash/` | The Edge Function that searches Unsplash for the photo picker, so Unsplash's key never reaches the app (see "Recipe photos" above). |
 | `src/pages/overview/` | Overview (`/overview/<range>`): week, month, quarter and year, computed on the client from the daily entries. Its own notebook on the Library, also opened from the journal's overview button. The periods are the pages of a `page-flip` book, turned as the journal's are: a spread sideways, one page upright. The journal's page-turn helpers (the mirrored turn back, finishing past the middle, the plain back of a turning page) are shared in `src/lib/flip.ts`. |
 | `supabase/migrations/` | Schema and RLS. |

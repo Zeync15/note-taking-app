@@ -207,11 +207,11 @@ The list of goals has a "New goal" box under it. The goal's title is edited in p
 
 **Added on 24 December 2026** (canvas, Proposed changes, rows 7 to 7d): a fifth notebook, in place of the owner's Notion Recipe Book, built to be quicker to type in.
 
-- **The list** is a gallery of cards, the newest first: each recipe's photo, name and status. Four tabs filter it: All, To try, Tried, Perfected. A box under it starts a new recipe from its name alone and opens it with the cursor on its first ingredient.
-- **A recipe** has a name, a status (to try, tried or perfected), a rating (0 to 5 stars), a portion, a cuisine, and three lists of lines: Ingredients, Instructions (numbered by themselves) and Tweak next time. Everything is edited in place and saved as it is typed; there is no edit mode.
+- **The list** is a gallery of cards, the newest first: each recipe's photo, name and status. Four tabs filter it: All, To try, Tried, Perfected; under them, one sliding line of the cuisines in use filters it by cuisine as well (27 December 2026). A box under it starts a new recipe from its name alone and opens it with the cursor on its first ingredient.
+- **A recipe** has a name, a status (to try, tried or perfected), a rating (0 to 5 stars), a portion, a cuisine, and four lists of lines: Ingredients, Instructions (numbered by themselves), Reference (27 December 2026: websites that open with a tap, or plain words) and Tweak next time. Everything is edited in place and saved as it is typed; there is no edit mode.
 - **Lists** are typed a line at a time: an empty line always waits at the end, Return moves on to the next line, Return inside a line splits it, Backspace on an empty line removes it, and a pasted list becomes one line a row with its bullets and numbers dropped.
 - **Cuisine** is free text. The cuisines already used are offered under it on one line that slides sideways, the most used first, narrowed by what is typed.
-- **A photo** is chosen from Unsplash in a picker that opens searching for the recipe's name. Unsplash's rules shape it: the photo is shown straight from Unsplash and never stored, its credit (the photographer's name and "Unsplash", both links, kept small) shows under it, Unsplash is told when a photo is chosen, and the app's key stays secret in a Supabase Edge Function that does the searching. Photos from the owner's own camera are not built.
+- **A photo** is chosen from Unsplash in a picker that opens searching for the recipe's name and loads more photos as it is scrolled. Unsplash's rules shape it: the photo is shown straight from Unsplash and never stored, its credit (the photographer's name and "Unsplash", both links, kept small) shows under it, Unsplash is told when a photo is chosen, and the app's key stays secret in a Supabase Edge Function that does the searching. Photos from the owner's own camera are not built.
 
 Left out on purpose: search, tags, timers and shopping lists. `LAYOUTS.md` has the sizes.
 
@@ -281,7 +281,7 @@ create table note_items (
 );
 ```
 
-Recipes (24 December 2026) are one more table, `recipes`, with the same `user_id` column and policies: name, status ('try', 'tried', 'perfect'), rating (0 to 5), portion, cuisine, three jsonb arrays of lines (ingredients, steps, tweaks) and `photo` (null, or the Unsplash photo's id, base address, photographer, profile link and colour). See `supabase/migrations/20261224120000_recipes.sql`.
+Recipes (24 December 2026) are one more table, `recipes`, with the same `user_id` column and policies: name, status ('try', 'tried', 'perfect'), rating (0 to 5), portion, cuisine, three jsonb arrays of lines (ingredients, steps, tweaks) and `photo` (null, or the Unsplash photo's id, base address, photographer, profile link and colour). See `supabase/migrations/20261224120000_recipes.sql`. A fourth array, `refs` (the Reference section), was added on 27 December 2026 (`20261227120000_recipe_refs.sql`).
 
 Seed the five default habits for a new user on first sign-in (goals start empty). Overviews are computed on the client from `journal_days` for the visible range; if that gets slow, add a Postgres view or RPC later.
 
@@ -315,6 +315,8 @@ The page-flip library sets its own display, width and height on every `.page`, s
 | `public/assets/covers/weekly-todo-note.jpg` | Owner-supplied signpost photo with "Weekly" and "To Do" painted on in Permanent Marker | Supplied by the owner |
 
 ## 13. Change log
+
+27 Dec 2026: Recipes gets a Reference section of links, a filter by cuisine, Ingredients and Instructions 30 to 70 on a desktop, no ring on Portion and Cuisine, and more than 24 photos to choose from (section 7c; `LAYOUTS.md`, Recipes).
 
 24 Dec 2026: on the iPhone the Library shows two notebooks in a row (`LAYOUTS.md`, Library).
 

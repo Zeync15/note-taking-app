@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation, useParams } from 'react-router';
 import * as api from '@/lib/api';
@@ -10,7 +10,7 @@ import { useScrollIndicator } from '@/lib/scroll';
 import { usePotMove } from '@/lib/shelfMove';
 import type { Recipe, RecipeStatus } from '@/lib/types';
 import { Popover } from '@/components/SettingsMenu';
-import { Camera, Close, More, Plate, Plus, Star } from '@/components/Icons';
+import { Camera, Close, More, OpenLink, Plate, Plus, Star } from '@/components/Icons';
 import { PhotoPicker, UNSPLASH_REF } from './PhotoPicker';
 
 const STATUS: { id: RecipeStatus; label: string }[] = [
@@ -32,11 +32,18 @@ function fit(t: HTMLTextAreaElement | null) {
 /** A pasted or typed line without the bullet or number it came with ("- 2 eggs", "1. Boil the water"). */
 const clean = (s: string) => s.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, '').trim();
 
+/** The website a reference opens, or null for plain words. Only ever http or https; one typed without it gets https. */
+function address(s: string): string | null {
+  const t = s.trim();
+  if (/^https?:\/\/\S+$/i.test(t)) return t;
+  return /^(?:[\w-]+\.)+[a-z]{2,}(?:[/?#]\S*)?$/i.test(t) ? 'https://' + t : null;
+}
+
 /**
  * Recipes: a fifth notebook, in place of the owner's Notion Recipe Book (design canvas, proposal 7, 24 December 2026).
  * The list is a gallery of cards (photo, name, status) under the tabs All, To try, Tried and Perfected; a card opens
- * its recipe. Every size shows the list or one recipe, never both. No back button and no system back (the app never
- * stacks screens): the X on the list closes to the Library, the X on a recipe goes back to the list.
+ * its recipe. Under the tabs, a line of the cuisines in use narrows them further. Every size shows the list or one
+ * recipe, never both. No back button and no system back (the app never stacks screens): the X on the list closes to the Library, the X on a recipe goes back to the list.
  */
 export default function Recipes() {
   useStore(recipes);
@@ -50,6 +57,7 @@ export default function Recipes() {
   const [made, setMade] = useState<string | null>(null);
   const selected = recipes.get(made ?? id);
   const [tab, setTab] = useState<'all' | RecipeStatus>('all');
+  const [cuisine, setCuisine] = useState('');
   const [draft, setDraft] = useState('');
   const cardsRef = useScrollIndicator<HTMLDivElement>('desk');
   // where the list was scrolled to, so the X on a recipe comes back to the same cards
@@ -93,13 +101,17 @@ export default function Recipes() {
     flushSync(() => {
       setDraft('');
       setTab('all');
+      setCuisine('');
       setMade(r.id);
     });
     screenRef.current?.querySelector<HTMLTextAreaElement>('[data-add="ingredients"]')?.focus();
     navigate('/recipes/' + r.id);
   };
 
-  const shown = all.filter((r) => tab === 'all' || r.status === tab);
+  const inUse = recipes.cuisines();
+  // a cuisine no recipe has any more is no longer a filter
+  const only = inUse.includes(cuisine) ? cuisine : '';
+  const shown = all.filter((r) => (tab === 'all' || r.status === tab) && (!only || r.cuisine.trim() === only));
 
   return (
     <>
@@ -129,6 +141,15 @@ export default function Recipes() {
                 <Close size={22} strokeWidth={2.2} />
               </button>
             </div>
+            {inUse.length > 0 && (
+              <SlideLine className="rc-filter" label="Which cuisine to show">
+                {['', ...inUse].map((c) => (
+                  <button key={c} type="button" aria-pressed={only === c} onClick={() => setCuisine(c)}>
+                    <span>{c || 'Any cuisine'}</span>
+                  </button>
+                ))}
+              </SlideLine>
+            )}
             <div className="rc-cards" ref={cardsRef}>
               {shown.map((r) => (
                 <button key={r.id} type="button" className="rc-card" aria-label={nameOf(r) + ', ' + statusLabel(r.status)} onClick={() => open(r)}>
@@ -181,7 +202,7 @@ function Photo({ r, size, className }: { r: Recipe; size: 'card' | 'page'; class
   );
 }
 
-/** One recipe: its photo, name and four details, then Ingredients, Instructions and Tweak next time. Saves as you type. */
+/** One recipe: its photo, name and four details, then Ingredients, Instructions, Reference and Tweak next time. Saves as you type. */
 function RecipePage({ r, onClose }: { r: Recipe; onClose: () => void }) {
   const set = (patch: Partial<Recipe>) => recipes.update(r.id, patch);
   const bodyRef = useScrollIndicator<HTMLDivElement>('desk');
@@ -243,7 +264,16 @@ function RecipePage({ r, onClose }: { r: Recipe; onClose: () => void }) {
             </div>
           )}
         </Popover>
-        <button className="icon-btn" type="button" aria-label="Back to your recipes" onClick={onClose}>
+        <button
+          className="icon-btn"
+          type="button"
+          aria-label="Back to your recipes"
+          onClick={() => {
+            // a line typed but not yet entered is kept: iOS leaves the cursor in it when a button is tapped
+            (document.activeElement as HTMLElement | null)?.blur();
+            onClose();
+          }}
+        >
           <Close size={22} strokeWidth={2.2} />
         </button>
       </div>
@@ -331,6 +361,10 @@ function RecipePage({ r, onClose }: { r: Recipe; onClose: () => void }) {
               <Lines r={r} list="steps" one="Step" add="Add a step" numbered />
             </div>
             <div>
+              <h2 className="rc-h">Reference</h2>
+              <References r={r} />
+            </div>
+            <div>
               <h2 className="rc-h">Tweak next time</h2>
               <Lines r={r} list="tweaks" one="Note" add="Add a note for next time" />
             </div>
@@ -343,51 +377,143 @@ function RecipePage({ r, onClose }: { r: Recipe; onClose: () => void }) {
 }
 
 /**
- * The cuisines already used, to tap instead of typing: always one line that slides sideways, however many there are,
- * the most used first. Typing in Cuisine narrows the line to the ones that match. It shows while Cuisine is empty or
- * half typed, and goes once the cuisine is one of them. A finger slides it by itself; a mouse drags it.
+ * A line of pills that slides sideways, however many there are. A finger slides it by itself; a mouse drags it, and
+ * a drag is not a tap on what it ended over. It starts with the chosen pill in view.
  */
-function Cuisines({ r, onPick }: { r: Recipe; onPick: (c: string) => void }) {
-  const typed = r.cuisine.trim().toLowerCase();
-  const used = recipes.cuisines(r.id);
-  const drag = useRef<{ el: HTMLElement; x: number; left: number } | null>(null);
+function SlideLine({ className, label, children }: { className: string; label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number } | null>(null);
   const slid = useRef(false);
-  if (used.some((c) => c.toLowerCase() === typed)) return null;
-  const match = used.filter((c) => c.toLowerCase().includes(typed));
-  if (!match.length) return null;
+
+  useLayoutEffect(() => {
+    const on = ref.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (on && ref.current) ref.current.scrollLeft = on.offsetLeft + on.offsetWidth - ref.current.offsetLeft - ref.current.clientWidth + 44;
+  }, []);
 
   const down = (e: RPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
     slid.current = false;
-    drag.current = { el: e.currentTarget, x: e.clientX, left: e.currentTarget.scrollLeft };
+    if (e.pointerType === 'mouse') drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
   };
   const move = (e: RPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || !e.buttons) return;
     const dx = e.clientX - d.x;
     if (Math.abs(dx) > 4) slid.current = true;
-    d.el.scrollLeft = d.left - dx;
+    e.currentTarget.scrollLeft = d.left - dx;
   };
   const up = () => {
     drag.current = null;
   };
 
   return (
-    <div className="rc-cuisines ios-scroll" role="group" aria-label="Cuisines you have used" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}>
+    <div
+      ref={ref}
+      className={'rc-slide ios-scroll ' + className}
+      role="group"
+      aria-label={label}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerLeave={up}
+      onClickCapture={(e) => {
+        if (slid.current) e.stopPropagation();
+        slid.current = false;
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The cuisines already used, to tap instead of typing, the most used first. Typing in Cuisine narrows the line to the
+ * ones that match. It shows while Cuisine is empty or half typed, and goes once the cuisine is one of them.
+ */
+function Cuisines({ r, onPick }: { r: Recipe; onPick: (c: string) => void }) {
+  const typed = r.cuisine.trim().toLowerCase();
+  const used = recipes.cuisines(r.id);
+  if (used.some((c) => c.toLowerCase() === typed)) return null;
+  const match = used.filter((c) => c.toLowerCase().includes(typed));
+  if (!match.length) return null;
+
+  return (
+    <SlideLine className="rc-cuisines" label="Cuisines you have used">
       {match.map((c) => (
-        <button
-          key={c}
-          type="button"
-          onClick={() => {
-            // a drag of the line is not a tap on what it ended over
-            if (slid.current) slid.current = false;
-            else onPick(c);
-          }}
-        >
+        <button key={c} type="button" onClick={() => onPick(c)}>
           <span>{c}</span>
         </button>
       ))}
-    </div>
+    </SlideLine>
+  );
+}
+
+/**
+ * Where a recipe came from. A website becomes a link that opens in a new tab; anything else (a cookbook's page) stays
+ * plain words. An empty line always waits at the end, as in the other lists. An entry is not edited in place, since a
+ * tap opens it: its X takes it off.
+ */
+function References({ r }: { r: Recipe }) {
+  const [draft, setDraft] = useState('');
+  const push = (lines: string[]) => {
+    const ok = lines.map(clean).filter(Boolean);
+    setDraft('');
+    if (ok.length) recipes.update(r.id, { refs: [...r.refs, ...ok] });
+  };
+  return (
+    <ul className="rc-lines">
+      {r.refs.map((text, i) => {
+        const href = address(text);
+        const label = href ? text.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '') : text;
+        return (
+          <li key={i} className="rc-line">
+            <span className="rc-mark" aria-hidden="true">
+              <i />
+            </span>
+            {href ? (
+              <a className="rc-ref" href={href} target="_blank" rel="noreferrer">
+                <span>{label}</span>
+                <OpenLink size={16} />
+              </a>
+            ) : (
+              <span className="rc-ref">{label}</span>
+            )}
+            <button type="button" className="rc-ref-x" aria-label={'Remove ' + label} onClick={() => recipes.update(r.id, { refs: r.refs.filter((_, k) => k !== i) })}>
+              <Close size={16} strokeWidth={2.2} />
+            </button>
+          </li>
+        );
+      })}
+      <li className="rc-line add">
+        <span className="rc-mark" aria-hidden="true">
+          <i />
+        </span>
+        <textarea
+          rows={1}
+          data-add="refs"
+          value={draft}
+          placeholder="Add a link"
+          aria-label="Add a link"
+          enterKeyHint="enter"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          ref={fit}
+          onChange={(e) => (fit(e.target), setDraft(e.target.value.replace(/\n/g, ' ')))}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            push([draft]);
+          }}
+          onBlur={() => push([draft])}
+          onPaste={(e) => {
+            const text = e.clipboardData.getData('text');
+            if (!/\n/.test(text)) return;
+            e.preventDefault();
+            push((draft + text).split(/\r?\n/));
+          }}
+        />
+      </li>
+    </ul>
   );
 }
 

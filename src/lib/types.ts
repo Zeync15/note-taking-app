@@ -99,9 +99,17 @@ export interface Recipe {
   ingredients: string[];
   steps: string[];
   tweaks: string[];
+  /** Where it came from: websites, opened with a tap, or plain words. */
+  refs: string[];
   photo: RecipePhoto | null;
   created_at: string;
   updated_at?: string;
+}
+
+/** One page of an Unsplash search, and whether there is another after it. */
+export interface PhotoPage {
+  photos: PhotoResult[];
+  more: boolean;
 }
 
 /** One photo from an Unsplash search, as the picker shows it. */

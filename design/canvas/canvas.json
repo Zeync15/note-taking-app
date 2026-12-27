@@ -1377,6 +1377,26 @@
       "w": 1180,
       "x": 3780,
       "y": 33108
+    },
+    "Recipes-reference-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 36,
+      "title": "iPhone: Recipes, a recipe scrolled down to Reference",
+      "w": 402,
+      "x": 2000,
+      "y": 34048
+    },
+    "Recipes-recipe-desk.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "design",
+      "radius": 18,
+      "title": "Desktop: Recipes, a recipe, Ingredients and Instructions 30 to 70",
+      "w": 1920,
+      "x": 0,
+      "y": 34048
     }
   },
   "createdOnFiles": {
@@ -1422,27 +1442,7 @@
     "image-ninnnb",
     "overviewOpening",
     "goalsOpening",
-    "launchNote",
-    "ptLaunch",
-    "ptOverview",
-    "pnOverview",
-    "ptGoals",
-    "pnGoals",
     "startNote",
-    "ptDemo",
-    "pnDemo",
-    "ptJournalKeys",
-    "pnJournalKeys",
-    "ptRecipes",
-    "pnRecipes",
-    "pnRecipesList",
-    "pnRecipesOne",
-    "pnRecipesType",
-    "pnRecipesPhoto",
-    "ptRecipesList",
-    "ptRecipesOne",
-    "ptRecipesType",
-    "ptRecipesPhoto",
     "secRecipes",
     "recipesNote",
     "recipesOpening"
@@ -1776,7 +1776,7 @@
       "w": 520,
       "x": 3374,
       "y": 30814,
-      "text": "Recipes (approved and built 24 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and three lists: Ingredients, Instructions (they number themselves) and Tweak next time. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nOn the Library it is a red pot, not a book. It opens and closes its own way, drawn on the opening boards in this section: the pot’s lid comes off and this screen comes out of it (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
+      "text": "Recipes (approved and built 24 December 2026; Reference, the cuisine filter, the desktop widths and more photos 27 December 2026), a fifth notebook in place of the Notion Recipe Book. The list is a gallery of cards, the newest first: photo, name and status, under the tabs All, To try, Tried and Perfected. Under the tabs, one sliding line of the cuisines in use, the most used first, filters the cards together with the tab; Any cuisine shows them all. Type a name in the box under it and press Return: the recipe opens with the cursor on its first ingredient.\n\nA recipe has Status (three buttons), Rating (five stars), Portion, Cuisine, and four lists: Ingredients, Instructions (they number themselves), Reference and Tweak next time. In Reference a website is a link that opens in a new tab, and its X takes it off; other words stay plain words. A detail being typed in shows only the cursor, no ring. Sideways, Ingredients and Instructions share the room 30 to 70, Ingredients never under 290, so a desktop is where it shows. Every line is its own field and an empty one always waits at the end: type, Return, type, Return. Return inside a line starts a new one under it; Backspace on an empty line removes it; a pasted list becomes one line a row. It saves as you type. The cuisines already used sit on one line that slides sideways, the most used first, and typing narrows it.\n\nA photo is chosen from Unsplash: “Add a photo” opens a picker already searching for the recipe's name; 24 come at a time, and the next load by themselves near the end. The photo is shown straight from Unsplash and its credit sits under it. A recipe with no photo shows a plain tinted card.\n\nOn the Library it is a red pot, not a book. It opens and closes its own way, drawn on the opening boards in this section: the pot’s lid comes off and this screen comes out of it (1640 ms). The X on the list closes to the Library; the X on a recipe goes back to the list. The pictures of food here are drawings standing in for photos."
     },
     "recipesOpening": {
       "fill": "teal",
@@ -1925,6 +1925,8 @@
     "Recipes.dc.html",
     "Recipes-recipe-ipadH.dc.html",
     "Recipes-picker-ipadH.dc.html",
+    "Recipes-recipe-desk.dc.html",
+    "Recipes-reference-phone.dc.html",
     "P-pot-open.dc.html",
     "Recipes-open-phone.dc.html",
     "Recipes-open-ipadV.dc.html",
