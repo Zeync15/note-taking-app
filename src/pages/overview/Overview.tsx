@@ -10,7 +10,7 @@ import { Check, ChevronLeft, ChevronRight, Close } from '@/components/Icons';
 import { isDesktop, usePortrait } from '@/lib/viewport';
 import { usePieMove } from '@/lib/shelfMove';
 import { useScrollIndicator } from '@/lib/scroll';
-import { finishPastMiddle, mirrorTurnBack, plainBackOfTurningPage } from '@/lib/flip';
+import { everyPageSoft, finishPastMiddle, mirrorTurnBack, plainBackOfTurningPage } from '@/lib/flip';
 import { daysIn, habitStats, habitsFor, moodMix, rangeBounds, shiftAnchor, topMood, type DayInfo, type Range } from './stats';
 
 const RANGES: Range[] = ['week', 'month', 'quarter', 'year'];
@@ -240,11 +240,9 @@ export default function Overview() {
       clickEventForward: false,
     });
     pf.loadFromHTML(els);
+    everyPageSoft(pf);
     plainBackOfTurningPage(pf);
     if (!two) {
-      // page-flip works out two-page spreads even when it shows one page, and with an odd number of periods makes the
-      // last one a hard back cover, which turns stiffly instead of curling: every page here is soft paper
-      for (let i = 0; i < els.length; i++) (pf.getPage(i) as { setDensity(d: 'soft' | 'hard'): void }).setDensity('soft');
       // one page at a time, as the journal: a turn finishes past the middle, and going back is the forward curl mirrored
       finishPastMiddle(pf);
       mirrorTurnBack(pf, el);
