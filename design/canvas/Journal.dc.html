@@ -299,7 +299,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"view":{"editor":"enum","options":["day","calendar","menu","closed","opening","zoom"],"default":"day"},"step":{"editor":"enum","options":["strap","cover","riffle"],"default":"strap"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"view":{"editor":"enum","options":["day","calendar","menu","closed","opening","zoom"],"default":"day"},"step":{"editor":"enum","options":["strap","cover","riffle"],"default":"strap"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"habits":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -521,7 +521,9 @@ class Component extends DCLogic {
     const setMark = (m) => this.setState({ marks: Object.assign({}, st.marks, { [key]: m }) });
 
     const M = [['Happy', '16f4d5285a24c726a1a4a4e1647dc07b'], ['Meh', '8b5a95b938dec1d0abf676f80653cd41'], ['Sad', 'e305723a6c92d9113d795c7c0032c6e2'], ['Angry', 'd215835ce83d032c0ccf055f616ebd01'], ['Sick', '3270f2b962389b682b2f3ad3478062be']];
-    const H = [['Exercise', 'f4588e02aa150201b05efab290858ebe'], ['Enough sleep', '98488d6c06bf56bad1baa2fb032e0c0f'], ['Read', 'bf3e5ee8f6f1c5b7eff9eede0736977f'], ['Chores', '4589ce4f98cd283877a3858db5488cf8'], ['Travel', 'f517774f8504c0eff7bfaa5d8e95d877']];
+    // 28 December 2026 (Proposed changes, row 20; approved and built): Cooking took Enough sleep's place and Travel became Outing; habits="before" is the list as it was, set only on the Proposed changes page.
+    const was = this.props.habits === 'before';
+    const H = [['Exercise', 'f4588e02aa150201b05efab290858ebe'], was ? ['Enough sleep', '98488d6c06bf56bad1baa2fb032e0c0f'] : ['Cooking', '231e0eac7883425484d541ae2a749401'], ['Read', 'bf3e5ee8f6f1c5b7eff9eede0736977f'], ['Chores', '4589ce4f98cd283877a3858db5488cf8'], [was ? 'Travel' : 'Outing', 'f517774f8504c0eff7bfaa5d8e95d877']];
     const moods = M.map(([label, id], i) => {
       const faded = mark.mood !== null && mark.mood !== i;
       return { label, src: '/_blob/' + id, checked: mark.mood === i ? 'true' : 'false', op: faded ? '0.3' : '1', filter: faded ? 'grayscale(1)' : 'none', pick: () => setMark({ mood: mark.mood === i ? null : i, habits: mark.habits }) };

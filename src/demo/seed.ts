@@ -102,7 +102,7 @@ function sampleDays(habits: Habit[]): JournalDay[] {
     const mood: Mood = m < 0.5 ? 0 : m < 0.8 ? 1 : m < 0.89 ? 2 : m < 0.94 ? 3 : 4;
     const done = [
       [ 'habit-exercise', [1, 3, 5].includes(d.getDay()) ? 0.85 : 0.15 ],
-      [ 'habit-sleep', mood === 4 ? 0.9 : 0.7 ],
+      [ 'habit-cooking', mood === 4 ? 0.1 : weekend ? 0.75 : 0.45 ],
       [ 'habit-read', 0.6 ],
       [ 'habit-chores', weekend ? 0.8 : 0.25 ],
       [ 'habit-travel', weekend ? 0.2 : 0.03 ],

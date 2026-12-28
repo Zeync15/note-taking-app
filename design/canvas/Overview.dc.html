@@ -359,7 +359,7 @@ a{color:#2B4C9B}a:hover{color:#1E3A7A}
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"offset":{"editor":null},"slide":{"editor":null},"ease":{"editor":null},"bare":{"editor":null},"depth":{"editor":null},"titleFx":{"editor":null},"titleOnly":{"editor":null},"onPrev":{"editor":null},"onNext":{"editor":null},"$preview":{"width":1180,"height":820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["phone","ipadV","ipadH"],"default":"ipadH"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"desk":{"editor":null},"win":{"editor":null},"habits":{"editor":null},"out":{"editor":null},"range":{"editor":"enum","options":["week","month","quarter","year"],"default":"week"},"offset":{"editor":null},"slide":{"editor":null},"ease":{"editor":null},"bare":{"editor":null},"depth":{"editor":null},"titleFx":{"editor":null},"titleOnly":{"editor":null},"onPrev":{"editor":null},"onNext":{"editor":null},"$preview":{"width":1180,"height":820}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -423,12 +423,15 @@ class Component extends DCLogic {
       { name: 'Sick', src: '/_blob/3270f2b962389b682b2f3ad3478062be', color: '#7DB46C' }
     ];
     const NOT_LOGGED = '#D6C27A';
+    // 28 December 2026 (Proposed changes, row 20; approved and built): Cooking took Enough sleep's place and Travel became Outing.
+    // habits="before" is the list as it was, and out another name for Outing; both set only on the Proposed changes page.
+    const was = this.props.habits === 'before';
     const H = [
       { name: 'Exercise', src: '/_blob/f4588e02aa150201b05efab290858ebe' },
-      { name: 'Enough sleep', src: '/_blob/98488d6c06bf56bad1baa2fb032e0c0f' },
+      was ? { name: 'Enough sleep', src: '/_blob/98488d6c06bf56bad1baa2fb032e0c0f' } : { name: 'Cooking', src: '/_blob/231e0eac7883425484d541ae2a749401' },
       { name: 'Read', src: '/_blob/bf3e5ee8f6f1c5b7eff9eede0736977f' },
       { name: 'Chores', src: '/_blob/4589ce4f98cd283877a3858db5488cf8' },
-      { name: 'Travel', src: '/_blob/f517774f8504c0eff7bfaa5d8e95d877' }
+      { name: was ? 'Travel' : this.props.out || 'Outing', src: '/_blob/f517774f8504c0eff7bfaa5d8e95d877' }
     ];
     const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const WDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
