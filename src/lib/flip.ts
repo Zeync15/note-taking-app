@@ -93,6 +93,14 @@ export function mirrorTurnBack(pf: PageFlip, book: HTMLElement) {
 }
 
 /**
+ * Every page is soft paper, so every turn is the same curl. page-flip pairs pages into two-page spreads even when it
+ * shows one page, and makes a last page with no partner a hard back cover, which swings stiffly instead of curling.
+ */
+export function everyPageSoft(pf: PageFlip) {
+  for (let i = 0; i < pf.getPageCount(); i++) (pf.getPage(i) as { setDensity(d: 'soft' | 'hard'): void }).setDensity('soft');
+}
+
+/**
  * With one page showing, page-flip draws the curled-up part of a turning page with a copy of that whole page, so its
  * band (date, moods, buttons) showed under the curl like another page. A sheet's back is plain paper: the copy is
  * marked as the back, and index.css draws it as paper only, in both directions (going back is the same curl, mirrored).

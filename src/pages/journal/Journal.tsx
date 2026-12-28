@@ -16,7 +16,7 @@ import { TypingSheet, type TypingHandle } from './TypingSheet';
 import { BookScene, type BookGeom } from './BookScene';
 import { snapJournal } from '@/lib/shelfMove';
 import { inkTools } from './ink';
-import { finishPastMiddle, mirrorTurnBack, plainBackOfTurningPage } from '@/lib/flip';
+import { everyPageSoft, finishPastMiddle, mirrorTurnBack, plainBackOfTurningPage } from '@/lib/flip';
 
 type Phase = 'closed' | 'open' | 'closing';
 type Layout = { upright: boolean; pw: number; ph: number; sw: number; sh: number };
@@ -353,6 +353,7 @@ export default function Journal() {
       showPageCorners: false,
     });
     pf.loadFromHTML(els);
+    everyPageSoft(pf);
     plainBackOfTurningPage(pf);
     finishPastMiddle(pf);
     mirrorTurnBack(pf, book);
